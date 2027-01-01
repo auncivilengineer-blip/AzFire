@@ -12,11 +12,9 @@ Betonarme elemanın ölçülerini, donatısını ve iç kuvvetlerini girersiniz.
 
 Arayüz, rapor, Excel ve DXF Türkçe ya da İngilizce çıkar; dil yönetmelikten bağımsız seçilir.
 
-[![AzFire tanıtım videosu, 84 saniye](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
+[![AzFire tanıtım videosu, 2 dakika](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
 
-[**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [84 saniyelik videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md)
-
-Video 2.1 sürümüyle çekildi; yönetmelik seçimi, İngilizce, kuvvet tablosu ve yeni perde kesitleri sonradan eklendi.
+[**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [2 dakikalık videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md)
 
 > **AzFire taşıyıcı sistem çözümlemesi yapmaz.** İç kuvvetleri kendi çözüm programınızdan girersiniz. Sonuçları denetlemek ve imzalamak proje müellifinin işidir.
 
