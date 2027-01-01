@@ -30,7 +30,7 @@ test('birim çevirme, mesnet tepkileri ve şablonun geri okunması', () => {
   assert.equal(r.o.F, 'tf'); assert.equal(r.o.M, 'tfm'); assert.deepEqual(y, { ad: '0,9G+Ex', N: 980.7, Mx: 39.2, My: 29.4, Vx: 9.8, Vy: 19.6, kg: 0.9 });
   const k = oku('Column\tCombo\tP\tV2\tM3\n\t\tkip\tkip\tkip-ft\nC1\tEQX\t-100\t10\t50').satir[0]; assert.ok(Math.abs(k.N - 444.82) < 0.01 && Math.abs(k.Ma - 67.79) < 0.01 && k.E);
   const D = ornek(), t = K.kuvvetSablon(D.elemanlar), s = oku(t.map(x => x.join('\t')).join('\n')), es = K.eslestir(D.elemanlar, s.satir); assert.ok(es.length >= 7 && es.every(x => x.kaynak));
-  for (const { id, kaynak } of es) { const e = D.elemanlar.find(x => x.id === id), g = K.kuvvetAlan(e.tip, s.satir.filter(r => K.kaynakAd(r) === kaynak)).g; if (e.tip === 'kiris') for (const q of ['Msol', 'Msag', 'Mac', 'Msolp', 'Msagp', 'Vd']) assert.equal(g[q], +e.g[q] || 0, e.ad + ' ' + q); else assert.deepEqual(g.yukler.map(({ kg, ...x }) => x), e.g.yukler.map(({ kg, ...x }) => x), e.ad); }
+  for (const { id, kaynak } of es) { const e = D.elemanlar.find(x => x.id === id), g = K.kuvvetAlan(e.tip, s.satir.filter(r => K.kaynakAd(r) === kaynak)).g; if (e.tip === 'kiris') for (const q of ['Msol', 'Msag', 'Mac', 'Msolp', 'Msagp', 'Vd']) assert.equal(g[q], +e.g[q] || 0, e.ad + ' ' + q); else assert.deepEqual(g.yukler.map(({ kg, ...x }) => x), e.g.yukler.map(({ kg, tur, ...x }) => x), e.ad); }
 });
 test('ondalık ayırıcı ve üslü sayılar', () => {
   const t = (a, ...l) => oku(['Column\tCombo\tP\tV2\tM3', ...l.map(x => 'C1\tG\t' + x)].join('\n')).satir.map(r => r[a]);

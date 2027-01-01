@@ -37,7 +37,7 @@ export function kirisSarilma(ayar, h) {
 }
 // Yönetmelik değişince birlikte değişen varsayılanlar
 export const KOD_AYAR = {
-  tr: { beton: 'C30', celik: 'B420C', gammaC: 1.5, alfa1: 1.5, icCapBoyuna: 6, icCapEtriye: 5 },
-  aci: { beton: 'F28', celik: 'G420', gammaC: 1, alfa1: 1.3, icCapBoyuna: 6, icCapEtriye: 4 },  // 25.3.1, 25.3.2
-  ec: { beton: 'C30', celik: 'B500C', gammaC: 1.5, alfa1: 1.5, icCapBoyuna: 7, icCapEtriye: 4 } // Tablo 8.1N
+  tr: { beton: 'C30', celik: 'B420C', gammaC: 1.5, alfa1: 1.5, icCapBoyuna: 6, icCapEtriye: 5, para: 'TL' },
+  aci: { beton: 'F28', celik: 'G420', gammaC: 1, alfa1: 1.3, icCapBoyuna: 6, icCapEtriye: 4, para: 'USD' },  // 25.3.1, 25.3.2
+  ec: { beton: 'C30', celik: 'B500C', gammaC: 1.5, alfa1: 1.5, icCapBoyuna: 7, icCapEtriye: 4, para: 'EUR' } // Tablo 8.1N
 };

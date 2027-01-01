@@ -1,0 +1,68 @@
+/* Form alanlarının ve ilk değerlerin yönetmeliğe göre değişen yanları. Temel tanım tipler/*.js içinde, TBDY 2018 + TS 500 içindir.
+   null: bu yönetmelikte o alan hesapta kullanılmaz, gösterilmez. */
+import { kod } from './kural.js';
+
+const TUR = ['tur', 'Denetim', '', [['', 'Hepsi'], ['zemin', 'Yalnız zemin'], ['kesit', 'Yalnız beton']]];
+const perdeA = { tutulu: null, tamam: null, k714: null, VD: null, VDx: null, VDy: null, kritik: { ad: 'Kritik kesit bölgesinde (taban)' }, Ndm: { ad: 'Pu, depremli en büyük' } };
+const perdeE = { ...perdeA, kritik: { ad: 'Kritik bölgede (hcr)' }, Ndm: { ad: 'NEd, depremli en büyük' } };
+const DU = { k: 'du', ad: 'Tasarım yerdeğiştirmesi δu/hwcs', b: '%', yer: '0,5', ip: 'Duvar tepesinde, kritik kesitten ölçülür; uç bölgesi buna göre denetlenir (18.10.6.2)', kosul: (g, a) => a.suneklik === 'yuksek' };
+const tmA = { qt: { ad: 'Zemin dayanımı', ip: 'Yük katsayılı birleşimle φqn (ASCE 7, 12.13.5), hizmet yüküyle qa' }, tan: { ip: 'Zemin raporundaki sürtünme katsayısı' }, yukler: { ekSutun: [TUR], ip: 'Zemini hizmet yüküyle denetliyorsanız o birleşimi “Yalnız zemin”, yük katsayılıları “Yalnız beton” seçin.' } };
+const ALAN = {
+  aci: {
+    kolon: { Ndm: { ad: 'Pu, depremli en büyük' }, Rm: { ad: 'Sürekli yük oranı βdns', ip: '6.6.4.4.4' }, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Ω0·E ile ya da kiriş Mpr’leriyle bulunan V; boşsa kolonun kendi Mpr’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
+    kiris: { pd: { ad: 'Düşey yük 1,2D + L + Ev', ip: 'Düşey yük kesmesi bu yükten bulunur' }, VD: { ad: 'E iki kat alınarak bulunan V', ip: '18.4.2.3(b)', kosul: (g, a) => a.suneklik === 'sinirli' }, Vd: { ad: 'Çözümlemedeki Vu' }, Nd: { ad: 'Eksenel basınç Nu' } },
+    perde: perdeA, kperde: perdeA, temel: tmA,
+    radye: { qt: { ad: 'Zemin dayanımı', ip: 'qo ile aynı düzeyde: yük katsayılıysa φqn, hizmet yüküyle qa' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
+    bagkirisi: { zemin: null }, dugum: { Vkol: { ad: 'Kolon kesmesi Vcol' } }
+  },
+  ec: {
+    kolon: { Ndm: { ad: 'NEd, depremli en büyük' }, Rm: null, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Kiriş mafsallarıyla sınırlanan kapasite kesmesi (5.4.2.3); boşsa kolonun kendi MRc’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
+    kiris: { pd: { ad: 'Düşey yük G + ψ2·Q', ip: 'Düşey yük kesmesi bu yükten bulunur' }, VD: null, Vd: { ad: 'Çözümlemedeki VEd' }, Nd: { ad: 'Eksenel basınç NEd' } },
+    perde: perdeE, kperde: perdeE,
+    temel: { qt: { ad: 'Tasarım taşıma gücü Rd/A′', ip: 'EN 1997-1; etkili alan A′ için' }, tan: { ip: 'Yerinde dökme betonda δ = φ′cv (EN 1997-1, 6.5.3)' }, yukler: { ekSutun: [TUR], ip: 'Zemin ve beton için ayrı birleşim kullanıyorsanız (EN 1997-1, DA1) Denetim sütunundan seçin.' } },
+    radye: { qt: { ad: 'Tasarım taşıma gücü Rd/A′', ip: 'EN 1997-1' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
+    bagkirisi: { SDS: { ad: 'α·S (ag·S/g)' }, zemin: { s: [['', 'Deprem sayfasından'], ...['A', 'B', 'C', 'D', 'E'].map(z => [z, z])] } }, dugum: { Vkol: { ad: 'Kolon kesmesi VC' } }
+  }
+};
+/* [hangi alandan sonra, alan] */
+const EK = {
+  aci: { perde: [['Md', DU]], kperde: [['Mdy', DU]] },
+  ec: { kolon: [['m12', { k: 'fef', ad: 'Etkili sünme oranı φef', b: '', ip: '5.8.4' }], ['Ndm', { k: 'gucluK', ad: 'Güçlü kolon koşulu sağlanıyor', t: 'anahtar', ip: 'DCH: taban dışındaki kritik bölgelerde daha az sargı istenir', kosul: (g, a) => a.suneklik === 'yuksek' }]] }
+};
+
+const coz = (f, o, g, ayar, elemanlar) => {
+  if (o === null) return null; const kos = o && o.kosul || f.kosul; if (kos && !kos(g, ayar)) return null;
+  const r = { ...f, ...o }; if (typeof r.s === 'function') { r.uzun = true; r.s = r.s({ elemanlar: elemanlar || [], ayar }); } if (r.ekSutun) r.sutun = [...r.sutun, ...r.ekSutun]; return r;
+};
+/* Elemanın bu yönetmelikte ve bu ölçülerle görünen alanları: [[grup, [alan…]]…] */
+export function alanlar(el, mod, ayar, elemanlar) {
+  const k = kod(ayar), A = (ALAN[k] || {})[el.tip] || {}, X = (EK[k] || {})[el.tip] || [];
+  return mod.alanlar.map(([ad, l]) => [ad, l.flatMap(f => [f, ...X.filter(x => x[0] === f.k).map(x => x[1])]).map(f => coz(f, A[f.k], el.g, ayar, elemanlar)).filter(Boolean)]).filter(x => x[1].length);
+}
+/* Kuvvet tablosu aktarımı gibi yerlerde tek alan */
+export const alanBul = (el, mod, k, ayar, elemanlar) => alanlar(el, mod, ayar, elemanlar).flatMap(x => x[1]).find(f => f.k === k);
+
+/* Yeni eklenen elemanın ilk ölçüleri: TBDY değerlerinden farklı olanlar */
+const KY = [{ ad: '1,2D+1,6L', N: 2350, Mb: 40, Mh: 55, Vb: 25, Vh: 32, E: false }, { ad: '1,2D+L+E(x)', N: 2500, Mb: 215, Mh: 60, Vb: 95, Vh: 40, E: true }, { ad: '1,2D+L+E(y)', N: 2600, Mb: 70, Mh: 235, Vb: 45, Vh: 105, E: true }, { ad: '0,9D−E(y)', N: 1150, Mb: 60, Mh: 220, Vb: 40, Vh: 100, E: true }];
+const yeniAd = (l, a) => l.map((y, i) => ({ ...y, ad: a[i] })), EA = ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G+0,3Q+E(y)', 'G−E(y)'];
+const PY = [{ N: 3400, M: 4000, V: 480, E: true }, { N: 1500, M: 3700, V: 460, E: true }], PK = [{ N: 4800, Mx: 6800, My: 900, Vx: 540, Vy: 120, E: true }, { N: 4800, Mx: 1900, My: 3100, Vx: 160, Vy: 330, E: true }, { N: 2400, Mx: 6500, My: 800, Vx: 530, Vy: 120, E: true }, { N: 2400, Mx: 1800, My: 2900, Vx: 160, Vy: 320, E: true }];
+const TY = [{ N: 1750, Mx: 25, My: 20, Vx: 15, Vy: 12, kg: 1.2, tur: '' }, { N: 1450, Mx: 165, My: 40, Vx: 85, Vy: 25, kg: 1.2, tur: '' }, { N: 780, Mx: 160, My: 35, Vx: 80, Vy: 22, kg: 0.9, tur: '' }], ET = [1.35, 1, 1];
+const olcek = (l, k) => l.map(y => Object.fromEntries(Object.entries(y).map(([a, v]) => [a, typeof v === 'number' ? Math.round(v * k / 10) * 10 : v])));
+const VARS = {
+  aci: s => ({
+    kolon: { pp: 5, so: s === 'yuksek' ? 12 : 15, yukler: KY, ...(s === 'yuksek' && { pp: 5.2, ce: 12, sc: 9, sj: 9 }) },
+    kiris: { pp: 4, ce: 10, kol: s === 'yuksek' ? '4' : '2', na: 4, nu: 4, nis: 2, nid: 2, ...(s === 'yuksek' && { so: 10 }) },
+    perde: { bw: 30, lu: 60, nu: 14, cuc: 5, ce: 10, se: 7.5, pp: 4, cd: 12, sd: 20, sy: 15, ekTip: 'manson', du: s === 'yuksek' ? 1 : '', cm2: 18, yukler: yeniAd(PY, ['1,2D+L+E', '0,9D+E']) },
+    kperde: { Lg: 300, bg: 30, bk: 30, lu: 60, nu: 12, cuc: 4, ce: 10, se: 7.5, pp: 4, cd: 12, sd: 20, sy: 15, ekTip: 'manson', du: s === 'yuksek' ? 1 : '', cm2: 18, yukler: olcek(yeniAd(PK, ['1,2D+L+Ex', '1,2D+L+Ey', '0,9D+Ex', '0,9D+Ey']), 0.85) },
+    doseme: { say: 17 }, temel: { pp: 7.5, yukler: yeniAd(TY, ['1,2D+1,6L', '1,2D+L+E(x)', '0,9D−E(x)']) },
+    radye: { pp: 7.5, h: 70, Vd: 200 }, bagkirisi: { ce: 10, pp: 7.5 }
+  }),
+  ec: s => ({
+    kolon: { pp: 3.5, yukler: yeniAd(KY, EA), ...(s === 'yuksek' && { pp: 4, ce: 12, sc: 7, sj: 6 }) },
+    kiris: { pp: 3.5, ui: 140, ...(s === 'yuksek' && { sc: 8, ca: 14, na: 5, cu: 14, nu: 4, ci: 14 }) },
+    perde: { bw: 30, lu: 90, nu: 14, cuc: 5, pp: 3, se: 7.5, cy: 12, sy: 20, Ndm: 3600, yukler: yeniAd(PY, ['G+0,3Q+E', 'G+E']), ...(s === 'yuksek' && { bw: 25, lu: 60, nu: 12, cuc: 4, se: 5, pp: 3.5, sy: 15, Ndm: 1350, Md: 2100, yukler: [{ ad: 'G+0,3Q+E', N: 1350, M: 2100, V: 260, E: true }, { ad: 'G+E', N: 800, M: 2000, V: 250, E: true }] }) },
+    kperde: { bg: 30, bk: 30, lu: 60, nu: 10, cuc: 3, pp: 3, se: 7.5, yukler: yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), ...(s === 'yuksek' && { Lg: 300, bg: 25, bk: 25, lu: 50, pp: 3.5, se: 5, cd: 14, sd: 15, sy: 12, Ndm: 1700, yukler: olcek(yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), 0.25) }) },
+    doseme: { pp: 2.5 }, temel: { yukler: yeniAd(TY, ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G−E(x)']).map((y, i) => ({ ...y, kg: ET[i] })) }, radye: { h: 70, Vd: 200 }
+  })
+};
+export const kodVars = (tip, ayar) => { const f = VARS[kod(ayar)]; return f ? f(ayar.suneklik)[tip] || {} : {}; };

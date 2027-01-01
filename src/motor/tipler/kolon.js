@@ -12,7 +12,7 @@ const dik = g => g.kesit !== 'daire', dai = g => g.kesit === 'daire';
 export const varsayilan = {
   kesit: 'dik', b: 50, h: 50, D: 50, H: 300, hk: 50, pp: 3, konum: 'ara', ht: 60, alt: '', kx: 0, ky: 0, ekTip: 'bindirme', l0: '',
   nx: 4, ny: 4, n: 10, cb: 20, ce: 10, cx: 2, cy: 2, sc: 10, so: 15, sj: 10, kisa: false,
-  Ndm: 2600, onlenmis: true, k: 1, m12: 1, Rm: 0.6, VDb: '', VDh: '',
+  Ndm: 2600, onlenmis: true, k: 1, m12: 1, Rm: 0.6, VDb: '', VDh: '', fef: 1.5, gucluK: false,
   yukler: [
     { ad: '1,4G+1,6Q', N: 2350, Mb: 40, Mh: 55, Vb: 25, Vh: 32, E: false },
     { ad: 'G+Q+E(x)', N: 2500, Mb: 215, Mh: 60, Vb: 95, Vh: 40, E: true },

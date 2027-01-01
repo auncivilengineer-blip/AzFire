@@ -2,7 +2,7 @@
 import { VARSAYILAN, SEKIL, adetToplam, dogrula } from './cekirdek.js';
 import { CAPLAR, birim, betonlar, celikler } from './malzeme.js';
 import { kod, KOD_AYAR, SUNEKLIK } from './kural.js';
-import { varsayilanDeprem, SISTEM, ZEMIN, BKS } from './deprem.js';
+import { varsayilan as varsayilanDeprem, denetleVeri } from './sismik.js';
 import { TIP, yeniG } from './eleman.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
@@ -35,12 +35,12 @@ export function yukle(girdi) {
   D.ayar.yonetmelik = kod(D.ayar); const V = KOD_AYAR[D.ayar.yonetmelik];
   D.ayar.beton = secili(D.ayar.beton, Object.keys(betonlar(D.ayar)), V.beton); D.ayar.celik = secili(D.ayar.celik, Object.keys(celikler(D.ayar)), V.celik); D.ayar.suneklik = secili(D.ayar.suneklik, SUNEKLIK[D.ayar.yonetmelik].map(s => s[0]), 'yuksek');
   if (j.deprem) D.deprem = uydur({ ...t.deprem, katlar: [{ ad: '', h: 3, w: 0, d: '', d2: '', dy: '', dy2: '' }] }, j.deprem);
-  D.deprem.sistem = secili(D.deprem.sistem, Object.keys(SISTEM), 'A15'); D.deprem.zemin = secili(D.deprem.zemin, Object.keys(ZEMIN), 'ZC'); if (!BKS[D.deprem.bks]) D.deprem.bks = 3;
+  denetleVeri(D.deprem);
   const gor = new Set(), yeni = new Map();
   for (const e of dizi(j.elemanlar)) {
     if (!e || !Object.hasOwn(TIP, e.tip)) continue;
     let id = /^e\d+$/.test(e.id) && !gor.has(e.id) ? e.id : ''; if (!id) { let n = 1; while (gor.has('e' + n) || dizi(j.elemanlar).some(x => x && x.id === 'e' + n)) n++; id = 'e' + n; } gor.add(id); if (!yeni.has(String(e.id))) yeni.set(String(e.id), id);
-    D.elemanlar.push({ id, tip: e.tip, ad: metin(e.ad, 40) || TIP[e.tip].on, imalat: metin(e.imalat, 80), benzer: sayiMi(e.benzer) === '' ? 1 : +e.benzer, g: uydur(yeniG(e.tip), { ...TIP[e.tip].mod.sonradan, ...e.g }) });
+    D.elemanlar.push({ id, tip: e.tip, ad: metin(e.ad, 40) || TIP[e.tip].on, imalat: metin(e.imalat, 80), benzer: sayiMi(e.benzer) === '' ? 1 : +e.benzer, g: uydur(TIP[e.tip].mod.varsayilan, { ...TIP[e.tip].mod.sonradan, ...e.g }) });
   }
   for (const e of D.elemanlar) for (const k of TIP[e.tip].mod.bagli || []) e.g[k] = yeni.get(String(e.g[k])) || '';
   const say = new Set();

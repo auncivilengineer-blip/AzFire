@@ -1,7 +1,8 @@
 /* Eleman türleri ve projeden türetilen her şey: çizim, denetim, donatı listesi, toplamlar. */
 import { kesimBoyu, pozHesap, metraj, dogrula, adetToplam, VARSAYILAN } from './cekirdek.js';
 import { denetimOzeti, n0 } from './bicim.js';
-import { depremHesap, SISTEM } from './deprem.js';
+import { etkinAyar, sistemUyumu } from './sismik.js';
+import { kodVars } from './alan.js';
 import { denetle } from './yonet.js';
 import * as kolon from './tipler/kolon.js';
 import * as kiris from './tipler/kiris.js';
@@ -16,22 +17,16 @@ import * as dugum from './tipler/dugum.js';
 export const TIP = {
   kolon: { ad: 'Kolon', on: 'S', mod: kolon, imalat: 'Kolonlar', ne: 'Dikdörtgen ya da daire kesit, bindirme ya da manşon, sarılma bölgeleri' },
   kiris: { ad: 'Kiriş', on: 'K', mod: kiris, imalat: 'Kirişler', ne: 'Dikdörtgen, T ya da L kesit, mesnet ilaveleri, gövde donatısı' },
-  perde: { ad: 'Perde', on: 'P', mod: perde, imalat: 'Perdeler', ne: 'Uç bölgeleri, gövde donatısı, çirozlar, kritik yükseklik' },
-  kperde: { ad: 'Kollu perde', on: 'PK', mod: kperde, imalat: 'Perdeler', ne: 'L ve U (C) kesit tek parça: köşe bölgeleri, iki eksenli eğilme, iki yönde kesme' },
+  perde: { ad: 'Perde', on: 'P', mod: perde, imalat: 'Perdeler', ne: 'Dikdörtgen kesit: uç bölgeleri, gövde donatısı, çirozlar' },
+  kperde: { ad: 'Kollu perde', on: 'PK', mod: kperde, imalat: 'Perdeler', ne: 'L, U, T, I ve kutu kesit tek parça: köşe bölgeleri, iki eksenli eğilme, iki yönde kesme' },
   doseme: { ad: 'Döşeme', on: 'D', mod: doseme, imalat: 'Döşemeler', ne: 'Tek ve çift doğrultuda çalışan kirişli plak' },
   temel: { ad: 'Tekil temel', on: 'T', mod: temel, imalat: 'Temeller', ne: 'Taban basıncı, zımbalama, eğilme, kayma' },
   radye: { ad: 'Radye temel', on: 'R', mod: radye, imalat: 'Temeller', ne: 'Alt ve üst donatı, kolon altı zımbalama' },
-  bagkirisi: { ad: 'Bağ kirişi', on: 'BK', mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, 0,10·SDS·N' },
+  bagkirisi: { ad: 'Bağ kirişi', on: 'BK', mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, depremde çekme ve basınç' },
   dugum: { ad: 'Kolon–kiriş birleşimi', on: 'B', mod: dugum, imalat: '', sayimsiz: true, ne: 'Güçlü kolon koşulu ve birleşim kesmesi' }
 };
 const kopya = x => JSON.parse(JSON.stringify(x));
-export const yeniG = tip => kopya(TIP[tip].mod.varsayilan);
-
-/* Deprem sayfasının sonuçlarıyla tamamlanmış ayarlar */
-export function etkinAyar(D) {
-  const d = depremHesap(D.deprem), a = D.ayar;
-  return { ...a, dts: a.dts && a.dts !== 'oto' ? a.dts : d.dts || '1', SDS: d.sp ? d.sp.SDS : 0, zemin: D.deprem.zemin };
-}
+export const yeniG = (tip, ayar) => ({ ...kopya(TIP[tip].mod.varsayilan), ...kopya(kodVars(tip, ayar)) });
 
 /* Tek elemanın hesabı. g ve ayar değişmedikçe aynı sonucu geri verir. */
 const bellek = new WeakMap();
@@ -93,5 +88,4 @@ function kesilenAd(D, id) { for (const p of D.partiler) if (p.kesilen && p.kesil
 // Kesim planına girecek satırlar: kalan adet kadar
 export const acikPozlar = (P, haric = new Set()) => P.pozlar.filter(p => p.kalan > 0 && !haric.has(p.imalat || 'Genel')).map(p => ({ ...p, adet: p.kalan, benzer: 1 }));
 
-export const sistemUyumu = D => { const s = SISTEM[D.deprem.sistem], y = D.ayar.suneklik; return !s || s.sun === 'karma' || s.sun === y; };
-export { kesimBoyu, VARSAYILAN };
+export { kesimBoyu, VARSAYILAN, etkinAyar, sistemUyumu };

@@ -29,6 +29,7 @@ export const VARSAYILAN = {
   yuvarla: 1,           // cm
   icCapBoyuna: 6,       // φ katı
   icCapEtriye: 5,       // φ katı (TBDY 2018 7.2.8)
+  para: 'TL',           // birim fiyatların para birimi, yalnız yazı
   fiyat: 0,             // donatı, TL/ton
   fiyatBeton: 0,        // TL/m³
   fiyatKalip: 0,        // TL/m²

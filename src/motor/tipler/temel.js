@@ -9,7 +9,7 @@ export const varsayilan = {
   Bx: 260, By: 260, h: 60, cx: 50, cy: 50, hKol: 80, pp: 5, cax: 16, sax: 15, cay: 16, say: 15, gon: 26, ustVar: false, cu: 12, su: 20,
   qt: 420, Df: 150, gz: 18, tan: 0.45,
   yukler: [
-    { ad: '1,4G+1,6Q', N: 1750, Mx: 25, My: 20, Vx: 15, Vy: 12, kg: 1.4 },
+    { ad: '1,4G+1,6Q', N: 1750, Mx: 25, My: 20, Vx: 15, Vy: 12, kg: 1.4, tur: '' },
     { ad: 'G+Q+E(x)', N: 1450, Mx: 165, My: 40, Vx: 85, Vy: 25, kg: 1 },
     { ad: '0,9G−E(x)', N: 780, Mx: 160, My: 35, Vx: 80, Vy: 22, kg: 0.9 }
   ]
