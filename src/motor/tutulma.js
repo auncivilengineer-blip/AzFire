@@ -9,6 +9,8 @@ export function yuzTut(poz, tut, cap) {
   p.forEach((x, i) => { if (!t[i]) { acik = Math.max(acik, Math.min(...T.map(y => Math.abs(y - x))) * 10 - cap); if (!t[i + 1] && i + 1 < n) yan = true; } });
   return { ara, acik, yan, dizi, n: T.length };
 }
+/* Etriye kolunun tuttuğu çubuk: kola en yakın çubuk, 4 cm içindeyse */
+export const kolCubuk = (poz, kol) => kol.map(y => poz.reduce((a, x) => Math.abs(x - y) < Math.abs(a - y) ? x : a, Infinity)).filter((x, i) => Math.abs(x - kol[i]) <= 4);
 /* Dikdörtgen kesit (kolon ya da perde uç bölgesi): X × Y köşe çubuğu yarı aralıkları */
 export function kesitTut({ X, Y, nx, ny, kolX, kolY, cap }) {
   const d = (R, n) => Array.from({ length: n }, (_, i) => -R + 2 * R * i / (n - 1)), a = yuzTut(d(X, nx), kolX, cap), b = yuzTut(d(Y, ny), kolY, cap);

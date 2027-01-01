@@ -2,6 +2,11 @@
 import { kod } from './kural.js';
 import * as aKolon from './aci/kolon.js';
 import * as eKolon from './ec/kolon.js';
+import * as aKiris from './aci/kiris.js';
+import * as eKiris from './ec/kiris.js';
 
-const MOD = { aci: { kolon: aKolon }, ec: { kolon: eKolon } };
+const MOD = {
+  aci: { kolon: aKolon, kiris: aKiris },
+  ec: { kolon: eKolon, kiris: eKiris }
+};
 export const denetle = (tip, trMod, g, ayar, u, ctx) => { const M = MOD[kod(ayar)]; return (M ? M[tip] : trMod).denetle(g, ayar, u, ctx); };

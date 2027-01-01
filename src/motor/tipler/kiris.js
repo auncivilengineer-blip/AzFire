@@ -1,12 +1,13 @@
 /* Kiriş: TBDY 2018 7.4 (yüksek), 7.8 (sınırlı), TS 500 7.3, 8.1, 13.2 */
 import { takim, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, yuvUst } from './ortak.js';
 import { bindirme } from '../malzeme.js';
-import { kirisSarilma } from '../kural.js';
+import { kirisSarilma, kod } from '../kural.js';
+import { ozel, ldhD } from '../aci/ortak.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, bolgeDagit, dagit } from '../yol.js';
 import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
 
-const PK = 4; // kolon örtüsü + kolon etriyesi, cm
+export const PK = 4; // kolon örtüsü + kolon etriyesi, cm
 export const varsayilan = {
   bw: 30, h: 50, ln: 500, ms: 50, md: 50, bkol: 50, sol: 'kenar', sag: 'orta', pp: 3, tabla: 'T', hf: 14, an: 400,
   na: 4, ca: 16, nia: 0, cia: 14, nu: 3, cu: 16, nis: 2, nid: 3, ci: 16, ui: '', ekyok: false, usSol: '', usSag: '', ng: 0, cg: 12,
@@ -65,16 +66,34 @@ function yerlestir(g, ayar, nm, cm, ni, ci) {
   return { ana, r1, r2, ara, net: net * 10 };
 }
 
+/* Etkili tabla genişliği, cm.
+   TS 500 6.3.6 · ACI 318 Tablo 6.3.2.1 · EN 1992-1-1 5.3.2.1 (ℓ0 Şekil 5.2) */
+function tablaEni(g, ayar, l, ln, solK, sagK) {
+  const bw = n0(g.bw), hf = n0(g.hf), ara = n0(g.an) / 2 || Infinity, kk = kod(ayar), L = g.tabla === 'L', kat = L ? 1 : 2;
+  if (g.tabla === 'yok' || !hf) return bw;
+  if (kk === 'aci') return bw + kat * (L ? Math.min(6 * hf, ara, ln / 12) : Math.min(8 * hf, ara, ln / 8));
+  if (kk === 'ec') { const l0 = l * (solK && sagK ? 1 : solK || sagK ? 0.85 : 0.7), bi = Math.min(ara, 5 * l0); return bw + kat * Math.min(0.2 * bi + 0.1 * l0, 0.2 * l0, bi); }
+  const lp = l * (solK && sagK ? 1 : solK || sagK ? 0.8 : 0.6), yan = Math.min(6 * hf, ara);
+  return L ? bw + Math.min(0.1 * lp, yan) : bw + Math.min(0.2 * lp, 2 * yan);
+}
+
 export function uret(g, ayar) {
   const bw = n0(g.bw), h = n0(g.h), ln = Math.max(10, n0(g.ln)), ms = n0(g.ms), md = n0(g.md), pp = n0(g.pp), ce = n0(g.ce), fe = ce / 10, hf = n0(g.hf);
   const ca = n0(g.ca), cu = n0(g.cu), ci = n0(g.ci), cia = n0(g.cia), cg = n0(g.cg), sc = n0(g.sc) || 10, so = n0(g.so) || 20, kol = +g.kol || 2;
   const ust = h > 30, solK = g.sol !== 'orta', sagK = g.sag !== 'orta', solB = g.sol === 'kiris', sagB = g.sag === 'kiris', T = [], X = [1, 0, 0], YUK = [0, 0, 1], ASA = [0, 0, -1];
   const A = bw - 2 * pp, B = h - 2 * pp, al = yerlestir(g, ayar, g.na, ca, g.nia, cia), sl = yerlestir(g, ayar, g.nu, cu, g.nis, ci), sg = yerlestir(g, ayar, g.nu, cu, g.nid, ci);
-  const lbA = c => kenet(c, ayar), lbU = c => kenet(c, ayar, ust);
+  const kk = kod(ayar), ece = kk === 'ec' && ayar.suneklik !== 'normal', ic5 = c => ece && ayar.suneklik !== 'sinirli' ? 0.5 * c : 0; // EN 1998-1 5.6.1(3): DCH'de 5φ içeriden
+  const ls = kirisSarilma(ayar, h), lbA = c => kenet(c, ayar) + ic5(c), lbU = c => kenet(c, ayar, ust) + ic5(c);
   // Kenar mesnette uzanma ve gönye (TBDY 7.4.3.1b); yeterli derinlikte düz kenetlenme
   // Kirişe oturan uçta TS 500 standart kancası: 12φ
   const kenarUc = (c, m, lb, kr) => { const a = m - (kr ? pp + fe : PK), duz = Math.max(lb, 5 * c); return a >= duz ? { uz: yuvUst(duz), kanca: 0 } : { uz: a, kanca: Math.ceil((kr ? 1.2 * c : Math.max(1.2 * c, lb - a)) - 1e-9) }; };
-  const devamUc = c => yuvUst(Math.max(lbA(c), 5 * c));
+  // Orta mesnette alt çubuk: ACI 318 18.8.5.3–4 çekirdek dışında kalan boy 1,6 kat; EN 1998-1 5.6.2.2(4) düğüm yüzünden ℓcr öteye
+  const devamUc = (c, mes) => {
+    let b = Math.max(lbA(c), 5 * c);
+    if (mes && kk === 'aci' && ozel(ayar)) { const ls_ = 0.25 * ldhD(malzeme(ayar), c), ic = mes - PK; b = Math.max(b, ls_ <= ic ? ls_ : ic + 1.6 * (ls_ - ic)); }
+    if (mes && ece) b = Math.max(b, mes + ls);
+    return yuvUst(b);
+  };
   const cizgi = (rol, ad, c, ys, z, x0, x1, k0, k1, yon, ek) => {
     if (!ys.length) return;
     const dis = yon === YUK ? z - c / 20 : z + c / 20, sekil = k0 && k1 ? 'U' : k0 || k1 ? 'L' : 'DUZ', a = x1 - x0;
@@ -84,7 +103,7 @@ export function uret(g, ayar) {
   const zA = c => pp + fe + c / 20, zU = c => h - pp - fe - c / 20, aralik = c => Math.max(2.5, c / 10);
 
   /* Alt donatı */
-  const aS = solK ? kenarUc(ca, ms, lbA(ca), solB) : { uz: devamUc(ca), kanca: 0 }, aD = sagK ? kenarUc(ca, md, lbA(ca), sagB) : { uz: devamUc(ca), kanca: 0 };
+  const aS = solK ? kenarUc(ca, ms, lbA(ca), solB) : { uz: devamUc(ca, ms), kanca: 0 }, aD = sagK ? kenarUc(ca, md, lbA(ca), sagB) : { uz: devamUc(ca, md), kanca: 0 };
   cizgi('boyuna', 'alt', ca, al.ana, zA(ca), -aS.uz, ln + aD.uz, aS.kanca, aD.kanca, YUK);
   const pay = Math.min(ln * 0.1, 2 * h);
   cizgi('ilave', 'alt açıklık ilavesi', cia, al.r1, zA(cia), pay, ln - pay, 0, 0, YUK);
@@ -92,7 +111,7 @@ export function uret(g, ayar) {
 
   /* Üst sürekli donatı: orta mesnette kolonu geçer, komşu açıklıkta sarılma bölgesinin dışında eklenir.
      usSol, usSag ile ek yeri değişir; gec: çubuk komşudan gelip kirişi eksiz geçer, orada sayılır */
-  const ls = kirisSarilma(ayar, h), l0u = bindirme(cu, ayar, ust), sar = Math.min(ls, ln / 2), uz0 = v => v === '' || v == null ? null : n0(v), uzSol = solK ? null : uz0(g.usSol), uzSag = sagK ? null : uz0(g.usSag), gec = !!g.ekyok && !solK && !sagK;
+  const l0u = bindirme(cu, ayar, ust), sar = Math.min(ls, ln / 2), uz0 = v => v === '' || v == null ? null : n0(v), uzSol = solK ? null : uz0(g.usSol), uzSag = sagK ? null : uz0(g.usSag), gec = !!g.ekyok && !solK && !sagK;
   const uS = solK ? kenarUc(cu, ms, lbU(cu), solB) : null, uD = sagK ? kenarUc(cu, md, lbU(cu), sagB) : null, yanU = sl.ana.map(y => y + (y > 0 ? -1 : 1) * cu / 10);
   if (gec) cizgi('boyuna', 'komşu kirişten geçen üst', cu, sl.ana, zU(cu), -ms - 40, ln + md + 40, 0, 0, ASA, { hayalet: true });
   else {
@@ -138,9 +157,7 @@ export function uret(g, ayar) {
     T.push(takim('ciroz', 'orta çiroz', ce, 'CIROZ', [B + 2 * fe], [[c]], xs.map(x => [x + fe * 1.2, ca / 20 + fe / 2, h / 2, 0])));
   }
 
-  // Etkili tabla genişliği (TS 500 6.3.6)
-  const l = ln + (ms + md) / 2, lp = l * (solK && sagK ? 1 : solK || sagK ? 0.8 : 0.6), yan = Math.min(6 * hf, n0(g.an) / 2 || Infinity);
-  const bT = g.tabla === 'yok' || !hf ? bw : g.tabla === 'L' ? bw + Math.min(0.1 * lp, yan) : bw + Math.min(0.2 * lp, 2 * yan);
+  const l = ln + (ms + md) / 2, bT = tablaEni(g, ayar, l, ln, solK, sagK);
   const cub = { alt: [...al.ana.map(y => ({ y, z: zA(ca), cap: ca, rol: 'boyuna' }))], altIl: [...al.r1.map(y => ({ y, z: zA(cia), cap: cia, rol: 'ilave' })), ...al.r2.map(y => ({ y, z: zA(ca) + ca / 20 + aralik(cia) + cia / 20, cap: cia, rol: 'ilave' }))],
     ust: sl.ana.map(y => ({ y, z: zU(cu), cap: cu, rol: 'boyuna' })), solIl: [...sl.r1.map(y => ({ y, z: zU(ci), cap: ci, rol: 'ilave' })), ...sl.r2.map(y => ({ y, z: z2, cap: ci, rol: 'ilave' }))], sagIl: [...sg.r1.map(y => ({ y, z: zU(ci), cap: ci, rol: 'ilave' })), ...sg.r2.map(y => ({ y, z: z2, cap: ci, rol: 'ilave' }))] };
   const gov = zg.flatMap(z => [-1, 1].map(s => ({ y: s * (A / 2 - fe - cg / 20), z, cap: cg, rol: 'govde' })));
@@ -156,20 +173,21 @@ export function uret(g, ayar) {
   return {
     takimlar: T, govde, beton: bw * h * ln / 1e6, kalip: (bw + yanY) * ln / 1e4, eksen: 'x', boy: ln, bolgeler: bol,
     kesitler: [kes('Sol mesnet', [...cub.alt, ...cub.ust, ...cub.solIl]), kes('Açıklık', [...cub.alt, ...cub.altIl, ...cub.ust]), kes('Sağ mesnet', [...cub.alt, ...cub.ust, ...cub.sagIl])],
-    ozet: { A, B, al, sl, sg, cub, bT, lp, uz, l0u, aS, aD, uS, uD, ln, nEt: xs.length, kolY, bol, ngy, zg, solK, sagK, solB, sagB, uzSol, uzSag, gec, ust, ls }
+    ozet: { A, B, al, sl, sg, cub, bT, l, uz, l0u, aS, aD, uS, uD, ln, nEt: xs.length, kolY, bol, ngy, zg, solK, sagK, solB, sagB, uzSol, uzSag, gec, ust, ls }
   };
 }
 
 const Asl = l => l.reduce((t, c) => t + alan(c.cap), 0);
 const Zo = l => { const A = Asl(l); return A ? l.reduce((t, c) => t + alan(c.cap) * c.z, 0) / A : 0; };
 
-export function kapasite(g, ayar, u) {
-  const o = u.ozet, m = malzeme(ayar), bw = n0(g.bw) * 10, h = n0(g.h) * 10, hf = n0(g.hf) * 10, c = o.cub, B = o.bT * 10;
+/* ek.kat: akma dayanımının çarpanı (ACI 318 Mpr: 1,25), ek.phi: birim uzamaya bağlı dayanım katsayısı */
+export function kapasite(g, ayar, u, ek = {}) {
+  const o = u.ozet, m0 = malzeme(ayar), m = ek.kat ? { ...m0, fyd: ek.kat * m0.fyd } : m0, bw = n0(g.bw) * 10, h = n0(g.h) * 10, hf = n0(g.hf) * 10, c = o.cub, B = o.bT * 10;
   const T = B > bw + 1 ? [[-bw / 2, -h / 2], [bw / 2, -h / 2], [bw / 2, h / 2 - hf], [B / 2, h / 2 - hf], [B / 2, h / 2], [-B / 2, h / 2], [-B / 2, h / 2 - hf], [-bw / 2, h / 2 - hf]] : dikdortgen(bw, h);
   const P = l => l.map(q => ({ x: q.y * 10, y: q.z * 10 - h / 2, cap: q.cap }));
   const kes = (ust, alt, tepe) => {
     // tepe: basınç üstte (açıklık momenti, tabla çalışır)
-    const k = kesitHazirla({ poly: tepe ? T : dikdortgen(bw, h), cubuk: P([...ust, ...alt]), m }), r = mr(k, tepe ? Math.PI / 2 : -Math.PI / 2, 0);
+    const k = kesitHazirla({ poly: tepe ? T : dikdortgen(bw, h), cubuk: P([...ust, ...alt]), m, phi: ek.phi }), r = mr(k, tepe ? Math.PI / 2 : -Math.PI / 2, 0);
     const cek = tepe ? alt : ust, bas = tepe ? ust : alt, d = tepe ? h - Zo(alt) * 10 : Zo(ust) * 10;
     return { Mr: r.Mr, c: r.c, epsS: r.epsS, As: Asl(cek), Asb: Asl(bas), d };
   };
@@ -178,6 +196,17 @@ export function kapasite(g, ayar, u) {
     acP: kes(c.ust, [...c.alt, ...c.altIl], true), acN: kes(c.ust, c.alt, false),
     sagN: kes([...c.ust, ...c.sagIl], c.alt, false), sagP: kes([...c.ust, ...c.sagIl], c.alt, true)
   };
+}
+
+/* Üst sürekli donatının eki sarılma bölgelerinin (sar, cm) dışında mı. Ek bu kirişte yapılıyorsa true döner */
+export function ustEk(L, g, o, { madde, l0y, sar, ad: sAd, iki }) {
+  const ln = o.ln; let burada = false;
+  const ekIc = (ad, bas) => { burada = true; L.push(enCok(madde, ad, o.l0u, bas >= sar ? Math.max(0, ln - sar - bas) : 0, 'cm', { hesap: bas > sar ? `${l0y}; ek mesnet yüzünden ${tr(bas, 0)} cm ileride, yer ℓn − ${sAd} − ${tr(bas, 0)}` : bas < sar ? `${l0y}; ek mesnet yüzünden ${tr(bas, 0)} cm ileride, ${sAd} = ${tr(sar, 0)} cm içinde ek yapılamaz` : `${l0y}, yer ℓn − ${iki}`, not: 'Yer yetmiyorsa çubuğu komşuya uzatın ya da eksiz geçirin' })); };
+  const ekDis = (ad, uz, m) => L.push(enAz(madde, ad, uz, m + sar + o.l0u, 'cm', { hesap: `mesnet derinliği + ${sAd} + ℓ0; kısa açıklıkta bir sonraki kirişe kadar uzatın` }));
+  if (o.gec) { L.push(bilgi(madde, 'Üst donatı eki', 'Sürekli çubuk komşu kirişten eksiz geçiyor; boyu ve eki orada denetlenir')); return false; }
+  if (!o.solK) o.uzSol > 0 ? ekDis('Üst donatının sola uzanması', o.uzSol, n0(g.ms)) : ekIc('Üst donatı eki sarılma bölgesi dışında', o.uzSol != null ? -o.uzSol : o.ls);
+  if (!o.sagK && o.uzSag != null) o.uzSag > 0 ? ekDis('Üst donatının sağa uzanması', o.uzSag, n0(g.md)) : ekIc('Üst donatı eki sarılma bölgesi dışında, sağ', -o.uzSag);
+  return burada;
 }
 
 export function denetle(g, ayar, u) {
@@ -225,13 +254,7 @@ export function denetle(g, ayar, u) {
   if (o.solB) { kb('Sol üst donatı', sUst, n0(g.ms), true, g.Msol, K.solN); kb('Sol alt donatı', ca, n0(g.ms), false, g.Msolp, K.solP); } else if (o.solK) { kd(o.uS, 'Sol üst donatı', sUst, n0(g.ms), true); kd(o.aS, 'Sol alt donatı', ca, n0(g.ms), false); }
   if (o.sagB) { kb('Sağ üst donatı', dUst, n0(g.md), true, g.Msag, K.sagN); kb('Sağ alt donatı', ca, n0(g.md), false, g.Msagp, K.sagP); } else if (o.sagK) { kd(o.uD, 'Sağ üst donatı', dUst, n0(g.md), true); kd(o.aD, 'Sağ alt donatı', ca, n0(g.md), false); }
   // Üst sürekli donatının eki: bu kirişteyse iki sarılma bölgesinin arasında, komşudaysa onun sarılma bölgesinin ötesinde
-  const ekM = md('7.4.3.2a', '7.8.3'), l0y = `ℓ0 = ${o.ust ? '1,4·' : ''}α1·ℓb = ${tr(o.l0u, 0)} cm`, ekIc = (ad, bas) => L.push(enCok(ekM, ad, o.l0u, bas >= 2 * h ? Math.max(0, ln - 2 * h - bas) : 0, 'cm', { hesap: bas > 2 * h ? `${l0y}; ek mesnet yüzünden ${tr(bas, 0)} cm ileride, yer ℓn − 2h − ${tr(bas, 0)}` : bas < 2 * h ? `${l0y}; ek mesnet yüzünden ${tr(bas, 0)} cm ileride, 2h = ${tr(2 * h, 0)} cm içinde ek yapılamaz` : l0y + ', yer ℓn − 4h', not: 'Yer yetmiyorsa çubuğu komşuya uzatın ya da eksiz geçirin' }));
-  const ekDis = (ad, uz, m) => L.push(enAz(ekM, ad, uz, m + 2 * h + o.l0u, 'cm', { hesap: 'mesnet derinliği + 2h + ℓ0; kısa açıklıkta bir sonraki kirişe kadar uzatın' }));
-  if (o.gec) L.push(bilgi(ekM, 'Üst donatı eki', 'Sürekli çubuk komşu kirişten eksiz geçiyor; boyu ve eki orada denetlenir'));
-  else {
-    if (!o.solK) o.uzSol > 0 ? ekDis('Üst donatının sola uzanması', o.uzSol, n0(g.ms)) : ekIc('Üst donatı eki sarılma bölgesi dışında', o.uzSol != null ? -o.uzSol : 2 * h);
-    if (!o.sagK && o.uzSag != null) o.uzSag > 0 ? ekDis('Üst donatının sağa uzanması', o.uzSag, n0(g.md)) : ekIc('Üst donatı eki sarılma bölgesi dışında, sağ', -o.uzSag);
-  }
+  ustEk(L, g, o, { madde: md('7.4.3.2a', '7.8.3'), l0y: `ℓ0 = ${o.ust ? '1,4·' : ''}α1·ℓb = ${tr(o.l0u, 0)} cm`, sar: 2 * h, ad: '2h', iki: '4h' });
   const net = Math.min(o.al.ara, o.sl.ara, o.sg.ara);
   if (isFinite(net)) L.push(enAz('TS 500 9.5.2', 'Çubuk net aralığı', net, o.al.net, 'mm', { hesap: 'max(φ; 4/3·Dmax; 25 mm)' }));
   L.push(enAz('TS 500 9.5.1', 'Net beton örtüsü', n0(g.pp) * 10, 20, 'mm', { not: 'Dışa açık kirişte 25 mm' }));
