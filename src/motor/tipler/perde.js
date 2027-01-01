@@ -4,7 +4,7 @@ import { takim, secAra, enBuyukAra, malzeme, alan, n0, tr } from './ortak.js';
 import { bindirme, kenet } from '../malzeme.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, dagit } from '../yol.js';
 import { dikdortgen, kesitHazirla, etkilesim, mr } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, adli } from '../bicim.js';
 import { altAlan, altBul, perdeSurek } from '../sureklilik.js';
 import { kod } from '../kural.js';
 
@@ -12,7 +12,7 @@ export const varsayilan = {
   Lw: 300, bw: 25, H: 300, Hw: 1800, tutulu: 'yok', hp: 14, pp: 2.5, konum: 'ara', ht: 60, alt: '', kx: 0, kritik: true, bagK: false, tamam: false, k714: false,
   lu: 60, nu: 8, cu: 16, ce: 8, se: 8, seo: 15, cuc: 2,
   cd: 10, sd: 20, cy: 10, sy: 20, cm2: 12.5, cc: 8, ekTip: 'bindirme', du: '',
-  Ndm: 3600, Md: 4000, VD: '', taban: '',
+  Ndm: 3600, Md: '', VD: '', taban: '',
   yukler: [{ ad: 'G+Q+E', N: 3400, M: 4000, V: 480, E: true }, { ad: '0,9G+E', N: 1500, M: 3700, V: 460, E: true }]
 };
 // Kesme büyütmesindeki Mr/Md oranı perdenin tabanından alınır; üst katlar taban perdesini buradan gösterir
@@ -36,7 +36,7 @@ export const alanlar = [
     { k: 'cc', ad: 'Çiroz çapı', t: 'cap', ince: true }, { k: 'cm2', ad: 'Çiroz', b: 'adet/m²' }
   ]],
   ['Tasarım etkileri', [
-    { k: 'Ndm', ad: 'Ndm (G+Q+E, en büyük)', b: 'kN' }, { k: 'taban', ad: 'Perdenin taban kesiti', t: 'secim', s: c => [['', 'Bu kesit tabanda'], ...(c ? c.elemanlar.filter(e => e.tip === 'perde').map(e => [e.id, e.ad]) : [])], ip: 'Üst katlarda aynı perdenin en alt katını seçin' }, { k: 'Md', ad: 'Taban momenti Md', b: 'kNm', kosul: g => !g.taban }, { k: 'VD', ad: '1,2D (1,4D) ile artırılmış V', b: 'kN', yer: 'yok' },
+    { k: 'Ndm', ad: 'Ndm (G+Q+E, en büyük)', b: 'kN' }, { k: 'taban', ad: 'Perdenin taban kesiti', t: 'secim', s: c => [['', 'Bu kesit tabanda'], ...(c ? c.elemanlar.filter(e => e.tip === 'perde').map(e => [e.id, e.ad]) : [])], ip: 'Üst katlarda aynı perdenin en alt katını seçin' }, { k: 'Md', ad: 'Taban momenti Md', b: 'kNm', yer: 'birleşimden', kosul: g => !g.taban }, { k: 'VD', ad: '1,2D (1,4D) ile artırılmış V', b: 'kN', yer: 'yok' },
     { k: 'yukler', t: 'yuk', ad: 'Yük birleşimleri', sutun: [['ad', 'Birleşim'], ['N', 'N', 'kN'], ['M', 'M', 'kNm'], ['V', 'V', 'kN'], ['E', 'Deprem']] }
   ]]
 ];
@@ -160,7 +160,7 @@ export function denetle(g, ayar, u, ctx) {
   L.push(enAz(e3, 'Gövde yatay donatı oranı', ry * 100, rmin * 100, '%'), enCok(e3, 'Gövde yatay aralığı', n0(g.sy), smax, 'cm'));
   L.push(enAz('TS 500 9.5.1', 'Net beton örtüsü', n0(g.pp) * 10, 15, 'mm'));
   /* Eğilme + eksenel */
-  const k = kesitYap(g, ayar, o), yk = (g.yukler || []).filter(y => n0(y.N) || n0(y.M) || n0(y.V)), P = { kesit: k, egri: { b: etkilesim(k, 0) }, noktalar: yk.map(y => ({ ad: y.ad, N: n0(y.N), Mb: Math.abs(n0(y.M)) })) };
+  const k = kesitYap(g, ayar, o), yk = adli(g.yukler).filter(y => n0(y.N) || n0(y.M) || n0(y.V)), P = { kesit: k, egri: { b: etkilesim(k, 0) }, noktalar: yk.map(y => ({ ad: y.ad, N: n0(y.N), Mb: Math.abs(n0(y.M)) })) };
   if (yk.length) {
     let en = null;
     for (const y of yk) { const N = n0(y.N), r = mr(k, 0, N).Mr, or = r > 0 ? Math.abs(n0(y.M)) / r : Infinity; if (!en || or > en.or) en = { or, r, y }; }
@@ -175,6 +175,7 @@ export function denetle(g, ayar, u, ctx) {
         const Mr = t ? t.Mr : mr(k, 0, Nbuyuk(yk)).Mr, Md = t ? t.Md : n0(g.Md) || mEnb(yk), bv = g.tamam ? 1 : 1.5, e6 = md('7.6.6.1');
         if (g.taban && !t && !(t0 && t0.g === g)) L.push(uyari(md('7.6.6.3'), 'Perdenin taban kesiti', 'Seçilen taban perdesi projede yok ya da yükü girilmemiş; Mr/Md bu kesitten alındı'));
         else if (!t && !g.kritik) L.push(uyari(md('7.6.6.3'), 'Perdenin taban kesiti', 'Üst kat perdesinde Mr/Md oranı tabandan alınır. Aynı perdenin en alt katını seçin; şimdi bu kesitin oranı kullanıldı'));
+        if (!g.taban && g.kritik && Md > 1.005 * mEnb(yk)) L.push(uyari(e6, 'Taban momenti', `Girilen ${tr(Md, 0)} kNm, yük tablosundaki en büyük momentten (${tr(mEnb(yk), 0)} kNm) büyük: tasarım kesmesi küçük çıkar. Alanı boş bırakın ya da tabloyu düzeltin`));
         if (t && g.kritik) L.push(enAz(e6, 'Tasarım momenti, kritik yükseklik', mEnb(yk), t.Md * 0.995, 'kNm', { hesap: `Kritik yükseklik boyunca ${t.ad} taban momenti sabit alınır` }));
         else if (!g.kritik) L.push(bilgi(e6, 'Tasarım momenti', 'Kritik yüksekliğin üstünde moment, taban ve tepe momentlerini birleştiren doğruya paralel diyagramdan okunur'));
         Ve = bv * 1.25 * Mr / Md * Vd; ac = `Ve = βv·1,25Mr/Md·Vd = ${tr(bv, 1)}·1,25·${tr(Mr, 0)}/${tr(Md, 0)}·${tr(Vd, 0)} = ${tr(Ve, 0)} kN${t ? `, Mr/Md ${t.ad} kesitinden` : ''}`;

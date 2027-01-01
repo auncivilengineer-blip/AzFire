@@ -2,10 +2,11 @@
 import { ADET } from '../../dil.js';
 import { bindirme } from '../malzeme.js';
 import { kod, kolonSarilma } from '../kural.js';
+import { ozel } from '../aci/ortak.js';
 import { takim, secAra, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, cm, mm, kn, knm, yuvUst } from './ortak.js';
 import { etriyeYolu, cirozYolu, cemberYolu, gonyeliYol, tasi, cevir, donZ, bolgeDagit } from '../yol.js';
 import { dikdortgen, daire, kesitHazirla, etkilesim, cevre, ikiEksenliOran, enBuyukMr, mr, Npmax } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik, adli } from '../bicim.js';
 import { altAlan, altBul, kolonSurek } from '../sureklilik.js';
 
 const dik = g => g.kesit !== 'daire', dai = g => g.kesit === 'daire';
@@ -100,8 +101,8 @@ export function uret(g, ayar, ctx) {
       varHay.push([[[c.x, c.y, 0], [c.x, c.y, zs + l0]]]);
     } else if (g.konum === 'temel') {
       vAna.push([[[ox, oy, zs], [ox, oy, H + tepe]]]);
-      const ht = n0(g.ht), a = ht - 5 + zs + l0;
-      vFil.push([gonyeliYol([c.x - dis[0] * fb / 2, c.y - dis[1] * fb / 2, zs + l0], [0, 0, -1], dis, a, 0, filKanca, cb, ayar)]);
+      const ht = n0(g.ht), a = ht - 5 + zs + l0, fy = kk === 'aci' && ozel(ayar) ? dis.map(v => -v) : dis; // ACI 318 18.13.2.3: kanca kolon merkezine
+      vFil.push([gonyeliYol([c.x - fy[0] * fb / 2, c.y - fy[1] * fb / 2, zs + l0], [0, 0, -1], fy, a, 0, filKanca, cb, ayar)]);
     } else vAna.push([[[c.x, c.y, 0], [c.x, c.y, zs + l0]], [[ox, oy, zs], [ox, oy, H]]]);
   });
   const sira = cub.map((_, i) => [0, 0, 0, i]), kancaBoy = sonKanca;
@@ -165,7 +166,7 @@ export function kesitYap(g, ayar, o) {
   const m = malzeme(ayar);
   return kesitHazirla({ poly: o.D ? daire(o.b * 10) : dikdortgen(o.b * 10, o.h * 10), cubuk: o.cub.map(c => ({ x: c.x * 10, y: c.y * 10, cap: n0(g.cb) })), m });
 }
-const satirlar = g => (g.yukler || []).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
+const satirlar = g => adli(g.yukler).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
 
 export function denetle(g, ayar, u, ctx) {
   const o = u.ozet, m = malzeme(ayar), Y = ayar.suneklik !== 'sinirli', L = [], P = { kesit: null };

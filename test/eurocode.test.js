@@ -60,8 +60,8 @@ test('DCH düğüm kesmesi (5.33): üst kolonun en büyük eksenel kuvveti belir
 });
 
 test('DCH perde: kritik bölge dışında cotθ = 1, tabanda derz yalnız gövde çubuklarıyla', () => {
-  const y = (N, M, V) => ({ ad: 'E' + N, N, M, V, E: true }), ust = sat(dene('perde', 'yuksek', { kritik: false, yukler: [y(1350, 4000, 600), y(1100, 4000, 600)] }), 'Kesme dayanımı');
-  yakin(ust.sinir, 2 * A(12) / 150 * 0.8 * 3000 * fyd / 1e3, 0.001, 'VRd,s, θ = 45°'); assert.equal(ust.durum, 'uygunsuz');
+  const y = (N, M, V) => ({ ad: 'E' + N, N, M, V, E: true }), ust = sat(dene('perde', 'yuksek', { kritik: false, sy: 30, yukler: [y(1350, 4000, 600), y(1100, 4000, 600)] }), 'Kesme dayanımı');
+  yakin(ust.sinir, 2 * A(12) / 300 * 0.8 * 3000 * fyd / 1e3, 0.001, 'VRd,s, θ = 45°'); assert.equal(ust.durum, 'uygunsuz');
   const d = sat(dene('perde', 'yuksek'), 'Kesme sürtünmesi'), uc = [0, 1, 2, 3, 4, 5].map(i => 55 + 105.8 * i), cub = [...uc.flatMap(s => [[s, 2 * A(16)], [3000 - s, 2 * A(16)]]), ...Array.from({ length: 8 }, (_, i) => [800 + 200 * i, 2 * A(10)])];
   const Asv = 16 * A(10), ks = MR(() => 250, 3000, cub, 800).c / 3000, Vdd = Math.min(1.3 * Asv * Math.sqrt(fcd * fyd), 0.25 * fyd * Asv), Vfd = Math.min(0.7 * ((Asv * fyd + 800e3) * ks + 2000e6 / 2400), 0.5 * nu * fcd * ks * 3000 * 250);
   assert.match(d.hesap, /yalnız gövde/); yakin(d.sinir, (Vdd + Vfd) / 1e3, 0.01, 'Vdd + Vfd');

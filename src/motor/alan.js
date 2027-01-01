@@ -9,7 +9,7 @@ const DU = { k: 'du', ad: 'Tasarım yerdeğiştirmesi δu/hwcs', b: '%', yer: '0
 const tmA = { qt: { ad: 'Zemin dayanımı', ip: 'Yük katsayılı birleşimle φqn (ASCE 7, 12.13.5), hizmet yüküyle qa' }, tan: { ip: 'Zemin raporundaki sürtünme katsayısı' }, yukler: { ekSutun: [TUR], ip: 'Zemini hizmet yüküyle denetliyorsanız o birleşimi “Yalnız zemin”, yük katsayılıları “Yalnız beton” seçin.' } };
 const ALAN = {
   aci: {
-    kolon: { Ndm: { ad: 'Pu, depremli en büyük' }, Rm: { ad: 'Sürekli yük oranı βdns', ip: '6.6.4.4.4' }, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Ω0·E ile ya da kiriş Mpr’leriyle bulunan V; boşsa kolonun kendi Mpr’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
+    kolon: { Ndm: { ad: 'Pu, depremli en büyük' }, Rm: { ad: 'Sürekli yük oranı βdns', ip: '6.6.4.4.4' }, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: a => a.suneklik === 'yuksek' ? 'Yalnız kirişlerin Mpr’leriyle sınırlanan V (18.7.6.1.1); Ω0·E burada kullanılamaz. Boşsa kolonun kendi Mpr’si' : 'Ω0·E alınarak bulunan V (18.4.3.1, 18.3.3); boşsa kolonun kendi Mn’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
     kiris: { pd: { ad: 'Düşey yük 1,2D + L + Ev', ip: 'Düşey yük kesmesi bu yükten bulunur' }, VD: { ad: 'E iki kat alınarak bulunan V', ip: '18.4.2.3(b)', kosul: (g, a) => a.suneklik === 'sinirli' }, Vd: { ad: 'Çözümlemedeki Vu' }, Nd: { ad: 'Eksenel basınç Nu' } },
     perde: perdeA, kperde: perdeA, temel: tmA,
     radye: { qt: { ad: 'Zemin dayanımı', ip: 'qo ile aynı düzeyde: yük katsayılıysa φqn, hizmet yüküyle qa' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
@@ -32,7 +32,7 @@ const EK = {
 
 const coz = (f, o, g, ayar, elemanlar) => {
   if (o === null) return null; const kos = o && o.kosul || f.kosul; if (kos && !kos(g, ayar)) return null;
-  const r = { ...f, ...o }; if (typeof r.s === 'function') { r.uzun = true; r.s = r.s({ elemanlar: elemanlar || [], ayar }); } if (r.ekSutun) r.sutun = [...r.sutun, ...r.ekSutun]; return r;
+  const r = { ...f, ...o }; if (typeof r.s === 'function') { r.uzun = true; r.s = r.s({ elemanlar: elemanlar || [], ayar }); } if (r.ekSutun) r.sutun = [...r.sutun, ...r.ekSutun]; if (typeof r.ip === 'function') r.ip = r.ip(ayar); return r;
 };
 /* Elemanın bu yönetmelikte ve bu ölçülerle görünen alanları: [[grup, [alan…]]…] */
 export function alanlar(el, mod, ayar, elemanlar) {
@@ -60,7 +60,7 @@ const VARS = {
   ec: s => ({
     kolon: { pp: 3.5, yukler: yeniAd(KY, EA), ...(s === 'yuksek' ? { pp: 4, ce: 12, sc: 7, sj: 6 } : { sc: 8, sj: 8 }) },
     kiris: { pp: 3.5, ui: 140, ...(s === 'yuksek' && { sc: 8, ca: 14, na: 5, cu: 14, nu: 4, ci: 14 }) },
-    perde: { bw: 30, lu: 90, nu: 14, cuc: 5, pp: 3, se: 7.5, cy: 12, sy: 20, Ndm: 3600, yukler: yeniAd(PY, ['G+0,3Q+E', 'G+E']), ...(s === 'yuksek' && { bw: 25, lu: 60, nu: 12, cuc: 4, se: 5, pp: 3.5, sy: 15, Ndm: 1350, Md: 2100, yukler: [{ ad: 'G+0,3Q+E', N: 1350, M: 2100, V: 230, E: true }, { ad: 'G+E', N: 800, M: 2000, V: 220, E: true }] }) },
+    perde: { bw: 30, lu: 90, nu: 14, cuc: 5, pp: 3, se: 7.5, cy: 12, sy: 20, Ndm: 3600, yukler: yeniAd(PY, ['G+0,3Q+E', 'G+E']), ...(s === 'yuksek' && { bw: 25, lu: 60, nu: 12, cuc: 4, se: 5, pp: 3.5, sy: 15, Ndm: 1350, yukler: [{ ad: 'G+0,3Q+E', N: 1350, M: 2100, V: 230, E: true }, { ad: 'G+E', N: 800, M: 2000, V: 220, E: true }] }) },
     kperde: { bg: 30, bk: 30, lu: 75, nu: 12, cuc: 4, pp: 3, se: 7.5, yukler: yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), ...(s === 'yuksek' && { sekil: 'kutu', Lg: 300, bg: 25, bk: 25, nek: 4, cu: 14, pp: 3.5, se: 5, cd: 12, sd: 15, sy: 12, Ndm: 1060, yukler: olcek(yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), 0.22) }) },
     doseme: { pp: 2.5 }, temel: { yukler: yeniAd(TY, ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G−E(x)']).map((y, i) => ({ ...y, kg: ET[i] })) }, radye: { h: 70, Vd: 200 }
   })

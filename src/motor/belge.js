@@ -25,7 +25,7 @@ const BELGE = {
       ['ASCE/SEI 7-16', 'Yapılar için en küçük tasarım yükleri', 'Ek 1 ile birlikte; zemin katsayıları Tablo 11.4-1 ve 11.4-2’den.', 'Bölüm 11 ve 12: tasarım spektrumu, SDC, eşdeğer yatay kuvvet, öteleme.', 'https://ascehazardtool.org', 'Tehlike aracını aç'],
       ['ASTM A615, A706', 'Nervürlü donatı çelikleri', 'Grade 420, 500 ve 550 tanımlı.', 'Metrik çubuk çapları (Ø8–Ø32) kullanılır; inç çaplar yoktur.', '', '']
     ],
-    dis: [COZUM, 'burulma ve yumuşak kat dışındaki planda ve düşeyde düzensizlikler', 'perdede burulma momenti, çapraz donatılı bağ kirişleri', 'ön germe, hafif beton, inç çubuklar ve ABD birimleri', ...ORTAK_DIS],
+    dis: [COZUM, 'burulma ve yumuşak kat dışındaki planda ve düşeyde düzensizlikler; burulma büyütmesi Ax kat ötelemelerinden hesaplanır', 'perdede burulma momenti, düzlem dışı moment, çapraz donatılı bağ kirişleri ve düşey perde parçaları (18.10.8)', 'kat ölçeğinde ikinci mertebe (6.6.4.6): kolon büyütmesi tek kolonla yapılır', 'deprem çerçevesine katılmayan elemanların kuralları (18.14), döşeme diyaframı (18.12)', 'temelin kaldırma kuvveti için üst donatısı ve kolon uçlarındaki Ω0’lı aktarma (18.13.2.4, 18.13.2.5), süreksiz perde altındaki kolonlar (18.7.5.6), düğüm ve çapraz donatılı kirişte azaltılmış φ’nin diğer elemanlara etkisi (21.2.4.3)', 'ön germe, hafif beton, inç çubuklar ve ABD birimleri', ...ORTAK_DIS],
     on: ['ACI 318 ', 'ASCE 7 '], sekme: [['aci', 'ACI 318', 'ACI'], ['asce', 'ASCE 7', 'ASCE']],
     giris: 'ACI 318-19 ve ASCE 7-16 esas alındı. Yerel yönetmeliğinizin (IBC, SBC ve benzeri) değiştirdiği maddeleri siz denetleyin.',
     rapor: 'ACI 318-19 (SI karşılıklarıyla) ve ASCE/SEI 7-16.',

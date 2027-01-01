@@ -5,7 +5,7 @@ import { takim, secAra, enBuyukAra, malzeme, alan, n0, tr, yuvUst } from './orta
 import { bindirme, kenet } from '../malzeme.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir } from '../yol.js';
 import { kesitHazirla, cevre, ikiEksenliOran, Npmax, Npmin } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, adli } from '../bicim.js';
 import { altAlan, altBul, perdeSurek } from '../sureklilik.js';
 import { kod } from '../kural.js';
 import { MANSON, mansonlu } from './perde.js';
@@ -182,7 +182,7 @@ export const kesitYap = (g, ayar, o) => kesitHazirla({ poly: o.P.map(p => p.map(
 /* Bir eksende taşıma gücü: öteki eksende moment yokken, iki işaretin büyüğü (kesme büyütmesi) ve küçüğü (eğri) */
 const EKS = { x: [1, 0], y: [0, 1] };
 const isin = (k, N, cv, e) => [1, -1].map(s => ikiEksenliOran(k, N, EKS[e][0] * s, EKS[e][1] * s, cv).Mr);
-const dolu = g => (g.yukler || []).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(k => n0(y[k])));
+const dolu = g => adli(g.yukler).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(k => n0(y[k])));
 const Nbuyuk = yk => { const d = yk.filter(y => y.E); return Math.max(...(d.length ? d : yk).map(y => n0(y.N))); }, mEnb = (yk, e) => Math.max(...yk.map(y => Math.abs(n0(y['M' + e])))), Mtaban = (g, yk, e) => n0(g['Md' + e]) || mEnb(yk, e);
 const Mrust = (k, yk, e) => { const N = Nbuyuk(yk); return Math.max(...isin(k, N, cevre(k, N), e)); };
 function tabanKesit(t, ayar, e) { const yk = dolu(t.g); if (!yk.length) return null; return { ad: t.ad, Mr: Mrust(kesitYap(t.g, ayar, uret(t.g, ayar).ozet), yk, e), Md: Mtaban(t.g, yk, e) }; }
@@ -271,6 +271,7 @@ export function denetle(g, ayar, u, ctx) {
       else if (nr) {
         const t0 = g.taban ? ((ctx && ctx.elemanlar) || []).find(q => q.id === g.taban && q.tip === 'kperde') : null, t = t0 && t0.g !== g ? tabanKesit(t0, ayar, e) : null, Mr = t ? t.Mr : Mrust(k, yk, e), Md = t ? t.Md : Mtaban(g, yk, e), bv = g.tamam ? 1 : 1.5, e6 = md('7.6.6.1');
         if (e === 'x') { if (g.taban && !t && !(t0 && t0.g === g)) L.push(uyari(md('7.6.6.3'), 'Perdenin taban kesiti', 'Seçilen taban perdesi projede yok ya da yükü girilmemiş; Mr/Md bu kesitten alındı')); else if (!t && !g.kritik) L.push(uyari(md('7.6.6.3'), 'Perdenin taban kesiti', 'Üst kat perdesinde Mr/Md oranı tabandan alınır. Aynı perdenin en alt katını seçin; şimdi bu kesitin oranı kullanıldı')); }
+        if (!g.taban && g.kritik && Md > 1.005 * mEnb(yk, e) && mEnb(yk, e) > 0) L.push(uyari(e6, 'Taban momenti' + yn, `Girilen ${tr(Md, 0)} kNm, yük tablosundaki en büyük momentten (${tr(mEnb(yk, e), 0)} kNm) büyük: tasarım kesmesi küçük çıkar. Alanı boş bırakın ya da tabloyu düzeltin`));
         if (t && g.kritik) L.push(enAz(e6, 'Tasarım momenti, kritik yükseklik' + yn, mEnb(yk, e), t.Md * 0.995, 'kNm', { hesap: `Kritik yükseklik boyunca ${t.ad} taban momenti sabit alınır` }));
         else if (!g.kritik && e === 'x') L.push(bilgi(e6, 'Tasarım momenti', 'Kritik yüksekliğin üstünde moment, taban ve tepe momentlerini birleştiren doğruya paralel diyagramdan okunur'));
         if (Md > 0) { Ve = bv * 1.25 * Mr / Md * Vd; ac = `Ve = βv·1,25Mr/Md·Vd = ${tr(bv, 1)}·1,25·${tr(Mr, 0)}/${tr(Md, 0)}·${tr(Vd, 0)} = ${tr(Ve, 0)} kN${t ? `, Mr/Md ${t.ad} kesitinden` : ''}`; } else ac = 'Moment girilmedi; Ve = Vd';

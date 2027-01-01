@@ -2,9 +2,9 @@
 import { malzeme, kenet, n0, tr } from '../tipler/ortak.js';
 import { asM, zimba } from '../tipler/plak.js';
 import { enAz, enCok, dayanim, bilgi, uyari, eksik } from '../bicim.js';
-import { A, catlakAra, malzemeSat } from './ortak.js';
+import { A, catlakAra, malzemeSat, sikSat } from './ortak.js';
 import { serit, vcPlak } from './doseme.js';
-import { vcZimba } from './temel.js';
+import { vcZimba, asZimba } from './temel.js';
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), L = [], h = n0(g.h), As = { ax: asM(n0(g.ax), n0(g.asx)), ay: asM(n0(g.ay), n0(g.asy)), ux: asM(n0(g.ux), n0(g.usx)), uy: asM(n0(g.uy), n0(g.usy)) }, P = { satir: [], kolon: [] }, sm = Math.min(20 * h, 450, catlakAra(m, n0(g.pp) * 10)), mn = 0.0018 * h * 1e4;
@@ -27,9 +27,13 @@ export function denetle(g, ayar, u) {
   for (const c of g.kolonlar || []) if (n0(c.N)) {
     const c1 = n0(c.c1) * 10, c2 = n0(c.c2) * 10, kon = c.konum || 'ic', z = zimba(m, { c1, c2, d, N: n0(c.N), M1: n0(c.M1), M2: n0(c.M2), konum: kon, tam: true }), V = n0(c.N) - n0(c.q) * z.Ap / 1e6, vu = z.tau(V), vr = vcZimba(m, Math.max(c1, c2) / Math.min(c1, c2), d, z.up, kon); P.kolon.push({ ad: c.ad, V, Vpr: vr * z.up * d / 1e3, tau: vu, fctd: vr });
     L.push(dayanim(A + '22.6.5.2', `Zımbalama: ${c.ad || 'kolon'}`, vu, vr, 'MPa', { hesap: `vu = Vu/(bo·d) + Σγv·M·c/Jc = ${tr(V / (z.up * d) * 1e3, 2)} + ${tr(vu - V / (z.up * d) * 1e3, 2)} MPa; Vu = ${tr(V, 0)} kN, bo = ${tr(z.up / 10, 0)} cm, d = ${tr(d / 10, 1)} cm, αs = ${({ ic: 40, kenar: 30, kose: 20 })[kon]}` }));
+    const ab = asZimba(m, V * 1e3 / (z.up * d), z.up, kon) * 1e3; // mm²/m
+    if (ab) { const has = Math.min(As.ax, As.ay), ilv = e => Math.max(0, ...o.BL.filter(b => b.yer === 'a' + e).map(b => asM(n0(b.c), n0(b.s)))), tum = Math.min(As.ax + ilv('x'), As.ay + ilv('y')), ad = `Zımbalama bölgesindeki alt donatı: ${c.ad || 'kolon'}`, hs = `vuv = ${tr(V / (z.up * d) * 1e3, 2)} > φ·0,17√f'c = ${tr(0.75 * 0.17 * m.kfc, 2)} MPa: kolonun iki yanında 1,5h içinde 5·vuv·bo/(φ·αs·fy)`;
+      L.push(has >= ab || tum < ab ? enAz(A + '8.6.1.2', ad, has >= ab ? has : tum, ab, 'mm²/m', { hesap: hs }) : uyari(A + '8.6.1.2', ad, `Hasır ${tr(has, 0)} mm²/m, gereken ${tr(ab, 0)} mm²/m. Alt ilave bu kolonun altında iki yönde de bulunmalı`, { hesap: hs })); }
   }
   if (!P.kolon.length) L.push(eksik(A + '22.6.5.2', 'Zımbalama', 'Kolon yükü girilmedi; zımbalama denetlenmedi'));
   const S = n0(ayar.stokBoy) || 1200; if (Math.max(n0(g.Lx), n0(g.Ly)) + 2 * o.gn > S) L.push(bilgi(A + '25.5.2', 'Bindirmeli ek', `Çubuk boyunu aşan donatı kesim listesinde ${tr(1.3 * kenet(Math.max(n0(g.ax), n0(g.ux)), ayar), 0)} cm bindirmeyle bölünür; ekleri şaşırtın`));
+  sikSat(L, m, Math.min(...['asx', 'asy', 'usx', 'usy'].map(k => n0(g[k]))) * 10);
   L.push(bilgi(A + '13.3.4', 'İç kuvvetler', 'Momentler zemin-yapı çözümlemesinden girilir; program kesiti denetler'));
   return { liste: L, kapasite: P };
 }

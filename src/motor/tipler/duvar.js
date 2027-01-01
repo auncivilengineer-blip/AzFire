@@ -2,6 +2,7 @@
    Boylar cm; kesit ve gerilme hesabı mm, MPa; kuvvet kN, moment kNm. */
 import { alan, n0 } from './ortak.js';
 import { cokgen, mr, momentN, cevre, ikiEksenliOran, Npmax, Npmin, etkilesim } from '../kesit.js';
+import { uyari, tr, adli } from '../bicim.js';
 import * as duz from './perde.js';
 import * as kollu from './kperde.js';
 
@@ -33,7 +34,7 @@ export function duvar(g, ayar, u) {
       z.dizi = z.bag.slice(1).map((x, i) => (x - z.bag[i]) * 10); z.en = (k.b - 2 * oc) * 10; z.ara = Math.max(...z.dizi, z.en); // tutulan çubukların eksen aralıkları, mm
     }
   }
-  const yk = (g.yukler || []).map(y => cok ? y : { ...y, Mx: y.M, My: 0, Vx: y.V, Vy: 0 }).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(q => n0(y[q]))).map(y => ({ ad: y.ad || '', E: !!y.E, N: n0(y.N), Mx: n0(y.Mx), My: n0(y.My), Vx: n0(y.Vx), Vy: n0(y.Vy) }));
+  const yk = adli(g.yukler).map(y => cok ? y : { ...y, Mx: y.M, My: 0, Vx: y.V, Vy: 0 }).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(q => n0(y[q]))).map(y => ({ ad: y.ad, E: !!y.E, N: n0(y.N), Mx: n0(y.Mx), My: n0(y.My), Vx: n0(y.Vx), Vy: n0(y.Vy) }));
   const yon = [{ e: 'x', ad: cok ? ', x yönü' : '', P: P.filter(k => !k.y) }, ...(cok ? [{ e: 'y', ad: ', y yönü', P: P.filter(k => k.y) }] : [])];
   for (const q of yon) { q.ana = q.P.reduce((a, b) => b.L > a.L ? b : a); q.Lw = q.ana.L; q.narin = Hw / q.Lw >= 2; q.Acv = q.P.reduce((t, k) => t + k.L * k.b * 100, 0); q.uc = [q.ana.blg[q.ana.blg.length - 1], q.ana.blg[0]]; }
   return { o, cok, P, tek: P.filter(k => !k.es), yon, yk, E: yk.filter(y => y.E), k: (cok ? kollu : duz).kesitYap(g, ayar, o), H, Hw, hs: H - (n0(g.hp) || 0), Ac: (cok ? o.Ac : n0(g.Lw) * n0(g.bw)) * 100, ters: !cok || g.ters };
@@ -50,6 +51,8 @@ export function tabani(g, ayar, ctx, D, kes) {
   if (t0 && t0.g !== g) { const d = duvar(t0.g, ayar, mod.uret(t0.g, ayar)); if (d.yk.length) return { ad: t0.ad, ...ver(t0.g, d) }; }
   return { yok: !!g.taban && !(t0 && t0.g === g), kendi: true, ...ver(g, D) };
 }
+/* Elle girilen taban momenti tablodakinden büyükse taşıma gücü / istem oranı, dolayısıyla tasarım kesmesi küçülür */
+export const mdUyari = (L, madde, g, D, TB, q) => { const e = D.cok ? q.e : '', M = n0(g['Md' + e]), T = mEnb(D.yk, q.e); if (TB.kendi && !g.taban && g.kritik && M > 1.005 * T && T > 0) L.push(uyari(madde, 'Taban momenti' + q.ad, `Girilen ${tr(M, 0)} kNm, yük tablosundaki en büyük momentten (${tr(T, 0)} kNm) büyük: tasarım kesmesi küçük çıkar. Alanı boş bırakın ya da tabloyu düzeltin`)); };
 /* Eğilme ve eksenel kuvvet: en elverişsiz birleşim, çizim eğrileri */
 export function egilme(D, k) {
   const yk = D.yk, P = { kesit: k, noktalar: yk.map(y => ({ ad: y.ad, N: y.N, Mb: Math.abs(y.Mx), ...(D.cok ? { Mh: Math.abs(y.My) } : {}) })) }, n1 = Npmax(k), n2 = Npmin(k);

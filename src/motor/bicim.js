@@ -40,3 +40,5 @@ export function denetimOzeti(liste) {
 }
 export const ozetYazi = s => s.uygunsuz ? `${s.uygunsuz} madde sağlanmıyor` : s.eksik ? 'Veri eksik, denetim tamamlanmadı' : s.uyari ? `Uygun, ${s.uyari} uyarı var` : `${s.uygun} madde uygun`;
 export const ozetKisa = s => s.uygunsuz ? `${s.uygunsuz} sağlanmıyor` : s.eksik ? 'Veri eksik' : undefined;
+/* Adı silinmiş yük satırları da raporda ayırt edilir */
+export const adli = l => (l || []).map((y, i) => y.ad ? y : { ...y, ad: `Satır ${i + 1}` });

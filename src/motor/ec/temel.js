@@ -1,7 +1,7 @@
 /* Tekil temel: EN 1992-1-1 9.8.2, 6.1, 6.2.2, 6.4, 6.7; zemin EN 1997-1 6.5, EN 1998-5 5.4 */
 import { malzeme, alan, kenet, n0, tr } from '../tipler/ortak.js';
 import { mrPlak, tabanBasinci, konsol } from '../tipler/plak.js';
-import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, adli } from '../bicim.js';
 import { E2, E8, dcl, asMin, vrdc } from './ortak.js';
 import { zimbaEc } from './zimba.js';
 
@@ -11,7 +11,7 @@ export function denetle(g, ayar, u) {
   L.push(enAz(E2 + '3.1.2', 'Beton sınıfı', m.fck, 12, 'MPa'), enAz(E2 + '4.4.1.3(4)', 'Net beton örtüsü (zeminle temas)', n0(g.pp) * 10, 40, 'mm', { hesap: 'Grobeton üstüne döküm', not: 'Doğrudan zemine dökülüyorsa 75 mm' }), enAz(E2 + '9.8.2.1(1)', 'Donatı çapı', Math.min(n0(g.cax), n0(g.cay)), 8, 'mm'));
   const Ax = o.nx * alan(n0(g.cax)), Ay = o.ny * alan(n0(g.cay)), sm = Math.min(20 * h, 250), P = { satir: [] }, mnx = asMin(m, By * 1e3, dx), mny = asMin(m, Bx * 1e3, dy), hm = { hesap: 'max(0,26·fctm/fyk; 0,0013)·b·d' }, hs = { hesap: 'En büyük moment bölgesi: min(2h; 250) mm' };
   L.push(enAz(E2 + '9.2.1.1(1)', 'Donatı, x', Ax, mnx, 'mm²', hm), enAz(E2 + '9.2.1.1(1)', 'Donatı, y', Ay, mny, 'mm²', hm), enCok(E2 + '9.3.1.1(3)', 'Donatı aralığı, x', n0(g.sax) * 10, sm, 'mm', hs), enCok(E2 + '9.3.1.1(3)', 'Donatı aralığı, y', n0(g.say) * 10, sm, 'mm', hs));
-  const yk = (g.yukler || []).filter(y => n0(y.N) > 0), wG = 25 * h / 100 * Bx * By + n0(g.gz) * Math.max(0, n0(g.Df) - h) / 100 * (Bx * By - cx * cy), en = {}; let dev = null;
+  const yk = adli(g.yukler).filter(y => n0(y.N) > 0), wG = 25 * h / 100 * Bx * By + n0(g.gz) * Math.max(0, n0(g.Df) - h) / 100 * (Bx * By - cx * cy), en = {}; let dev = null;
   const al = (k, oran, v) => { if (!en[k] || oran > en[k].oran) en[k] = { oran, ...v }; }, rx = mrPlak(m, Ax, By * 1e3, dx), ry = mrPlak(m, Ay, Bx * 1e3, dy), vx = vrdc(m, By * 1e3, dx, { Asl: Ax }), vy = vrdc(m, Bx * 1e3, dy, { Asl: Ay }), ro = Math.sqrt(Ax / (By * 1e3 * dx) * Ay / (Bx * 1e3 * dy));
   for (const y of yk) {
     const W = (n0(y.kg) || 1) * wG, N = n0(y.N), Mx = Math.abs(n0(y.Mx)) + Math.abs(n0(y.Vx)) * h / 100, My = Math.abs(n0(y.My)) + Math.abs(n0(y.Vy)) * h / 100, t = tabanBasinci(Bx, By, N + W, Mx, My), ze = y.tur !== 'kesit', ke = y.tur !== 'zemin';

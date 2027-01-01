@@ -4,7 +4,7 @@ import { asM, mrPlak } from '../tipler/plak.js';
 import { momentler } from '../tipler/doseme.js';
 import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, bilgi, uyari } from '../bicim.js';
-import { A, PHI_V, lamS, ldh, catlakAra, malzemeSat } from './ortak.js';
+import { A, PHI_V, lamS, ldh, catlakAra, malzemeSat, sikSat } from './ortak.js';
 
 /* Birim şerit: φMn ve çekme donatısı birim uzaması */
 export function serit(m, As, b, d) { const r = mrPlak(m, As, b, d), et = r.x > 0 ? m.ecu * (d - r.x) / r.x : 0.1, phi = phiAci(m)(et); return { Mr: phi * r.Mr, phi, et }; }
@@ -31,9 +31,10 @@ export function denetle(g, ayar, u) {
     L.push(enAz(md, `Mesnet üst donatısı, ${y}`, D[y].U, mn, 'mm²/m', { hesap: '0,0018·Ag' }), enCok(ms, `Mesnet üst donatısı aralığı, ${y}`, D[y].su * 10, sk, 'mm', { hesap: yz }));
   }
   L.push(enAz(A + bol + '3.3.1', 'Çekme donatısı birim uzaması εt', et * 1e3, (m.ety + 0.003) * 1e3, '‰', { hesap: 'εty + 0,003; en elverişsiz kesit' }));
-  const d = Math.min(o.dax, o.day), ek = tek && nK === 1 ? 1.15 : 1, V = M.pd * (ek * o.ls / 2 - d) / 100, As = D[K].U || D[K].A;
-  L.push(dayanim(A + bol + '5.3', 'Kesme (etriyesiz)', V, vcPlak(m, As, 1000, d * 10, lamS(d * 10)), 'kN/m', { hesap: `Vu mesnet yüzünden d uzakta${ek > 1 ? ' (1,15·wu·ℓn/2)' : ''}; φVc = 0,75·0,66·λs·ρw^⅓·√f'c·b·d, λs = ${tr(lamS(d * 10), 2)}` }));
-  if (Object.values(sr).flat().includes('kenar')) { const c = Math.max(su('x').every(Boolean) ? 0 : n0(g.cux), su('y').every(Boolean) ? 0 : n0(g.cuy)); L.push(enAz(A + '25.4.3.1', 'Dış kenarda kancalı kenetlenme ℓdh', (bk - n0(g.pp)) * 10, ldh(m, c), 'mm', { hesap: `Kiriş genişliği − örtü; Ø${c}` })); }
+  const d = Math.min(o.dax, o.day), ek = nK === 1 ? tek ? 1.15 : 1.25 : 1, V = M.pd * (ek * o.ls / 2 - d) / 100, As = D[K].U || D[K].A;
+  L.push(dayanim(A + bol + '5.3', 'Kesme (etriyesiz)', V, vcPlak(m, As, 1000, d * 10, lamS(d * 10)), 'kN/m', { hesap: `Vu mesnet yüzünden d uzakta${ek > 1 ? ` (${tr(ek, 2)}·wu·ℓn/2)` : ''}; φVc = 0,75·0,66·λs·ρw^⅓·√f'c·b·d, λs = ${tr(lamS(d * 10), 2)}` }));
+  if (Object.values(sr).flat().includes('kenar')) { const c = Math.max(su('x').every(Boolean) ? 0 : n0(g.cux), su('y').every(Boolean) ? 0 : n0(g.cuy)); L.push(enAz(A + '25.4.3.1', 'Dış kenarda kancalı kenetlenme ℓdh', (bk - n0(g.pp)) * 10, ldh(m, c, { dar: Math.min(n0(g.sux), n0(g.suy)) * 10 < 6 * c }), 'mm', { hesap: `Kiriş genişliği − örtü; Ø${c}` })); }
+  sikSat(L, m, Math.min(...Object.values(D).flatMap(v => [v.s, v.su])) * 10);
   const kose = su('x').some(v => !v) && su('y').some(v => !v);
   if (!tek && kose) L.push(uyari(A + '8.7.3', 'Dış köşe donatısı', `Kiriş rijitse (αf > 1) dış köşede, ${tr(Math.max(o.xn, o.yn) / 5, 0)} cm boyunca altta ve üstte açıklık donatısı kadar köşe donatısı konur; çizime eklenmedi`));
   L.push(bilgi(A + bol + '7', 'Üst donatının boyu', `Mesnet yüzünden ${tr(o.uz, 0)} cm (yaklaşık 0,3ℓn). Açıklıklar ya da yükler çok farklıysa moment sıfır noktasına göre uzatın`));

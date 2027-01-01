@@ -5,7 +5,7 @@ import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
 import { yuzTut, kolCubuk } from '../tutulma.js';
-import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, asMin, catlakAra, malzemeSat, catKat } from './ortak.js';
+import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, ldc, asMin, catlakAra, malzemeSat, catKat, ktrSat } from './ortak.js';
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), S = ozel(ayar), I = orta(ayar), L = [], K = kapasite(g, ayar, u, { phi: phiAci(m) }), Kn = S || I ? kapasite(g, ayar, u, S ? { kat: 1.25 } : {}) : K;
@@ -45,8 +45,9 @@ export function denetle(g, ayar, u) {
   const kd = (ad, c, mes, ust, x, kir) => {
     const lb = kenet(c, ayar, ust && o.ust), a = mes - (kir ? pp + ce / 10 : PK), yer = x.ara + c;
     if (a >= Math.max(lb, 5 * c / 10)) { L.push(sart(A + '25.4.2', ad + ' kenetlenmesi', true, `Mesnet içinde ${tr(a, 0)} cm, düz kenetlenme yeterli (ℓd = ${tr(lb, 0)} cm)`)); return; }
-    const l = S && !kir ? ldhD(m, c) : ldh(m, c, { dar: yer < 6 * c, kenar: !kir && yan < 65 });
-    L.push(enAz(A + (S && !kir ? '18.8.5.1' : '25.4.3.1'), ad + ' kancalı kenetlenmesi ℓdh', a, l / 10, 'cm', { hesap: S && !kir ? `fy·db/(5,4√f'c) = ${tr(l, 0)} mm; kanca kolon çekirdeğinde` : `ℓdh = ${tr(l, 0)} mm, ${yer < 6 * c ? 'ψr = 1,6 (aralık < 6db)' : 'ψr = 1,0'}` }));
+    const cek = (S || I) && !kir, l = cek ? ldhD(m, c) : ldh(m, c, { dar: yer < 6 * c, kenar: !kir && yan < Math.min(65, 6 * c) });
+    if (cek) { const lc = ldc(m, c) / 10, dz = a - 0.4 * c; if (dz < lc) L.push(uyari(A + '25.4.9.1', ad + ' basınçta kenetlenmesi', `Büküm dışındaki düz boy ${tr(dz, 0)} cm < ℓdc = ${tr(lc, 0)} cm. Çubuk bu düğümde basınçta akmaya ulaşıyorsa daha ince çubuk ya da daha derin kolon gerekir`)); }
+    L.push(enAz(A + (cek ? S ? '18.8.5.1' : '18.4.4.3' : '25.4.3.1'), ad + ' kancalı kenetlenmesi ℓdh', a, l / 10, 'cm', { hesap: cek ? `fy·db/(5,4√f'c) = ${tr(l, 0)} mm; kanca kolon çekirdeğinde` : `ℓdh = ${tr(l, 0)} mm, ${yer < 6 * c ? 'ψr = 1,6 (aralık < 6db)' : 'ψr = 1,0'}` }));
   };
   const sUst = Math.max(n0(g.cu), n0(g.nis) ? n0(g.ci) : 0), dUst = Math.max(n0(g.cu), n0(g.nid) ? n0(g.ci) : 0), ca = n0(g.ca);
   if (o.solK) { kd('Sol üst donatı', sUst, ms, true, o.sl, o.solB); kd('Sol alt donatı', ca, ms, false, o.al, o.solB); }
@@ -58,6 +59,7 @@ export function denetle(g, ayar, u) {
   if (S && ekB) L.push(enCok(A + '18.6.3.3', 'Bindirme boyunca etriye aralığı', so, Math.min(dm / 4, 100) / 10, 'cm', { hesap: 'min(d/4; 100) mm; ek orta bölgede', not: 'Bindirme boyunca etriyeyi sıklaştırın ya da çubuğu eksiz geçirin' }));
   const net = Math.min(o.al.ara, o.sl.ara, o.sg.ara);
   if (isFinite(net)) L.push(enAz(A + '25.2.1', 'Çubuk net aralığı', net, o.al.net, 'mm', { hesap: 'max(db; 4/3·dagg; 25 mm)' }));
+  for (const [ad, x, c] of [[', alt donatı', o.al, n0(g.ca)], [', sol üst donatı', o.sl, sUst], [', sağ üst donatı', o.sg, dUst]]) ktrSat(L, m, A + '9.7.1.4', ad, c, (+g.kol || 2) * alan(ce), so * 10, Math.max(1, x.ana.length + x.r1.length));
   const merkez = x => enBuyukAra([...x.ana, ...x.r1]) * 10, enM = Math.max(merkez(o.al), merkez(o.sl), merkez(o.sg));
   L.push(enCok(A + '24.3.2', 'Çekme donatısı aralığı (çatlak)', enM, catlakAra(m, (pp + ce / 10) * 10), 'mm', { hesap: 'min(380·280/fs − 2,5cc; 300·280/fs), fs = 2/3·fy' }));
   L.push(enAz(A + '20.5.1.3.1', 'Net beton örtüsü', pp * 10, 40, 'mm', { not: 'İç ortam; hava koşullarına açıkta No. 19 ve üstü çubukta 50 mm' }));
@@ -68,7 +70,7 @@ export function denetle(g, ayar, u) {
   if (S) {
     const s1 = Math.min(dn / 4, kat * fmin, 150); L.push(enCok(e1, 'Sarılma bölgesi aralığı', sc * 10, s1, 'mm', { hesap: `min(d/4 = ${tr(dn / 4, 0)}; ${kat}db = ${kat * fmin}; 150) mm` }));
     let ara = 0, acik = 0, yanyana = false; for (const x of [o.al, o.sl, o.sg]) { const p = [...x.ana, ...x.r1], t = yuzTut(p, kolCubuk(p, o.kolY), fmin); ara = Math.max(ara, t.ara); acik = Math.max(acik, t.acik); yanyana = yanyana || t.yan; }
-    L.push(enCok(A + '18.6.4.3', 'Tutulan çubuk aralığı', ara, 350, 'mm'));
+    L.push(enCok(A + '18.6.4.2', 'Tutulan çubuk aralığı', ara, 350, 'mm'));
     L.push(sart(A + '18.6.4.2', 'Çubukların tutulması', !yanyana && acik <= 150 + 1e-6, yanyana ? 'Yan yana iki çubuk tutulmuyor; kol sayısını artırın' : `Tutulmayan çubuktan tutulan çubuğa net uzaklık ${tr(acik, 0)} mm ≤ 150 mm`));
   } else if (I) L.push(enCok(e1, 'Sarılma bölgesi aralığı', sc * 10, Math.min(dn / 4, 8 * fmin, 24 * ce, 300), 'mm', { hesap: `min(d/4 = ${tr(dn / 4, 0)}; 8db = ${8 * fmin}; 24dt = ${24 * ce}; 300) mm` }));
   /* Eğilme */

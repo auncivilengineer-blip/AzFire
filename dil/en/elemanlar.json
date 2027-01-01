@@ -336,7 +336,6 @@
   "yatay, dış yüz": "horizontal, outer face",
   "yatay, iç yüz": "horizontal, inner face",
   "uç bölgesi etriyesi": "end zone tie",
-  "çirozu": "crosstie",
   "uç bölgesi çirozu": "end zone crosstie",
   "Köşe ve uç etriyesi": "Corner and end tie",
   "Perde kesiti": "Wall section",
@@ -546,5 +545,7 @@
   "1,5·": "1.5·",
   "0,8·": "0.8·",
   "1,25·": "1.25·",
-  "Alttaki perde": "Wall below"
+  "Alttaki perde": "Wall below",
+  "Taban momenti": "Base moment",
+  "Girilen {0} kNm, yük tablosundaki en büyük momentten ({1} kNm) büyük: tasarım kesmesi küçük çıkar. Alanı boş bırakın ya da tabloyu düzeltin": "The value entered, {0} kNm, is larger than the largest moment in the load table ({1} kNm), so the design shear comes out too small. Leave the field empty or correct the table"
 }

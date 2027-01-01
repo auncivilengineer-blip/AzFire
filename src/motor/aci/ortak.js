@@ -1,5 +1,5 @@
 /* ACI 318-19 (SI) ortak bağıntılar. Gerilme MPa, boy mm, kuvvet N; sonuçlar kN. λ = 1 (normal ağırlıklı beton). */
-import { enAz, bilgi } from '../bicim.js';
+import { enAz, bilgi, uyari } from '../bicim.js';
 
 export const A = 'ACI 318 ';
 export const PHI_V = 0.75, PHI_J = 0.85;                    // Tablo 21.2.1, 21.2.4.4
@@ -13,7 +13,7 @@ export function vc(m, bw, d, { N = 0, Ag = 1, yeter = true, roW = 0 } = {}) {
 export const vs = (m, Av, s, d) => Av * m.fywd * d / s / 1e3;                                  // 22.5.8.5.3
 export const vsMax = (m, bw, d) => 0.66 * m.kfc * bw * d / 1e3;                                 // 22.5.1.2
 export const avMin = (m, bw) => Math.max(0.062 * m.kfc, 0.35) * bw / m.fywd;                    // 9.6.3.4, 10.6.2.2
-// 25.4.3.1 standart kanca (ψe = 1). dar: kanca aralığı < 6db ve bağ donatısı yok; kenar: kolon çekirdeği dışında
+// 25.4.3.1 standart kanca (ψe = 1). dar: kanca aralığı < 6db ve Ath ≥ 0,4Ahs bağ donatısı yok (ψr = 1,6); kenar: yan örtü < min(65 mm; 6db) (ψo = 1,25)
 export function ldh(m, cap, { dar, kenar } = {}) {
   const pc = m.fck < 42 ? m.fck / 105 + 0.6 : 1;
   return Math.max(m.fyk * (dar ? 1.6 : 1) * (kenar ? 1.25 : 1) * pc / (23 * m.kfc) * Math.pow(cap, 1.5), 8 * cap, 150);
@@ -25,7 +25,7 @@ export const asMin = (m, bw, d) => Math.max(0.25 * m.kfc, 1.4) * bw * d / m.fyk;
 export const catlakAra = (m, cc) => { const fs = 2 / 3 * m.fyk; return Math.min(380 * 280 / fs - 2.5 * cc, 300 * 280 / fs); };
 export function malzemeSat(L, m, ayar, cerceve = true) {
   L.push(enAz(A + '19.2.1.1', 'Beton dayanımı', m.fck, cerceve && ozel(ayar) ? 21 : 17, 'MPa'));
-  if (cerceve && ozel(ayar)) L.push(bilgi(A + '20.2.2.5', 'Donatı çeliği', 'Özel çerçeve ve perdede ASTM A706 ya da eşdeğeri: gerçek akma fy + 125 MPa sınırını aşmaz, fu/fy ≥ 1,25 (Grade 550: 1,17)'));
+  if (cerceve && ozel(ayar)) L.push(bilgi(A + '20.2.2.5', 'Donatı çeliği', 'Özel çerçeve ve perdede ASTM A706 ya da eşdeğeri: gerçek akma fy + 125 MPa sınırını aşmaz, fu/fy ≥ 1,25'));
 }
 // 18.7.5.4: sargı donatısı oranı, Ash/(s·bc). Pu kN, nl: tutulan boyuna çubuk sayısı
 export function sargiOran(m, Ag, Ach, Pu, nl, dai) {
@@ -34,4 +34,7 @@ export function sargiOran(m, Ag, Ach, Pu, nl, dai) {
   return { a, b, c, yuk, kf, kn, ger: Math.max(a, b, c) };
 }
 export const soHx = hx => Math.min(150, Math.max(100, 100 + (350 - hx) / 3)); // 18.7.5.3(d)
+/* 25.4.2.4: Ktr = 40·Atr/(s·n). Grade 550 çubukta kenetlenme ve ek boyunca Ktr ≥ 0,5db (9.7.1.4, 10.7.1.3, 25.4.2.2) */
+export const ktrSat = (L, m, madde, ad, cap, Atr, s, n) => { if (m.fyk > 500) L.push(enAz(madde, 'Kenetlenme ve ek boyunca Ktr' + ad, 40 * Atr / (s * n), 0.5 * cap, 'mm', { hesap: 'Grade 550: 40·Atr/(s·n) ≥ 0,5db' })); };
+export const sikSat = (L, m, s) => { if (m.fyk > 500 && s < 150 - 1e-6) L.push(uyari(A + '25.4.2.2', 'Sık çubukta kenetlenme', 'Grade 550 çubuk 150 mm’den sık: kenetlenme ve ek boyunca Ktr ≥ 0,5db veren enine donatı gerekir. Aralığı 150 mm ya da üstüne çıkarın')); };
 export const catKat = m => m.fyk > 500 ? 5 : 6;                                // 18.6.4.4, 18.7.5.3: Gr 550 için 5db

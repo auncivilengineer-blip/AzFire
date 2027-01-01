@@ -2,7 +2,7 @@
 import { takim, malzeme, alan, ucGonye, n0, tr } from './ortak.js';
 import { kenet } from '../malzeme.js';
 import { gonyeliYol, dagit } from '../yol.js';
-import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, adli } from '../bicim.js';
 import { mrPlak, zimba, tabanBasinci, konsol } from './plak.js';
 
 export const varsayilan = {
@@ -52,7 +52,7 @@ export function denetle(g, ayar, u) {
   L.push(enAz('TS 500 10.3.3', 'Donatı oranı, x', Ax / (By * 1e3 * dx) * 100, 0.2, '%'), enAz('TS 500 10.3.3', 'Donatı oranı, y', Ay / (Bx * 1e3 * dy) * 100, 0.2, '%'));
   L.push(enCok('TS 500 10.3.3', 'Donatı aralığı, x', n0(g.sax), 25, 'cm'), enCok('TS 500 10.3.3', 'Donatı aralığı, y', n0(g.say), 25, 'cm'));
   for (const [y, c, l] of [['x', n0(g.cax), lx], ['y', n0(g.cay), ly]]) { const lb = kenet(c, ayar) * (o.gn >= 1.6 * c ? 0.75 : 1), v = l * 100 - n0(g.pp); L.push(enAz('TS 500 9.1.3', `Kolon yüzünden kenetlenme, ${y}`, v, lb, 'cm', { hesap: o.gn >= 1.6 * c ? '0,75·ℓb; 90° kanca, büküm sonrası düz uç ≥ 12φ' : 'ℓb; gönye 16φ’den kısa, standart kanca sayılmadı' })); }
-  const yk = (g.yukler || []).filter(y => n0(y.N) > 0), P = { satir: [] }, wG = 25 * h / 100 * Bx * By + n0(g.gz) * Math.max(0, n0(g.Df) - h) / 100 * (Bx * By - cx * cy);
+  const yk = adli(g.yukler).filter(y => n0(y.N) > 0), P = { satir: [] }, wG = 25 * h / 100 * Bx * By + n0(g.gz) * Math.max(0, n0(g.Df) - h) / 100 * (Bx * By - cx * cy);
   let dev = null; const en = {};
   const al = (k, oran, v) => { if (!en[k] || oran > en[k].oran) en[k] = { oran, ...v }; };
   for (const y of yk) {

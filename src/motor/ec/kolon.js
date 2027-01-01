@@ -3,12 +3,12 @@ import { ADET } from '../../dil.js';
 import { alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kesitYap, uret } from '../tipler/kolon.js';
 import { etkilesim, cevre, ikiEksenliOran, enBuyukMr, Npmax } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik, adli } from '../bicim.js';
 import { altBul, kolonSurek } from '../sureklilik.js';
 import { kesitTut } from '../tutulma.js';
 import { E2, E8, dch, dcm, dcl, vrdc, vrd, roWmin, muFi, malzemeSat, cnom, netAra, sargiAlfa } from './ortak.js';
 
-const satirlar = g => (g.yukler || []).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
+const satirlar = g => adli(g.yukler).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
 
 export function denetle(g, ayar, u, ctx) {
   const o = u.ozet, m = malzeme(ayar), H = dch(ayar), M = dcm(ayar), Lw = dcl(ayar), L = [], P = { kesit: null }, D = o.D, md = (h, md_, l) => H ? E8 + h : M ? E8 + md_ : E2 + l;

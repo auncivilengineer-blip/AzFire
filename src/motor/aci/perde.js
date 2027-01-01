@@ -5,11 +5,13 @@ import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, n0, tr } from '../bici
 import { altBul, perdeSurek } from '../sureklilik.js';
 import { uret as uretDuz } from '../tipler/perde.js';
 import { uret as uretKollu } from '../tipler/kperde.js';
-import { duvar, tabani, mrYon, cYon, mEnb, nEnb, egilme, ucGerilme } from '../tipler/duvar.js';
-import { A, PHI_V, ozel, orta, ldh, malzemeSat, sargiOran, soHx, catKat } from './ortak.js';
+import { duvar, tabani, mdUyari, mrYon, cYon, mEnb, nEnb, egilme, ucGerilme } from '../tipler/duvar.js';
+import { A, PHI_V, ozel, orta, ldh, malzemeSat, sargiOran, soHx, catKat, ktrSat, sikSat } from './ortak.js';
 
 const mpr = (k, m) => ({ ...k, m: { ...m, fyd: 1.25 * m.fyk } });
-export const alfaC = r => r <= 1.5 ? 0.25 : r >= 2 ? 0.17 : 0.25 - 0.08 * (r - 1.5) / 0.5;            // 18.10.4.1
+export const alfaC = r => r <= 1.5 ? 0.25 : r >= 2 ? 0.17 : 0.25 - 0.08 * (r - 1.5) / 0.5;            // 18.10.4.1, 11.5.4.3
+// 11.5.4.4: net çekmede αc = 0,17(1 + 0,29·Nu/Ag) ≥ 0; sig = Nu/Ag, MPa, çekme −
+export const alfaN = (r, sig) => sig < 0 ? Math.max(0, 0.17 * (1 + 0.29 * sig)) : alfaC(r);
 export const omegaV = (hwcs, H) => { const ns = Math.max(Math.round(hwcs / H), 0.00028 * hwcs * 10); return { ns, w: ns <= 6 ? 0.9 + ns / 10 : Math.min(1.8, 1.3 + ns / 30) }; }; // 18.10.3.1.3
 
 export function denetle(g, ayar, u, ctx) {
@@ -23,6 +25,9 @@ export function denetle(g, ayar, u, ctx) {
   }
   /* Uç ve köşe bölgeleri */
   const N = nEnb(D, g), e1 = A + '18.10.6.4', TB = tabani(g, ayar, ctx, D, d => mpr(d.k, m)); let sbeVar = false;
+  const Vu = q => Math.max(0, ...yk.map(y => Math.abs(y['V' + q.e])));
+  // 18.10.3.1: tasarım kesmesi Ve = Ωv·ωv·Vu ≤ 3Vu
+  const buyut = q => { const r = Hw / q.Lw, Mu = TB.Md(q.e), Mp = Mu > 0 ? Math.max(...mrYon(TB.D, TB.k, q.e, TB.N)) : 0, w = r >= 2 ? omegaV(Hw, H).w : 1, Om = r > 1.5 ? Math.max(1.5, Mu > 0 ? Mp / Mu : 0) : 1; return { Mu, Mp, w, Om, c: Math.min(3, Om * w) }; };
   if (S && yk.length) for (const q of yon) {
     // Özel uç bölgesi gerekli mi? 18.10.6.2 yer değiştirme, 18.10.6.3 gerilme yöntemi
     const yerd = q.narin && n0(g.du) > 0, lw = q.Lw * 10, sinir = lw / (600 * 1.5 * du), bak = new Set();
@@ -41,8 +46,8 @@ export function denetle(g, ayar, u, ctx) {
         L.push(enAz(e1, 'Uç bölgesi boyu' + ad, z.boy * 10, lbe, 'mm', { hesap: `max(c − 0,1ℓw; c/2), c = ${tr(c, 0)} mm` }));
         L.push(enAz(e1, 'Uç bölgesi kalınlığı' + ad, b, yh, 'mm', { hesap: yh > hu / 16 + 1e-6 ? 'c/ℓw ≥ 3/8: 300 mm' : `hu/16, hu = ${tr(hu, 0)} mm` }));
         if (yerd) {
-          const ger = Math.sqrt(0.025 * c * lw), Ve = V * 1e3, dc = Math.max(1.5, 4 - lw / b * c / b / 50 - Ve / (0.66 * m.kfc * q.Acv));
-          L.push(b >= ger ? enAz(A + '18.10.6.2', 'Kalınlık, √(0,025·c·ℓw)' + ad, b, ger, 'mm') : enAz(A + '18.10.6.2', 'Yer değiştirme kapasitesi δc/hwcs' + ad, dc, 150 * du, '%', { hesap: `4 − (ℓw/b)(c/b)/50 − Ve/(0,66√f'c·Acv); sınır 1,5δu/hwcs. b < √(0,025·c·ℓw) = ${tr(ger, 0)} mm` }));
+          const ger = Math.sqrt(0.025 * c * lw), Ve = buyut(q).c * V * 1e3, dc = Math.max(1.5, 4 - lw / b * c / b / 50 - Ve / (0.66 * m.kfc * q.Acv));
+          L.push(b >= ger ? enAz(A + '18.10.6.2', 'Kalınlık, √(0,025·c·ℓw)' + ad, b, ger, 'mm') : enAz(A + '18.10.6.2', 'Yer değiştirme kapasitesi δc/hwcs' + ad, dc, 150 * du, '%', { hesap: `4 − (ℓw/b)(c/b)/50 − Ve/(0,66√f'c·Acv); Ve = ${tr(Ve / 1e3, 0)} kN; sınır 1,5δu/hwcs. b < √(0,025·c·ℓw) = ${tr(ger, 0)} mm` }));
         }
         L.push(enCok(e1, 'Etriye aralığı' + ad, se, Math.min(b / 3, kat * cu, 150, soHx(z.ara)), 'mm', { hesap: `min(b/3 = ${tr(b / 3, 0)}; ${kat}db = ${kat * cu}; so = ${tr(soHx(z.ara), 0)}; 150) mm` }));
         L.push(enCok(e1, 'Tutulan çubuk aralığı hx' + ad, z.ara, Math.min(350, 2 * b / 3), 'mm', { hesap: 'min(350; 2b/3) mm' }));
@@ -75,14 +80,16 @@ export function denetle(g, ayar, u, ctx) {
   const nk = S && g.kritik ? 1.25 : 1;
   if (!o.manson) L.push(enAz(A + '25.5.2.1', 'Bindirme boyu, uç bölgesi', o.l0u, nk * 0.13 * kenet(cu, ayar) * 10, 'cm', { hesap: `1,3ℓd${nk > 1 ? '; kritik kesitte 1,25fy için (18.10.2.3)' : ''}` }));
   if (tek.some(k => k.gx.length)) L.push(enAz(A + '25.5.2.1', 'Bindirme boyu, gövde', o.l0d, nk * 0.13 * kenet(cd, ayar) * 10, 'cm', { hesap: `1,3ℓd${nk > 1 ? '; kritik kesitte 1,25fy için (18.10.2.3)' : ''}` }));
-  if (o.ht) { const cm = Math.max(cu, cd), lh = nk * ldh(m, cm); L.push(enAz(A + (S ? '18.13.2.2' : '25.4.3.1'), 'Filizin temeldeki kenetlenmesi, çekme', (o.ht - 5) * 10, lh, 'mm', { hesap: `Ø${cm}, kancalı ℓdh = ${tr(lh, 0)} mm${nk > 1 ? ' (1,25fy için)' : ''}` })); }
+  const ucb = o.cubuk.filter(c => c.rol === 'boyuna'), ucAra = Math.min(...ucb.flatMap((p, i) => ucb.slice(i + 1).map(q => Math.hypot(p.x - q.x, p.y - q.y)))) * 10; // uç bölgesi çubuklarının en küçük eksen aralığı, mm
+  if (!o.manson) for (const k of tek) { const z = k.blg[0], n = Math.round(z.As / alan(cu) / 2); if (ucAra < 150 && n > 0) ktrSat(L, m, A + '25.4.2.2', ', uç bölgesi' + k.ek, cu, z.kon.length * alan(ce), se, n); }
+  if (tek.some(k => k.gx.length)) sikSat(L, m, n0(g.sd) * 10);
+  if (o.ht) { const [lh, cm, dr] = [[cu, ucAra], ...(tek.some(k => k.gx.length) ? [[cd, n0(g.sd) * 10]] : [])].map(([c, s]) => { const dar = s < 6 * c - 1e-6; return [nk * ldh(m, c, { dar }), c, dar]; }).sort((p, q) => q[0] - p[0])[0]; L.push(enAz(A + (S ? '18.13.2.2' : '25.4.3.1'), 'Filizin temeldeki kenetlenmesi, çekme', (o.ht - 5) * 10, lh, 'mm', { hesap: `Ø${cm}, kancalı ℓdh = ${tr(lh, 0)} mm${nk > 1 ? ' (1,25fy için)' : ''}${dr ? '; ψr = 1,6: aralık < 6db. Kancalar boyunca Ath ≥ 0,4Ahs etriye konursa 1,0' : ''}` })); }
   const altE = altBul(g, ctx, cok ? 'kperde' : 'perde'), uret = cok ? uretKollu : uretDuz;
   L.push(...perdeSurek(g, o, ctx, { alt: altE, a: altE && uret(altE.g, ayar).ozet, parca: cok, kur: { ek: A + '25.5.1.3', don: A + '18.10.2.3', boy: A + '18.10.1', taban: A + '18.10.3.1', ara: l0 => Math.min(l0 / 5, 15), araYaz: 'min(ℓst/5; 150 mm)' } }));
   /* Gövde */
-  const Vu = q => Math.max(0, ...yk.map(y => Math.abs(y['V' + q.e])));
   for (const k of tek) {
-    const q = yon.find(x => x.P.includes(k)), r = Hw / k.L, kucuk = !S && Vu(q) * 1e3 <= 0.5 * PHI_V * alfaC(r) * m.kfc * q.Acv, roD = k.roD || k.As / (k.L * k.b * 100);
-    const ry = S ? 0.0025 : kucuk ? 0.002 : 0.0025, rd = S ? 0.0025 : kucuk ? 0.0012 : Math.max(0.0025, Math.min(k.roY, 0.0025 + 0.5 * (2.5 - r) * (k.roY - 0.0025))), md = A + (S ? '18.10.2.1' : kucuk ? '11.6.1' : '11.6.2');
+    const q = yon.find(x => x.P.includes(k)), r = Hw / k.L, kucuk = !S && yk.every(y => Math.abs(y['V' + q.e]) * 1e3 <= 0.5 * PHI_V * alfaN(r, y.N * 1e3 / D.Ac) * m.kfc * q.Acv), roD = k.roD || k.As / (k.L * k.b * 100);
+    const ry = S ? 0.0025 : kucuk && cy <= 16 ? 0.002 : 0.0025, rd = S ? 0.0025 : kucuk ? cd <= 16 ? 0.0012 : 0.0015 : Math.max(0.0025, Math.min(k.roY, 0.0025 + 0.5 * (2.5 - r) * (k.roY - 0.0025))), md = A + (S ? '18.10.2.1' : kucuk ? '11.6.1' : '11.6.2');
     L.push(enAz(md, 'Gövde yatay donatı oranı' + k.ek, k.roY * 100, ry * 100, '%'), enAz(md, 'Gövde düşey donatı oranı' + k.ek, roD * 100, rd * 100, '%', { hesap: S || kucuk ? '' : '0,0025 + 0,5(2,5 − hw/ℓw)(ρt − 0,0025) ≥ 0,0025' }));
     if (S && !k.narin) L.push(enAz(A + '18.10.4.3', 'Düşey donatı ≥ yatay donatı' + k.ek, k.As / (k.L * k.b * 100) * 100, k.roY * 100, '%', { hesap: 'hw/ℓw ≤ 2' }));
     const ld = S ? 450 : Math.min(3 * k.b * 10, 450, kucuk ? 1e9 : k.L * 10 / 3), ly = S ? 450 : Math.min(3 * k.b * 10, 450, kucuk ? 1e9 : k.L * 10 / 5);
@@ -92,7 +99,7 @@ export function denetle(g, ayar, u, ctx) {
     const sdG = Math.max(...tek.filter(k => k.gx.length).map(k => k.gx.length > 1 ? k.gx[1] - k.gx[0] : k.gov / 2)); // gövde çubuğu sırası aralığı, cm
     L.push(enAz(e1, 'Gövde çirozu', n0(g.cm2), 1e4 / (sdG * 30), 'adet/m²', { hesap: `Kritik yükseklikte her gövde çubuğu en çok 30 cm düşey arayla tutulur: 1/(${tr(sdG, 1)}·30 cm²)` }));
   }
-  const lhY = ldh(m, cy), icU = Math.min(...tek.flatMap(k => k.blg.filter(z => z.tip === 'serbest').map(z => z.boy - n0(g.pp))), Infinity);
+  const lhY = ldh(m, cy, { dar: n0(g.sy) * 10 < 6 * cy }), icU = Math.min(...tek.flatMap(k => k.blg.filter(z => z.tip === 'serbest').map(z => z.boy - n0(g.pp))), Infinity);
   if (isFinite(icU)) L.push(enAz(S ? e1 : A + '11.7.3', 'Yatay donatının uçta kenetlenmesi', icU * 10, lhY, 'mm', { hesap: `Uç bölgesi içinde kancalı ℓdh = ${tr(lhY, 0)} mm` }));
   if (cok && o.bas) L.push(enAz(A + '25.4.3.1', 'Yatay donatının başlıkta kenetlenmesi', (o.K[1].b - n0(g.pp)) * 10, lhY, 'mm', { hesap: `Başlık içinde kancalı ℓdh = ${tr(lhY, 0)} mm` }));
   else if (cok) L.push(enAz(A + '25.5.2.1', 'Köşede yatay donatı bindirmesi', o.koseBoy, o.l0y, 'cm', { hesap: 'Dış yüz çubuğu köşeyi döner; 1,3ℓd' }));
@@ -106,19 +113,24 @@ export function denetle(g, ayar, u, ctx) {
   const { P, en } = egilme(D, kf), Nmx = Math.max(...yk.map(y => y.N)), Nr = 0.8 * Npmax(kf);
   if (Nmx > 0) L.push(dayanim(A + '22.4.2.1', 'Eksenel kuvvet sınırı', Nmx, Nr, 'kN', { kim: 'N', hesap: "φPn,max = 0,65·0,80·[0,85f'c(Ag − Ast) + fy·Ast]" }));
   L.push(dayanim(A + '22.4', cok ? 'Eksenel kuvvet + iki eksenli eğilme' : 'Eksenel kuvvet + eğilme', en.M, en.Mr, 'kNm', { hesap: `Elverişsiz birleşim ${en.ad}: N = ${tr(en.N, 0)} kN${cok ? `, Mx = ${tr(en.Mx, 0)}, My = ${tr(en.My, 0)} kNm` : ''}; φ çekme çubuğunun uzamasına göre 0,65–0,90 (Tablo 21.2.2), bütün çubuklar hesapta` }));
+  { const t = Math.min(...D.P.map(k => k.b)) * 10, kl = D.hs * 10, c = 1 - (kl / (32 * t)) ** 2, Pn = 0.65 * 0.55 * m.fck * D.Ac * c / 1e3, ac = `φ·0,55f'c·Ag·[1 − (kℓc/32h)²], k = 1,0, ℓc = ${tr(kl, 0)} mm, h = ${tr(t, 0)} mm`; // 11.5.3.1
+    if (Nmx > 0) L.push(c > 0 && Nmx <= Pn ? dayanim(A + '11.5.3.1', 'Düzlem dışı eksenel dayanım', Nmx, Pn, 'kN', { hesap: ac, not: 'Bileşke kuvvet kalınlığın orta üçte birinde olmalı; düzlem dışı moment girilmez' }) : uyari(A + '11.5.3.1', 'Düzlem dışı eksenel dayanım', `Basitleştirilmiş yöntem yetmiyor (Nu = ${tr(Nmx, 0)} kN, φPn = ${tr(Math.max(0, Pn), 0)} kN): düzlem dışı ikinci mertebe etkisini ayrıca hesaplayın (6.6.4 ya da 11.8)`)); }
   /* Kesme */
+  if (S) for (const q of yon) mdUyari(L, A + '18.10.3.1', g, D, TB, q);
   if (S && TB.yok) L.push(uyari(A + '18.10.3.1', 'Perdenin taban kesiti', 'Seçilen taban perdesi projede yok ya da yükü girilmemiş; Mpr/Mu bu kesitten alındı'));
   else if (S && TB.kendi && !g.kritik) L.push(uyari(A + '18.10.3.1', 'Perdenin taban kesiti', 'Üst kat perdesinde Mpr/Mu oranı tabandan alınır. Aynı perdenin en alt katını seçin; şimdi bu kesitin oranı kullanıldı'));
   const kesme = [];
   for (const q of yon) {
     const V = Vu(q), r = Hw / q.Lw; if (!(V > 0)) { L.push(eksik(A + (S ? '18.10.4.1' : '11.5.4.3'), 'Kesme dayanımı' + q.ad, 'Kesme kuvveti girilmedi; kesme denetlenmedi')); continue; }
-    let Ve = V, ac = `Vu = ${tr(V, 0)} kN`, phi = PHI_V; const Vn = q.P.reduce((t, k) => t + k.L * k.b * 100 * (alfaC(Hw / k.L) * m.kfc + k.roY * m.fywk), 0) / 1e3;
+    const VnN = sig => q.P.reduce((t, k) => t + k.L * k.b * 100 * (alfaN(Hw / k.L, sig) * m.kfc + k.roY * m.fywk), 0) / 1e3, sg = y => S ? 0 : Math.min(0, y.N * 1e3 / D.Ac);
+    const ek = yk.reduce((p, y) => Math.abs(y['V' + q.e]) / VnN(sg(y)) > Math.abs(p['V' + q.e]) / VnN(sg(p)) ? y : p), sig = sg(ek), Vn = VnN(sig); // sıradan perdede çekme αc’yi düşürür: en elverişsiz birleşim
+    let Ve = V, Vk = S ? V : Math.abs(ek['V' + q.e]), ac = `Vu = ${tr(Vk, 0)} kN${sig < 0 ? `; ${ek.ad}: net çekme, αc = 0,17(1 + 0,29·Nu/Ag) (11.5.4.4)` : ''}`, phi = PHI_V;
     if (S) {
-      const Mu = TB.Md(q.e), Mp = Mu > 0 ? Math.max(...mrYon(TB.D, TB.k, q.e, TB.N)) : 0, Mn = Mu > 0 ? Math.max(...mrYon(TB.D, TB.D.k, q.e, TB.N)) : 0, w = r >= 2 ? omegaV(Hw, H) : { w: 1 }, Om = r > 1.5 ? Math.max(1.5, Mu > 0 ? Mp / Mu : 0) : 1, c = Math.min(3, Om * w.w);
-      Ve = c * V; ac = `Ve = Ωv·ωv·Vu = ${tr(Om, 2)}·${tr(w.w, 2)}·${tr(V, 0)} = ${tr(Ve, 0)} kN${Om * w.w > 3 ? ' (en çok 3Vu)' : ''}${Mu > 0 && r > 1.5 ? `; Mpr/Mu = ${tr(Mp, 0)}/${tr(Mu, 0)}${TB.kendi ? '' : `, ${TB.ad} kesitinden`}` : ''}`;
+      const { Mu, Mp, w, Om, c } = buyut(q), Mn = Mu > 0 ? Math.max(...mrYon(TB.D, TB.D.k, q.e, TB.N)) : 0;
+      Ve = Vk = c * V; ac = `Ve = Ωv·ωv·Vu = ${tr(Om, 2)}·${tr(w, 2)}·${tr(V, 0)} = ${tr(Ve, 0)} kN${Om * w > 3 ? ' (en çok 3Vu)' : ''}${Mu > 0 && r > 1.5 ? `; Mpr/Mu = ${tr(Mp, 0)}/${tr(Mu, 0)}${TB.kendi ? '' : `, ${TB.ad} kesitinden`}` : ''}`;
       if (Mu > 0 && Vn < V * Mn / Mu) { phi = 0.6; ac += '; Vn, Mn’ye karşılık gelen kesmeden küçük: φ = 0,60 (21.2.4.1)'; }
     }
-    L.push(dayanim(A + (S ? '18.10.4.1' : '11.5.4.3'), 'Kesme dayanımı' + q.ad, Ve, phi * Vn, 'kN', { hesap: `${ac}; φVn = ${tr(phi, 2)}·Acv(αc√f'c + ρt·fyt), αc = ${tr(alfaC(r), 2)}` }));
+    L.push(dayanim(A + (S ? '18.10.4.1' : '11.5.4.3'), 'Kesme dayanımı' + q.ad, Vk, phi * Vn, 'kN', { hesap: `${ac}; φVn = ${tr(phi, 2)}·Acv(αc√f'c + ρt·fyt), αc = ${tr(alfaN(r, sig), sig < 0 ? 3 : 2)}` }));
     L.push(dayanim(A + (S ? '18.10.4.4' : '11.5.4.2'), "Kesme üst sınırı 0,66√f'c·Acv" + q.ad, Ve, phi * 0.66 * m.kfc * q.Acv / 1e3, 'kN'));
     const As0 = q.P.reduce((t, k) => t + k.As, 0); let sur = null;
     for (const y of yk) { const v = Ve * Math.abs(y['V' + q.e]) / V, ck = Math.max(0, -y.N); if (!v) continue; const As = As0 * Math.max(0, 1 - ck * 1e3 / m.fyk / kn.As), Vs = PHI_V * Math.min(As * Math.min(m.fyk, 420), 0.2 * m.fck * q.Acv, (3.3 + 0.08 * m.fck) * q.Acv, 11 * q.Acv) / 1e3; if (!sur || v / Vs > sur.v / sur.Vs) sur = { v, Vs, ck, ad: y.ad }; }

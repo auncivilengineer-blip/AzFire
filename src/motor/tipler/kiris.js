@@ -3,7 +3,7 @@ import { ADET, EN } from '../../dil.js';
 import { takim, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, yuvUst } from './ortak.js';
 import { bindirme } from '../malzeme.js';
 import { kirisSarilma, kod } from '../kural.js';
-import { ozel, ldhD } from '../aci/ortak.js';
+import { siradan, ldhD } from '../aci/ortak.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, bolgeDagit, dagit } from '../yol.js';
 import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
@@ -91,7 +91,7 @@ export function uret(g, ayar) {
   // Orta mesnette alt çubuk: ACI 318 18.8.5.3–4 çekirdek dışında kalan boy 1,6 kat; EN 1998-1 5.6.2.2(4) düğüm yüzünden ℓcr öteye
   const devamUc = (c, mes) => {
     let b = Math.max(lbA(c), 5 * c);
-    if (mes && kk === 'aci' && ozel(ayar)) { const ls_ = 0.25 * ldhD(malzeme(ayar), c), ic = mes - PK; b = Math.max(b, ls_ <= ic ? ls_ : ic + 1.6 * (ls_ - ic)); }
+    if (mes && kk === 'aci' && !siradan(ayar)) { const ls_ = 0.25 * ldhD(malzeme(ayar), c), ic = mes - PK; b = Math.max(b, ls_ <= ic ? ls_ : ic + 1.6 * (ls_ - ic)); }
     if (mes && ece) b = Math.max(b, mes + ls);
     return yuvUst(b);
   };

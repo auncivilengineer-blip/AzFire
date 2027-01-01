@@ -14,7 +14,6 @@
   "Zemini hizmet yüküyle denetliyorsanız o birleşimi “Yalnız zemin”, yük katsayılıları “Yalnız beton” seçin.": "If you check the soil with service loads, set that combination to “Soil only” and the factored ones to “Concrete only”.",
   "Sürekli yük oranı βdns": "Sustained load ratio βdns",
   "Kesme üst sınırı, b yönü": "Shear upper limit, b direction",
-  "Ω0·E ile ya da kiriş Mpr’leriyle bulunan V; boşsa kolonun kendi Mpr’si": "V found with Ω0·E or from the beam Mpr values; if empty the column's own Mpr",
   "Kesme üst sınırı, h yönü": "Shear upper limit, h direction",
   "Düşey yük 1,2D + L + Ev": "Gravity load 1.2D + L + Ev",
   "Düşey yük kesmesi bu yükten bulunur": "The gravity shear is found from this load",
@@ -79,8 +78,6 @@
   "Tehlike aracını aç": "Open the hazard tool",
   "Nervürlü donatı çelikleri": "Deformed reinforcing bars",
   "Metrik çubuk çapları (Ø8–Ø32) kullanılır; inç çaplar yoktur.": "Metric bar sizes (Ø8–Ø32) are used; there are no inch sizes.",
-  "burulma ve yumuşak kat dışındaki planda ve düşeyde düzensizlikler": "horizontal and vertical irregularities other than torsion and soft story",
-  "perdede burulma momenti, çapraz donatılı bağ kirişleri": "torsion in walls, diagonally reinforced coupling beams",
   "ön germe, hafif beton, inç çubuklar ve ABD birimleri": "prestressing, lightweight concrete, inch-size bars and US customary units",
   "ACI 318-19 ve ASCE 7-16 esas alındı. Yerel yönetmeliğinizin (IBC, SBC ve benzeri) değiştirdiği maddeleri siz denetleyin.": "Based on ACI 318-19 and ASCE 7-16. Check the clauses changed by your local code (IBC, SBC and others) yourself.",
   "ACI 318-19 (SI karşılıklarıyla) ve ASCE/SEI 7-16.": "ACI 318-19 (SI forms) and ASCE/SEI 7-16.",
@@ -415,5 +412,8 @@
   "Birleşim": "Combination",
   "Kolon-kiriş birleşimi": "Beam-column joint",
   "Zemin bilgileri": "Soil",
-  "Eurocode 2 ve 8": "Eurocode 2 and 8"
+  "Eurocode 2 ve 8": "Eurocode 2 and 8",
+  "Yalnız kirişlerin Mpr’leriyle sınırlanan V (18.7.6.1.1); Ω0·E burada kullanılamaz. Boşsa kolonun kendi Mpr’si": "V limited only by the beam Mpr values (18.7.6.1.1); Ω0·E cannot be used here. If empty, the column’s own Mpr",
+  "Ω0·E alınarak bulunan V (18.4.3.1, 18.3.3); boşsa kolonun kendi Mn’si": "V found with Ω0·E (18.4.3.1, 18.3.3); if empty, the column’s own Mn",
+  "Satır {0}": "Row {0}"
 }

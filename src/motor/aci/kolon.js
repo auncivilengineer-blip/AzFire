@@ -3,12 +3,12 @@ import { ADET } from '../../dil.js';
 import { alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kesitYap, uret } from '../tipler/kolon.js';
 import { etkilesim, cevre, ikiEksenliOran, enBuyukMr, Npmax, phiAci } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik, adli } from '../bicim.js';
 import { altBul, kolonSurek } from '../sureklilik.js';
 import { kesitTut } from '../tutulma.js';
-import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, ldc, malzemeSat, sargiOran, soHx, catKat } from './ortak.js';
+import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, ldc, malzemeSat, sargiOran, soHx, catKat, ktrSat } from './ortak.js';
 
-const satirlar = g => (g.yukler || []).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
+const satirlar = g => adli(g.yukler).filter(y => [y.N, y.Mb, y.Mh, y.Vb, y.Vh].some(v => n0(v) !== 0));
 export const mprKesit = (g, ayar, o, kat = 1.25) => { const k = kesitYap(g, ayar, o); return { ...k, m: { ...k.m, fyd: kat * k.m.fyk } }; };
 
 export function denetle(g, ayar, u, ctx) {
@@ -29,13 +29,15 @@ export function denetle(g, ayar, u, ctx) {
   const alt = altBul(g, ctx, 'kolon'), ld = kenet(cb, ayar) * 10;
   // Sarılma bölgesi aralığı (bindirme boyunca da gerekir)
   const X = o.b / 2 - pp - fe - cb / 20, Yy = o.h / 2 - pp - fe - cb / 20, T = D ? null : kesitTut({ X, Y: Yy, nx: Math.max(2, n0(g.nx)), ny: Math.max(2, n0(g.ny)), kolX: o.kolX, kolY: o.kolY, cap: cb });
-  const hx = D ? 2 * X * Math.sin(Math.PI / o.n) * 10 : T.ara, soz_ = soHx(hx);
+  const hx = D ? 2 * X * Math.sin(Math.PI / o.n) * 10 : T.ara, soz_ = soHx(hx), eks = D ? hx : Math.min(2 * X * 10 / (Math.max(2, g.nx) - 1), 2 * Yy * 10 / (Math.max(2, g.ny) - 1)), dar = eks < 6 * cb - 1e-6, psi = dar ? '; ψr = 1,6: aralık < 6db. Kancalar boyunca Ath ≥ 0,4Ahs etriye konursa 1,0' : '';
   const E = yk.filter(y => y.E), Pu = Math.max(n0(g.Ndm), ...E.map(y => n0(y.N)), E.length || n0(g.Ndm) ? 0 : Math.max(0, ...yk.map(y => n0(y.N))));
   const s1 = S ? Math.min(bmin / 4, kat * cb, soz_) : I ? Math.min(m.fyk > 500 ? 6 * cb : 8 * cb, m.fyk > 500 ? 150 : 200, bmin / 2) : Math.min(16 * cb, 48 * ce, bmin);
   const sAcik = S ? `min(${tr(bmin, 0)}/4; ${kat}db = ${kat * cb}; so = ${tr(soz_, 0)}) mm, hx = ${tr(hx, 0)} mm` : I ? `min(${m.fyk > 500 ? 6 : 8}db; ${m.fyk > 500 ? 150 : 200}; ${tr(bmin, 0)}/2) mm` : '';
   if (g.ekTip !== 'manson') {
     if (!alt) L.push(enCok(A + '10.6.1.1', 'Bindirmeli kesitte donatı oranı', 2 * ro, 8, '%', { not: 'Bütün çubuklar aynı kesitte ekli' }));
     L.push(enAz(A + '25.5.2.1', 'Bindirme boyu', o.l0, 0.13 * ld, 'cm', { hesap: `B sınıfı ek: 1,3ℓd = 1,3·${tr(ld, 0)} mm` }));
+    if (D) ktrSat(L, m, A + '10.7.1.3', '', cb, alan(ce), o.sl * 10, 1);
+    else for (const [ad, k_, n] of [[', b kenarı', o.kolX, g.nx], [', h kenarı', o.kolY, g.ny]]) ktrSat(L, m, A + '10.7.1.3', ad, cb, (2 + k_.length) * alan(ce), o.sl * 10, Math.max(2, n0(n)));
     if (cb > 36) L.push(sart(A + '25.5.1.1', 'Bindirmeli ek', false, 'No. 36’dan kalın çubuk bindirmeyle eklenemez'));
     if (S) {
       L.push(enCok(A + '18.7.4.4', 'Bindirme net boyun orta yarısında', o.l0, o.ln / 2, 'cm', { not: 'Sığmıyorsa manşonlu ek ya da daha ince çubuk' }));
@@ -43,16 +45,18 @@ export function denetle(g, ayar, u, ctx) {
     }
   } else L.push(bilgi(A + (S ? '18.2.7' : '25.5.7'), 'Manşonlu ek', S ? 'Mafsal bölgesinde (uçtan iki kesit yüksekliği içinde) yalnız Tip 2 manşon kullanılır' : 'Tam mekanik ek en az 1,25fy taşır'));
   if (S) L.push(enCok(A + '18.7.4.3', 'Aderans yarılması, 1,25ℓd', 1.25 * ld / 10, o.ln / 2, 'cm', { hesap: `ℓd = ${tr(ld, 0)} mm, ℓu/2 = ${tr(o.ln / 2, 0)} cm`, not: 'Sağlanmıyorsa daha ince çubuk seçin' }));
-  L.push(...kolonSurek(g, o, ctx, { alt, a: alt && uret(alt.g, ayar).ozet, lb: 0, madde: A + '10.7.4.1', oran: A + '10.6.1.1', ust: 8, ken: alt && `alttaki çubuk birleşimde en az ${tr((S ? ldhD : ldh)(m, n0(alt.g.cb)) / 10, 0)} cm kancayla kenetlenir, üst kat çubuğu ayrı filizle başlar`, manson: A + '25.5.7' }));
+  L.push(...kolonSurek(g, o, ctx, { alt, a: alt && uret(alt.g, ayar).ozet, lb: 0, madde: A + '10.7.4.1', oran: A + '10.6.1.1', ust: 8, ken: alt && `alttaki çubuk birleşimde en az ${tr((S || I ? ldhD : ldh)(m, n0(alt.g.cb)) / 10, 0)} cm kancayla kenetlenir, üst kat çubuğu ayrı filizle başlar`, manson: A + '25.5.7' }));
   if (g.konum === 'son') {
-    const lh = S ? ldhD(m, cb) : ldh(m, cb);
-    L.push(enAz(A + (S ? '18.8.5.1' : '25.4.3.1'), 'Son katta kancalı kenetlenme ℓdh', o.sonA, lh / 10, 'cm', { hesap: S ? `fy·db/(5,4√f'c) = ${tr(lh, 0)} mm` : `ℓdh = ${tr(lh, 0)} mm` }));
+    const lh = S || I ? ldhD(m, cb) : ldh(m, cb, { dar, kenar: pp * 10 + ce < Math.min(65, 6 * cb) });
+    L.push(enAz(A + (S ? '18.8.5.1' : I ? '18.4.4.3' : '25.4.3.1'), 'Son katta kancalı kenetlenme ℓdh', o.sonA, lh / 10, 'cm', { hesap: S || I ? `fy·db/(5,4√f'c) = ${tr(lh, 0)} mm` : `ℓdh = ${tr(lh, 0)} mm${psi}` }));
     L.push(enAz(A + '25.3.1', 'Kanca ucu', o.sonKanca * 10, 16 * cb, 'mm', { hesap: '90° kanca: düz uç 12db + büküm' }));
   }
   if (g.konum === 'temel') {
-    const ic = n0(g.ht) * 10 - 50, lc = ldc(m, cb), lh = ldh(m, cb);
-    L.push(enAz(A + '16.3.5.4', 'Filizin temeldeki kenetlenmesi, basınç', ic - 4 * cb, lc, 'mm', { hesap: `ℓdc = ${tr(lc, 0)} mm; büküm boyu sayılmaz` }));
-    if (S || I) L.push(enAz(A + (S ? '18.13.2.2' : '25.4.3.1'), 'Filizin temeldeki kenetlenmesi, çekme', ic, lh, 'mm', { hesap: `ℓdh = ${tr(lh, 0)} mm` }));
+    const ic = n0(g.ht) * 10 - 50, lc = ldc(m, cb), lh = ldh(m, cb, { dar });
+    L.push(enAz(A + '25.4.9.1', 'Filizin temeldeki kenetlenmesi, basınç', ic - 4 * cb, lc, 'mm', { hesap: `ℓdc = ${tr(lc, 0)} mm; büküm boyu sayılmaz` }));
+    const cek = enAz(A + (S ? '18.13.2.2' : '25.4.3.1'), 'Filizin temeldeki kenetlenmesi, çekme', ic, lh, 'mm', { hesap: `ℓdh = ${tr(lh, 0)} mm${psi}` });
+    L.push(S || I || cek.durum === 'uygun' ? cek : uyari(cek.madde, cek.ad, `ℓdh = ${tr(lh, 0)} mm > ${tr(ic, 0)} mm${psi}. Filiz hiçbir birleşimde çekme almıyorsa aranmaz`));
+    if (S) L.push(bilgi(A + '18.13.2.3', 'Filiz kancalarının yönü', 'Kolon tabanda ankastre kabul edildiğinde kancalar kolon merkezine döner; çizim buna göredir. Kesişen kancaları farklı kotlara yerleştirin'));
   }
   let net;
   if (D) net = 2 * X * Math.sin(Math.PI / o.n) * 10 - cb; else net = Math.min(2 * X * 10 / (Math.max(2, g.nx) - 1), 2 * Yy * 10 / (Math.max(2, g.ny) - 1)) - cb;
@@ -85,7 +89,7 @@ export function denetle(g, ayar, u, ctx) {
     }
   }
   if (!g.kisa) L.push(enCok(A + (S ? '18.7.5.5' : '25.7.2.1'), 'Orta bölge aralığı', so, S ? Math.min(kat * cb, 150) : Math.min(16 * cb, 48 * ce, bmin), 'mm', { hesap: S ? `min(${kat}db; 150) mm` : `min(16db; 48dt; ${tr(bmin, 0)}) mm` }));
-  L.push(enCok(A + (S ? '18.8.3.1' : I ? '18.4.4.3' : '15.3.1.4'), 'Birleşim bölgesi aralığı', sj, S || I ? s1 : 200, 'mm', S ? { not: 'Dört yanından kirişle kuşatılan birleşimde 150 mm’ye kadar gevşetilebilir (18.8.3.2)' } : {}));
+  L.push(enCok(A + (S ? '18.8.3.1' : I ? '18.4.4.4' : '15.3.1.4'), 'Birleşim bölgesi aralığı', sj, S || I ? s1 : 200, 'mm', S ? { not: 'Dört yanından kirişle kuşatılan birleşimde 150 mm’ye kadar gevşetilebilir (18.8.3.2)' } : {}));
 
   /* Eksenel kuvvet ve eğilme */
   P.kesit = k; P.egri = { b: etkilesim(k, 0), h: etkilesim(k, Math.PI / 2) }; P.noktalar = [];

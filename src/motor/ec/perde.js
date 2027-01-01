@@ -4,7 +4,7 @@ import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, n0, tr } from '../bici
 import { altBul, perdeSurek } from '../sureklilik.js';
 import { uret as uretDuz } from '../tipler/perde.js';
 import { uret as uretKollu } from '../tipler/kperde.js';
-import { duvar, tabani, mrYon, cYon, mEnb, nEnb, egilme } from '../tipler/duvar.js';
+import { duvar, tabani, mdUyari, mrYon, cYon, mEnb, nEnb, egilme } from '../tipler/duvar.js';
 import { E2, E8, dch, dcm, dcl, nu1, vrdc, vrd, muFi, malzemeSat, cnom, sargiAlfa, duzlemDisi } from './ortak.js';
 
 export function denetle(g, ayar, u, ctx) {
@@ -98,7 +98,7 @@ export function denetle(g, ayar, u, ctx) {
     let VE = V, ac = `VEd = ${tr(V, 0)} kN`; const lw = q_.Lw * 10, Mx = mEnb(yk, q_.e), dusN = Math.min(...(D.E.length ? D.E : yk).map(y => y.N)), cek = dusN < 0;
     if (M) { VE = 1.5 * V; ac = `VEd = 1,5·${tr(V, 0)} = ${tr(VE, 0)} kN (5.4.2.4)`; }
     else if (H) {
-      const R = oranT(q_), c = R.Md > 0 ? 1.2 * R.Mr / R.Md : 1.2;
+      mdUyari(L, E8 + '5.5.2.4.1', g, D, TB, q_); const R = oranT(q_), c = R.Md > 0 ? 1.2 * R.Mr / R.Md : 1.2;
       if (q_.narin) { const T1 = +ayar.T1 || 0, TC = +ayar.TC || 0, se_ = +ayar.seO || (T1 && TC && T1 > TC ? T1 / TC : 1), ep = Math.min(q, Math.max(1.5, q * Math.sqrt(Math.pow(c / q, 2) + 0.1 * se_ * se_))); VE = ep * V; ac = `VEd = ε·V = ${tr(ep, 2)}·${tr(V, 0)} = ${tr(VE, 0)} kN; γRd·MRd/MEd = ${tr(c, 2)}, q = ${tr(q, 2)}${T1 && TC ? '' : ' (T1 ve TC deprem sayfasından gelmedi)'}`; }
       else { VE = Math.min(c, q) * V; VE = Math.max(VE, V); ac = `hw/ℓw ≤ 2: VEd = min(γRd·MRd/MEd; q)·V = ${tr(VE, 0)} kN (5.5.2.4.2)`; }
     }
