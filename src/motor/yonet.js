@@ -11,9 +11,14 @@ import * as aTemel from './aci/temel.js';
 import * as aRadye from './aci/radye.js';
 import * as aBag from './aci/bagkirisi.js';
 import * as aDugum from './aci/dugum.js';
+import * as eDoseme from './ec/doseme.js';
+import * as eTemel from './ec/temel.js';
+import * as eRadye from './ec/radye.js';
+import * as eBag from './ec/bagkirisi.js';
+import * as eDugum from './ec/dugum.js';
 
 const MOD = {
   aci: { kolon: aKolon, kiris: aKiris, perde: aPerde, kperde: aPerde, doseme: aDoseme, temel: aTemel, radye: aRadye, bagkirisi: aBag, dugum: aDugum },
-  ec: { kolon: eKolon, kiris: eKiris, perde: ePerde, kperde: ePerde }
+  ec: { kolon: eKolon, kiris: eKiris, perde: ePerde, kperde: ePerde, doseme: eDoseme, temel: eTemel, radye: eRadye, bagkirisi: eBag, dugum: eDugum }
 };
 export const denetle = (tip, trMod, g, ayar, u, ctx) => { const M = MOD[kod(ayar)]; return (M ? M[tip] : trMod).denetle(g, ayar, u, ctx); };

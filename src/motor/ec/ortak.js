@@ -32,6 +32,11 @@ export function malzemeSat(L, m, ayar) {
   if (dch(ayar)) L.push(sart(E8 + '5.5.1.1', 'Donatı çeliği', m.sinif === 'C', m.sinif === 'C' ? `${ayar.celik}, C sınıfı` : 'DCH kritik bölgelerinde C sınıfı çelik gerekir'));
   else if (dcm(ayar)) L.push(bilgi(E8 + '5.4.1.1', 'Donatı çeliği', `${m.sinif} sınıfı çelik${m.sinif === 'B' ? '; μφ 1,5 kat alınır' : ''}`));
 }
+/* 7.4.2 açıklık/faydalı yükseklik sınırı (7.16a, b; donatı basınçta yok). K: 1 basit, 1,3 kenar açıklık, 1,5 iç açıklık; kul = MEd/MRd */
+export function sinirLd(m, K, ro, kul = 1) {
+  const r = Math.max(1e-4, ro), r0 = Math.sqrt(m.fck) * 1e-3, f = Math.sqrt(m.fck), t = Math.min(1, Math.max(0.01, kul));
+  return K * (11 + 1.5 * f * r0 / r + (r <= r0 ? 3.2 * f * Math.pow(r0 / r - 1, 1.5) : 0)) * Math.min(1.5, 500 / (m.fyk * t));
+}
 // 4.4.1: cnom = max(φ; cmin,dur = 15 (XC1, S4); 10) + Δcdev 10 mm
 export const cnom = (cap, dur = 15) => Math.max(cap, dur, 10) + 10;
 export const netAra = (cap, ayar) => Math.max(cap, (+ayar.agrega || 22) + 5, 20);     // 8.2(2)

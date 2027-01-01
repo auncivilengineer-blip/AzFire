@@ -2,7 +2,7 @@
 import { enBuyukAra, alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
-import { E2, E8, dch, dcm, dcl, vrdc, vrd, roWmin, asMin, muFi, malzemeSat, cnom, netAra } from './ortak.js';
+import { E2, E8, dch, dcm, dcl, vrdc, vrd, roWmin, asMin, muFi, malzemeSat, cnom, netAra, sinirLd } from './ortak.js';
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), H = dch(ayar), M = dcm(ayar), Lw = dcl(ayar), L = [], K = kapasite(g, ayar, u), md = (h, m_, l) => H ? E8 + h : M ? E8 + m_ : E2 + l;
@@ -86,8 +86,7 @@ export function denetle(g, ayar, u) {
   } else L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'));
   /* Sehim: 7.4.2 açıklık/faydalı yükseklik */
   const d = K.acP.d, kK = o.solK && o.sagK ? 1 : o.solK || o.sagK ? 1.3 : 1.5, kul = n0(g.Mac) ? Math.min(1, Math.abs(n0(g.Mac)) / K.acP.Mr) : 1, r = Math.max(1e-4, kul * K.acP.As / (o.bT * 10 * d)), r0 = Math.sqrt(m.fck) * 1e-3;
-  let sn = r <= r0 ? kK * (11 + 1.5 * Math.sqrt(m.fck) * r0 / r + 3.2 * Math.sqrt(m.fck) * Math.pow(r0 / r - 1, 1.5)) : kK * (11 + 1.5 * Math.sqrt(m.fck) * r0 / r);
-  sn *= Math.min(1.5, 500 / (m.fyk * kul)) * (o.bT > 3 * bw ? 0.8 : 1) * (o.l > 700 ? 700 / o.l : 1);
+  const sn = Math.min(99, sinirLd(m, kK, r, kul)) * (o.bT > 3 * bw ? 0.8 : 1) * (o.l > 700 ? 700 / o.l : 1);
   const od = o.l * 10 / d, eh = { hesap: `7.16: K = ${tr(kK, 1)}, ρ = %${tr(r * 100, 2)}, ρ0 = %${tr(r0 * 100, 2)}` };
   L.push(od <= sn ? sart(E2 + '7.4.2', 'Sehim', true, `ℓ/d = ${tr(od, 1)} ≤ ${tr(sn, 1)}, sehim hesabı gerekmez`, eh) : uyari(E2 + '7.4.2', 'Sehim', `ℓ/d = ${tr(od, 1)} > ${tr(sn, 1)}; sehim hesabı yapılmalı (7.4.3)`, eh));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
