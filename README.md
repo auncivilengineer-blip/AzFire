@@ -4,7 +4,7 @@ Betonarme elemanın ölçülerini, donatısını ve iç kuvvetlerini girersiniz.
 
 [![AzFire tanıtım videosu, 84 saniye](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
 
-[Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [84 saniyelik videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md) · [English](#english)
+[**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [84 saniyelik videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md) · [English](#english)
 
 > **AzFire taşıyıcı sistem çözümlemesi yapmaz.** İç kuvvetleri kendi çözüm programınızdan girersiniz. Sonuçları denetlemek ve imzalamak proje müellifinin işidir.
 
