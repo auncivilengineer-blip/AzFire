@@ -1,7 +1,8 @@
-/* Betonarme kesit çözümü, TS 500 varsayımlarıyla:
-   düzlem kesit düzlem kalır, εcu = 0,003, eşdeğer basınç bloğu 0,85·fcd × k1·c, çelik elastoplastik (Es = 2·10⁵ MPa).
-   Kesit çokgeni ve çubuk koordinatları mm, gerilme MPa, sonuç kN ve kNm. Basınç artı işaretlidir. */
-import { ES, ECU, alan } from './malzeme.js';
+/* Betonarme kesit çözümü: düzlem kesit düzlem kalır, eşdeğer dikdörtgen basınç bloğu m.sb × m.k1·c, çelik elastoplastik (Es = 2·10⁵ MPa).
+   Blok ve εcu malzemeden gelir: TS 500 (0,85·fcd, k1, 0,003), ACI 318 (0,85·f'c, β1, 0,003), EN 1992-1-1 (fcd, 0,8, 0,0035).
+   k.phi verilirse iç kuvvetler her birim deformasyon durumunun kendi katsayısıyla azaltılır (ACI 318 Tablo 21.2.2).
+   Kesit çokgeni, boşlukları ve çubuk koordinatları mm, gerilme MPa, sonuç kN ve kNm. Basınç artı işaretlidir. */
+import { ES, alan } from './malzeme.js';
 
 export const dikdortgen = (b, h) => [[-b / 2, -h / 2], [b / 2, -h / 2], [b / 2, h / 2], [-b / 2, h / 2]];
 export const daire = (D, n = 96) => {
@@ -30,28 +31,42 @@ function kirp(p, nx, ny, s) {
   return r;
 }
 
-/* kesit: { poly, cubuk: [{ x, y, cap } | { x, y, As }], m (malzeme), mx?, my? (moment merkezi) } */
+// Dolu çokgenden boşlukları düşer
+function net(p, bosluk) {
+  const g = p.length > 2 ? cokgen(p) : { A: 0, x: 0, y: 0 };
+  if (!bosluk) return g;
+  let A = g.A, X = g.A * g.x, Y = g.A * g.y;
+  for (const b of bosluk) { if (b.length < 3) continue; const q = cokgen(b); A -= q.A; X -= q.A * q.x; Y -= q.A * q.y; }
+  return A > 1e-9 ? { A, x: X / A, y: Y / A } : { A: 0, x: 0, y: 0 };
+}
+
+/* kesit: { poly, bosluk?: [çokgen], cubuk: [{ x, y, cap } | { x, y, As }], m (malzeme), xo?, yo? (moment merkezi), phi?: εs → φ } */
 export function kesitHazirla(k) {
-  const g = cokgen(k.poly), cub = k.cubuk.map(c => ({ x: c.x, y: c.y, As: c.As != null ? c.As : alan(c.cap) }));
+  const g = net(k.poly, k.bosluk), cub = k.cubuk.map(c => ({ x: c.x, y: c.y, As: c.As != null ? c.As : alan(c.cap) }));
   return { ...k, cubuk: cub, Ac: g.A, xo: k.xo != null ? k.xo : g.x, yo: k.yo != null ? k.yo : g.y, As: cub.reduce((t, c) => t + c.As, 0) };
 }
 
 // Basınç kenarı (cosθ, sinθ) yönünde, tarafsız eksen derinliği c iken iç kuvvetler
 export function icKuvvet(k, teta, c) {
-  const nx = Math.cos(teta), ny = Math.sin(teta), { fcd, fyd, k1 } = k.m;
-  let ust = -Infinity; for (const [x, y] of k.poly) ust = Math.max(ust, nx * x + ny * y);
-  const a = k1 * c, blok = kirp(k.poly, nx, ny, ust - a), g = blok.length > 2 ? cokgen(blok) : { A: 0, x: 0, y: 0 };
-  let N = 0.85 * fcd * g.A, Mx = N * (g.x - k.xo), My = N * (g.y - k.yo), en = -Infinity;
+  const nx = Math.cos(teta), ny = Math.sin(teta), { sb, fyd, k1, ecu, ec3 } = k.m;
+  let ust = -Infinity, alt = Infinity; for (const [x, y] of k.poly) { const s = nx * x + ny * y; ust = Math.max(ust, s); alt = Math.min(alt, s); }
+  const a = k1 * c, blok = kirp(k.poly, nx, ny, ust - a), g = net(blok, k.bosluk && k.bosluk.map(b => kirp(b, nx, ny, ust - a)));
+  // EN 1992-1-1 Şekil 6.1: kesitin tümü basınçtaysa birim kısalma εc3 noktasından geçer
+  const ek = ec3 && c > ust - alt ? ec3 * c / (c - (1 - ec3 / ecu) * (ust - alt)) : ecu;
+  let N = sb * g.A, Mx = N * (g.x - k.xo), My = N * (g.y - k.yo), en = -Infinity;
   for (const s of k.cubuk) {
-    const d = ust - (nx * s.x + ny * s.y), eps = ECU * (c - d) / c, sig = Math.max(-fyd, Math.min(fyd, eps * ES));
-    const F = s.As * (sig - (d <= a && sig > 0 ? 0.85 * fcd : 0));
+    const d = ust - (nx * s.x + ny * s.y), eps = ek * (c - d) / c, sig = Math.max(-fyd, Math.min(fyd, eps * ES));
+    const F = s.As * (sig - (d <= a && sig > 0 ? sb : 0));
     N += F; Mx += F * (s.x - k.xo); My += F * (s.y - k.yo); en = Math.max(en, -eps);
   }
-  return { N: N / 1e3, Mx: Mx / 1e6, My: My / 1e6, epsS: en, c };
+  const f = k.phi ? k.phi(en) : 1;
+  return { N: f * N / 1e3, Mx: f * Mx / 1e6, My: f * My / 1e6, epsS: en, c, phi: f };
 }
 
-export const Npmax = k => (0.85 * k.m.fcd * (k.Ac - k.As) + k.As * k.m.fyd) / 1e3;
-export const Npmin = k => -k.As * k.m.fyd / 1e3;
+export const Npmax = k => (k.phi ? k.phi(-1) : 1) * (k.m.sb * (k.Ac - k.As) + k.As * (k.m.ec3 ? Math.min(k.m.fyd, k.m.ec3 * ES) : k.m.fyd)) / 1e3;
+export const Npmin = k => -(k.phi ? k.phi(1) : 1) * k.As * k.m.fyd / 1e3;
+// ACI 318-19 Tablo 21.2.2: φ, en dıştaki çekme çubuğunun birim uzamasına göre
+export const phiAci = (m, spiral) => e => { const b = spiral ? 0.75 : 0.65; return e <= m.ety ? b : e >= m.ety + 0.003 ? 0.9 : b + (0.9 - b) * (e - m.ety) / 0.003; };
 
 // Verilen N için tarafsız eksen (N, c ile tekdüze artar)
 export function momentN(k, teta, N) {

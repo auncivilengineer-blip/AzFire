@@ -1,5 +1,6 @@
 /* Donatı eksen çizgileri (cm). Büküm yarıçapları kesim boyu hesabındakiyle aynıdır,
    bu yüzden 3B'deki çubuğun boyu ile listedeki kesim boyu birbirini denetler. */
+import { kancaDuz } from './kural.js';
 const PI = Math.PI;
 const ekle = (a, b, t) => [a[0] + b[0] * t, a[1] + b[1] * t, (a[2] || 0) + (b[2] || 0) * t];
 const fark = (a, b) => [b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)];
@@ -25,12 +26,12 @@ export function yuvarlat(pts, R, n = 6) {
 const yay = (cx, cy, R, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a0 + (a1 - a0) * i / n; return [cx + R * Math.cos(t), cy + R * Math.sin(t)]; });
 
 const egri = (cap, ic) => (ic * cap / 2 + cap / 2) / 10;           // eksen yarıçapı, cm
-const duzUc = cap => Math.max(6 * cap, 80) / 10;                   // cm
+const duzUc = (cap, ayar) => kancaDuz(cap, ayar) / 10;             // cm
 export const capCm = cap => cap / 10;
 
 /* Kapalı etriye: dıştan dışa A×B, merkezde, xy düzleminde. Kanca (-x, +y) köşesinde. */
 export function etriyeYolu(A, B, cap, ayar) {
-  const f = cap / 10, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap), x = A / 2 - f / 2, y = B / 2 - f / 2, k = Math.SQRT1_2;
+  const f = cap / 10, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap, ayar), x = A / 2 - f / 2, y = B / 2 - f / 2, k = Math.SQRT1_2;
   const p = [];
   const ust = yay(-x + R, y - R, R, 1.25 * PI, 0.5 * PI, 9);
   p.push([ust[0][0] + d * k, ust[0][1] - d * k], ...ust);
@@ -42,13 +43,13 @@ export function etriyeYolu(A, B, cap, ayar) {
 }
 /* Çiroz: x ekseni boyunca, dıştan dışa A; kancalar -y tarafına döner. */
 export function cirozYolu(A, cap, ayar) {
-  const f = cap / 10, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap), x = A / 2 - f / 2 - R, k = Math.SQRT1_2;
+  const f = cap / 10, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap, ayar), x = A / 2 - f / 2 - R, k = Math.SQRT1_2;
   const sol = yay(-x, -R, R, 1.25 * PI, 0.5 * PI, 9), sag = yay(x, -R, R, 0.5 * PI, -0.25 * PI, 9);
   return [[sol[0][0] + d * k, sol[0][1] - d * k], ...sol, ...sag, [sag[9][0] - d * k, sag[9][1] - d * k]].map(q => [q[0], q[1], 0]);
 }
 /* Çember etriye: dış çap D, uçlar 135° içeri kıvrılır. */
 export function cemberYolu(D, cap, ayar) {
-  const f = cap / 10, r = D / 2 - f / 2, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap), c = PI * 0.5;
+  const f = cap / 10, r = D / 2 - f / 2, R = egri(cap, ayar.icCapEtriye || 5), d = duzUc(cap, ayar), c = PI * 0.5;
   const g = yay(0, 0, r, c, c - 2 * PI, 48);
   const cx = (r - R) * Math.cos(c), cy = (r - R) * Math.sin(c), k = Math.SQRT1_2;
   const bas = yay(cx, cy, R, c + 0.75 * PI, c, 9), son = yay(cx, cy, R, c, c - 0.75 * PI, 9);

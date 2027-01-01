@@ -1,6 +1,7 @@
 /* Kiriş: TBDY 2018 7.4 (yüksek), 7.8 (sınırlı), TS 500 7.3, 8.1, 13.2 */
 import { takim, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, yuvUst } from './ortak.js';
 import { bindirme } from '../malzeme.js';
+import { kirisSarilma } from '../kural.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, bolgeDagit, dagit } from '../yol.js';
 import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
@@ -91,11 +92,11 @@ export function uret(g, ayar) {
 
   /* Üst sürekli donatı: orta mesnette kolonu geçer, komşu açıklıkta sarılma bölgesinin dışında eklenir.
      usSol, usSag ile ek yeri değişir; gec: çubuk komşudan gelip kirişi eksiz geçer, orada sayılır */
-  const l0u = bindirme(cu, ayar, ust), sar = Math.min(2 * h, ln / 2), uz0 = v => v === '' || v == null ? null : n0(v), uzSol = solK ? null : uz0(g.usSol), uzSag = sagK ? null : uz0(g.usSag), gec = !!g.ekyok && !solK && !sagK;
+  const ls = kirisSarilma(ayar, h), l0u = bindirme(cu, ayar, ust), sar = Math.min(ls, ln / 2), uz0 = v => v === '' || v == null ? null : n0(v), uzSol = solK ? null : uz0(g.usSol), uzSag = sagK ? null : uz0(g.usSag), gec = !!g.ekyok && !solK && !sagK;
   const uS = solK ? kenarUc(cu, ms, lbU(cu), solB) : null, uD = sagK ? kenarUc(cu, md, lbU(cu), sagB) : null, yanU = sl.ana.map(y => y + (y > 0 ? -1 : 1) * cu / 10);
   if (gec) cizgi('boyuna', 'komşu kirişten geçen üst', cu, sl.ana, zU(cu), -ms - 40, ln + md + 40, 0, 0, ASA, { hayalet: true });
   else {
-    const b0 = solK ? -uS.uz : uzSol != null ? -uzSol : sar, b1 = Math.max(b0 + 20, sagK ? ln + uD.uz : ln + (uzSag != null ? uzSag : md + 2 * h + l0u));
+    const b0 = solK ? -uS.uz : uzSol != null ? -uzSol : sar, b1 = Math.max(b0 + 20, sagK ? ln + uD.uz : ln + (uzSag != null ? uzSag : md + ls + l0u));
     cizgi('boyuna', 'üst sürekli', cu, sl.ana, zU(cu), b0, b1, solK ? uS.kanca : 0, sagK ? uD.kanca : 0, ASA);
     if (b0 > 0) cizgi('boyuna', 'soldaki kirişten gelen üst', cu, yanU, zU(cu), -ms - 40, b0 + l0u, 0, 0, ASA, { hayalet: true });
     if (b1 < ln) cizgi('boyuna', 'sağdaki kirişten gelen üst', cu, yanU, zU(cu), b1 - l0u, ln + md + 40, 0, 0, ASA, { hayalet: true });
@@ -124,7 +125,7 @@ export function uret(g, ayar) {
   }
 
   /* Etriye */
-  const bol = ln - 4 * h > 1 ? [{ ad: 'Sol sarılma bölgesi', bas: 5, son: 2 * h, s: sc }, { ad: 'Orta bölge', bas: 2 * h, son: ln - 2 * h, s: so }, { ad: 'Sağ sarılma bölgesi', bas: ln - 2 * h, son: ln - 5, s: sc }] : [{ ad: 'Sarılma bölgesi', bas: 5, son: ln - 5, s: sc }];
+  const bol = ln - 2 * ls > 1 ? [{ ad: 'Sol sarılma bölgesi', bas: 5, son: ls, s: sc }, { ad: 'Orta bölge', bas: ls, son: ln - ls, s: so }, { ad: 'Sağ sarılma bölgesi', bas: ln - ls, son: ln - 5, s: sc }] : [{ ad: 'Sarılma bölgesi', bas: 5, son: ln - 5, s: sc }];
   const xs = bolgeDagit(bol), dikey = (yol, s) => cevir(yol, (x, y, z) => [z, s * x, y]);
   const e = etriyeYolu(A, B, ce, ayar), yer = xs.map((x, i) => [x, 0, h / 2, i % 2]);
   T.push(takim('etriye', kol === 4 ? 'dış etriye' : 'etriye', ce, 'ETR', [A, B], [[dikey(e, 1)], [dikey(e, -1)]], yer));
@@ -155,7 +156,7 @@ export function uret(g, ayar) {
   return {
     takimlar: T, govde, beton: bw * h * ln / 1e6, kalip: (bw + yanY) * ln / 1e4, eksen: 'x', boy: ln, bolgeler: bol,
     kesitler: [kes('Sol mesnet', [...cub.alt, ...cub.ust, ...cub.solIl]), kes('Açıklık', [...cub.alt, ...cub.altIl, ...cub.ust]), kes('Sağ mesnet', [...cub.alt, ...cub.ust, ...cub.sagIl])],
-    ozet: { A, B, al, sl, sg, cub, bT, lp, uz, l0u, aS, aD, uS, uD, ln, nEt: xs.length, kolY, bol, ngy, zg, solK, sagK, solB, sagB, uzSol, uzSag, gec, ust }
+    ozet: { A, B, al, sl, sg, cub, bT, lp, uz, l0u, aS, aD, uS, uD, ln, nEt: xs.length, kolY, bol, ngy, zg, solK, sagK, solB, sagB, uzSol, uzSag, gec, ust, ls }
   };
 }
 

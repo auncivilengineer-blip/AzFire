@@ -3,8 +3,8 @@ import { alan } from '../malzeme.js';
 
 export const asM = (cap, s) => cap > 0 && s > 0 ? alan(cap) * 100 / s : 0; // mm²/m, s cm
 // Tek donatılı dikdörtgen kesit: As mm², b ve d mm → kNm
-export function mrPlak(m, As, b, d) { const a = As * m.fyd / (0.85 * m.fcd * b); return { Mr: As * m.fyd * (d - a / 2) / 1e6, a, x: a / m.k1 }; }
-export const rhoB = m => 0.85 * m.fcd / m.fyd * m.k1 * 600 / (600 + m.fyd);
+export function mrPlak(m, As, b, d) { const a = As * m.fyd / (m.sb * b); return { Mr: As * m.fyd * (d - a / 2) / 1e6, a, x: a / m.k1 }; }
+export const rhoB = m => m.sb / m.fyd * m.k1 * 600 / (600 + m.fyd);
 
 /* Zımbalama: TS 500 8.3.1 dayanımı ve TBDY 7.11.8 kayma gerilmesi. c1 (x), c2 (y), d mm; N kN.
    M1 (x yönünde), M2 (kNm): kolondan plağa aktarılan momentin tamamı; TS 500’ün %40 payı burada uygulanır.

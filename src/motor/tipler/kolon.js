@@ -1,4 +1,6 @@
 /* Kolon: TBDY 2018 7.3 (yüksek), 7.7 (sınırlı), TS 500 7.4–7.6, 8.1 */
+import { bindirme } from '../malzeme.js';
+import { kod, kolonSarilma } from '../kural.js';
 import { takim, secAra, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, cm, mm, kn, knm, yuvUst } from './ortak.js';
 import { etriyeYolu, cirozYolu, cemberYolu, gonyeliYol, tasi, cevir, donZ, bolgeDagit } from '../yol.js';
 import { dikdortgen, daire, kesitHazirla, etkilesim, cevre, ikiEksenliOran, enBuyukMr, mr, Npmax } from '../kesit.js';
@@ -68,7 +70,7 @@ function cubuklar(g) {
 }
 
 // Bu kattaki bindirme boyu ve başladığı kot; üst üste gelen çaplarda büyük olanın boyu kullanılır
-const ekBoy = (g, ayar) => g.ekTip === 'manson' ? 0 : n0(g.l0) || Math.max(30, yuvUst(kenet(n0(g.cb), ayar)));
+const ekBoy = (g, ayar) => g.ekTip === 'manson' ? 0 : n0(g.l0) || (kod(ayar) === 'tr' ? Math.max(30, yuvUst(kenet(n0(g.cb), ayar))) : bindirme(n0(g.cb), ayar));
 const ekKot = (g, l0) => { const ln = Math.max(1, n0(g.H) - n0(g.hk)); return g.ekTip === 'manson' ? ln / 2 : Math.max(5, (ln - l0) / 2); };
 const ortakEk = (g, alt, ayar) => g.ekTip === 'manson' ? 0 : Math.max(ekBoy(g, ayar), alt && alt.g.ekTip !== 'manson' ? ekBoy(alt.g, ayar) : 0);
 
@@ -78,7 +80,7 @@ export function uret(g, ayar, ctx) {
   const cub = cubuklar(g), n = cub.length, bmin = Math.min(b, h);
   const lb = kenet(cb, ayar), manson = g.ekTip === 'manson';
   const alt = altBul(g, ctx, 'kolon'), l0 = ortakEk(g, alt, ayar);
-  const lc = Math.max(1.5 * Math.max(b, h), ln / 6, 50), zs = ekKot(g, l0);
+  const lc = kolonSarilma(ayar, b * 10, h * 10, ln * 10) / 10, zs = ekKot(g, l0);
   // Çubuk, üst kattaki bindirmenin sonuna kadar uzar; üst katın boyu ve çapı farklıysa oradaki yere göre kesilir
   const ust = (ctx && ctx.ust) || [], tepe = ust.length ? Math.max(...ust.map(e => { const l = ortakEk(e.g, { g }, ayar); return ekKot(e.g, l) + l; })) : zs + l0;
   const slSinir = Math.min(bmin / 3, 15), sl = manson ? so : Math.min(so, Math.floor(slSinir * 10) / 10);

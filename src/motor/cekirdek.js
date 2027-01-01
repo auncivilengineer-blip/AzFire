@@ -2,6 +2,7 @@
    Tarayıcıda, Web Worker'da ve Node testlerinde aynı dosya çalışır.
    İç birim milimetre (tam sayı), kullanıcı ölçüleri santimetredir. */
 import { BIRIM, birim, bindirme, yukari } from './malzeme.js';
+import { kancaDuz } from './kural.js';
 
 export const SEKIL = {
   DUZ:   { ad: 'Düz',            olcu: ['a'],           kisa: 'Düz çubuk' },
@@ -15,8 +16,10 @@ export const SEKIL = {
 
 export const VARSAYILAN = {
   proje: '', santiye: '', hazirlayan: '',
+  yonetmelik: 'tr',     // 'tr' TBDY 2018 + TS 500, 'aci' ACI 318-19 + ASCE 7-16, 'ec' EN 1992-1-1 + EN 1998-1
   beton: 'C30', celik: 'B420C', gammaC: 1.5,
-  suneklik: 'yuksek',   // TBDY 2018 Bölüm 7: 'yuksek' ya da 'sinirli'
+  alfacc: 1,            // EN 1992-1-1 3.1.6, yalnız Eurocode
+  suneklik: 'yuksek',   // 'yuksek', 'sinirli' ya da (ACI, EC) 'normal'
   agrega: 22,           // mm, en büyük agrega çapı
   stokBoy: 1200,        // cm
   kerf: 0,              // mm, makas/giyotin için 0
@@ -40,11 +43,11 @@ export function dusum90(cap, icCap) {
   const R = icCap * cap / 2;
   return 2 * (R + cap) - Math.PI / 2 * (R + cap / 2);
 }
-// 135° kancanın düz ucu: 6φ ve 80 mm'nin büyüğü (TBDY 2018 7.2.8, nervürlü)
-export const kancaDuz = cap => Math.max(6 * cap, 80);
-export function kanca135(cap, icCap) {
+// 135° kancanın düz ucu yönetmeliğe göre değişir (kural.js)
+export { kancaDuz };
+export function kanca135(cap, icCap, ayar) {
   const R = icCap * cap / 2;
-  return 0.75 * Math.PI * (R + cap / 2) + kancaDuz(cap);
+  return 0.75 * Math.PI * (R + cap / 2) + kancaDuz(cap, ayar);
 }
 export function kesimBoyu(p, ayar) {
   const mm = v => (+v || 0) * 10, cap = +p.cap;
@@ -52,14 +55,14 @@ export function kesimBoyu(p, ayar) {
   const d = ayar.bukumPayi !== false;
   const dB = d ? dusum90(cap, ayar.icCapBoyuna || 6) : 0;
   const icE = ayar.icCapEtriye || 5, dE = d ? dusum90(cap, icE) : 0;
-  const uc = kanca135(cap, icE) - (d ? icE * cap / 2 + cap : 0);
+  const uc = kanca135(cap, icE, ayar) - (d ? icE * cap / 2 + cap : 0);
   let L;
   switch (p.sekil) {
     case 'L':     L = a + b - dB; break;
     case 'U':     L = a + b + c - 2 * dB; break;
     case 'ETR':   L = 2 * (a + b) - 3 * dE + 2 * uc; break;
     case 'CIROZ': L = a + 2 * uc; break;
-    case 'CEMBER': L = Math.PI * (a - cap) + 2 * kanca135(cap, icE); break;
+    case 'CEMBER': L = Math.PI * (a - cap) + 2 * kanca135(cap, icE, ayar); break;
     default:      L = a;
   }
   const adim = (ayar.yuvarla || 1) * 10;

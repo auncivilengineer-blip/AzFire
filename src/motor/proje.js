@@ -1,6 +1,7 @@
 /* Proje dosyası: boş proje, okuma ve denetleme, v1'den geçiş, kesim partileri, örnek proje. */
 import { VARSAYILAN, SEKIL, adetToplam, dogrula } from './cekirdek.js';
-import { CAPLAR, birim, BETON, CELIK } from './malzeme.js';
+import { CAPLAR, birim, betonlar, celikler } from './malzeme.js';
+import { kod, KOD_AYAR, SUNEKLIK } from './kural.js';
 import { varsayilanDeprem, SISTEM, ZEMIN, BKS } from './deprem.js';
 import { TIP, yeniG } from './eleman.js';
 
@@ -31,7 +32,8 @@ export function yukle(girdi) {
   if (!j || typeof j !== 'object' || !j.ayar || !Array.isArray(j.pozlar)) throw new Error('Bu bir AzFire proje dosyası değil.');
   const t = bos(), D = bos();
   D.ayar = uydur(t.ayar, j.ayar);
-  D.ayar.beton = secili(D.ayar.beton, Object.keys(BETON), 'C30'); D.ayar.celik = secili(D.ayar.celik, Object.keys(CELIK), 'B420C'); D.ayar.suneklik = secili(D.ayar.suneklik, ['yuksek', 'sinirli'], 'yuksek');
+  D.ayar.yonetmelik = kod(D.ayar); const V = KOD_AYAR[D.ayar.yonetmelik];
+  D.ayar.beton = secili(D.ayar.beton, Object.keys(betonlar(D.ayar)), V.beton); D.ayar.celik = secili(D.ayar.celik, Object.keys(celikler(D.ayar)), V.celik); D.ayar.suneklik = secili(D.ayar.suneklik, SUNEKLIK[D.ayar.yonetmelik].map(s => s[0]), 'yuksek');
   if (j.deprem) D.deprem = uydur({ ...t.deprem, katlar: [{ ad: '', h: 3, w: 0, d: '', d2: '', dy: '', dy2: '' }] }, j.deprem);
   D.deprem.sistem = secili(D.deprem.sistem, Object.keys(SISTEM), 'A15'); D.deprem.zemin = secili(D.deprem.zemin, Object.keys(ZEMIN), 'ZC'); if (!BKS[D.deprem.bks]) D.deprem.bks = 3;
   const gor = new Set(), yeni = new Map();
