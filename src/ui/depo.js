@@ -3,6 +3,7 @@ import { useReducer, useEffect } from 'preact/hooks';
 import { bos, yukle, ornek } from '../motor/proje.js';
 import { bina } from '../motor/bina.js';
 import { projeHesap, TIP, yeniG } from '../motor/eleman.js';
+import { kod, KOD_AYAR, SUNEKLIK, ILK_SUNEKLIK } from '../motor/kural.js';
 
 const AD = 'azfire:v2', ESKI = 'azfire:v1', UIAD = 'azfire:ui';
 const oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -29,7 +30,8 @@ export function degistir(f, is = '') {
 const gez = (a, b) => { if (!a.length) return; b.push(D); D = a.pop(); sonIs = ''; clearTimeout(bekle); bekle = setTimeout(sakla, 300); haber(); };
 export const geriAl = () => gez(gec, gel), yinele = () => gez(gel, gec);
 export function projeAc(y, ornekse = false) { gec.push(D); gel = []; D = y; sonIs = ''; ornekMi = ornekse; UI.el = ''; UI.haric = []; sakla(); yaz(UIAD, UI); haber(); }
-export const yeniProje = () => projeAc(bos()), ornekAc = () => projeAc(ornek(), true), binaAc = () => projeAc(bina(), true);
+const secK = k => KOD_AYAR[k] ? k : kod(D.ayar);
+export const yeniProje = k => projeAc(bos(secK(k))), ornekAc = k => projeAc(ornek(secK(k)), true), binaAc = () => projeAc(bina(), true);
 export function ui(o) { Object.assign(UI, o); yaz(UIAD, UI); haber(); }
 
 export const proje = () => D;
@@ -40,6 +42,11 @@ export function kullan() {
   return { D, UI, ornek: ornekMi, geri: gec.length, ileri: gel.length, kayitli, get P() { return hesap(); } };
 }
 
+/* Yönetmelik değişince örnek proje o yönetmeliğin örneğiyle değişir; kullanıcının projesinde ölçüler kalır, malzeme ve katsayılar değişir */
+export function kodSec(k) {
+  if (!KOD_AYAR[k] || k === kod(D.ayar)) return; if (ornekMi) return ornekAc(k);
+  degistir(D => ({ ...D, ayar: { ...D.ayar, ...KOD_AYAR[k], yonetmelik: k, suneklik: D.elemanlar.length && SUNEKLIK[k].some(s => s[0] === D.ayar.suneklik) ? D.ayar.suneklik : ILK_SUNEKLIK[k] } }));
+}
 /* Sık yapılan değişiklikler */
 export const ayarla = (k, v) => degistir(D => ({ ...D, ayar: { ...D.ayar, [k]: v } }), 'ayar.' + k);
 export const depremAyarla = (k, v) => degistir(D => ({ ...D, deprem: { ...D.deprem, [k]: v } }), 'dep.' + k);
@@ -47,7 +54,7 @@ export const elDegis = (id, o, is) => degistir(D => ({ ...D, elemanlar: D.eleman
 export const gDegis = (id, k, v) => degistir(D => ({ ...D, elemanlar: D.elemanlar.map(e => e.id === id ? { ...e, g: { ...e.g, [k]: v } } : e) }), id + '.' + k);
 const ad1 = (l, on) => { let n = 1; const v = l.map(e => (e.ad.match(/^([^\d]*)(\d+)$/) || [])).filter(m => m[1] === on).map(m => +m[2]); if (v.length) n = Math.max(...v) + 1; else n = on === 'T' || on === 'R' ? 1 : 101; return on + n; };
 export function elEkle(tip) {
-  const id = 'e' + D.sayac.el, ad = ad1(D.elemanlar, TIP[tip].on), ayni = [...D.elemanlar].reverse().find(e => e.tip === tip); let g = yeniG(tip);
+  const id = 'e' + D.sayac.el, ad = ad1(D.elemanlar, TIP[tip].on), ayni = [...D.elemanlar].reverse().find(e => e.tip === tip); let g = yeniG(tip, D.ayar);
   if (tip === 'dugum') { const b = t => D.elemanlar.find(e => e.tip === t)?.id || ''; g = { ...g, alt: b('kolon'), ust: D.elemanlar.filter(e => e.tip === 'kolon')[1]?.id || b('kolon'), sol: b('kiris'), sag: b('kiris') }; }
   degistir(D => ({ ...D, sayac: { ...D.sayac, el: D.sayac.el + 1 }, elemanlar: [...D.elemanlar, { id, tip, ad, imalat: ayni ? ayni.imalat : TIP[tip].imalat, benzer: 1, g }] })); ui({ el: id }); return id;
 }

@@ -1,12 +1,12 @@
 /* Proje dosyası: boş proje, okuma ve denetleme, v1'den geçiş, kesim partileri, örnek proje. */
 import { VARSAYILAN, SEKIL, adetToplam, dogrula } from './cekirdek.js';
 import { CAPLAR, birim, betonlar, celikler } from './malzeme.js';
-import { kod, KOD_AYAR, SUNEKLIK } from './kural.js';
+import { kod, KOD_AYAR, SUNEKLIK, ILK_SUNEKLIK } from './kural.js';
 import { varsayilan as varsayilanDeprem, denetleVeri } from './sismik.js';
 import { TIP, yeniG } from './eleman.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
-export const bos = () => ({ v: 2, ayar: { ...kopya(VARSAYILAN), dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
+export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
 
 const metin = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '';
 const sayiMi = v => v === '' || v == null ? '' : isFinite(+v) ? +v : '';
@@ -101,14 +101,14 @@ export function partiGeriAl(D0) {
 }
 
 /* Örnek proje: sayılar uydurmadır, denetimler gerçektir */
-export function ornek() {
-  const D = bos(), ekle = (tip, ad, imalat, benzer, ek = {}) => { const id = 'e' + D.sayac.el++; D.elemanlar.push({ id, tip, ad, imalat, benzer, g: { ...yeniG(tip), ...ek } }); return id; };
+export function ornek(y = 'tr') {
+  const D = bos(y), ekle = (tip, ad, imalat, benzer, ek = {}) => { const id = 'e' + D.sayac.el++; D.elemanlar.push({ id, tip, ad, imalat, benzer, g: { ...yeniG(tip, D.ayar), ...ek } }); return id; };
   D.ayar.proje = 'Örnek konut, B blok'; D.ayar.santiye = 'Temel ve zemin kat';
   const u = [3.4, 7.6, 12.1, 16.4, 20.3, 23.6], u2 = [3, 6.7, 10.7, 14.5, 18, 21]; D.deprem.katlar.forEach((k, i) => { k.d = u[i]; k.d2 = u2[i]; });
   ekle('temel', 'T1', 'Temeller', 12); ekle('bagkirisi', 'BK1', 'Temeller', 17);
   const s1 = ekle('kolon', 'S101', 'Zemin kat kolonları', 12, { konum: 'temel' }), s2 = ekle('kolon', 'S201', '1. kat kolonları', 12, { alt: s1 });
   ekle('perde', 'P101', 'Zemin kat perdeleri', 2); ekle('kperde', 'PK101', 'Zemin kat perdeleri', 1);
-  const k1 = ekle('kiris', 'K101', 'Zemin kat kirişleri', 8), k2 = ekle('kiris', 'K102', 'Zemin kat kirişleri', 8, { sol: 'orta', sag: 'kenar', ln: 430, Msol: 170, Msag: 145, Msolp: 65, Msagp: 70, nis: 3, nid: 2 });
+  const k1 = ekle('kiris', 'K101', 'Zemin kat kirişleri', 8), k2 = ekle('kiris', 'K102', 'Zemin kat kirişleri', 8, { sol: 'orta', sag: 'kenar', ln: 430, Msol: 170, Msag: 145, Msolp: 65, Msagp: 70, nis: 3, nid: 2, ...(y === 'ec' && { so: 7.5, sc: 7.5 }) });
   ekle('doseme', 'D101', 'Zemin kat döşemesi', 6);
   ekle('dugum', 'S101–K101', '', 1, { alt: s1, ust: s2, sol: k1, sag: k2, Vkol: 90 });
   D.stok = [{ id: 'A1', cap: 16, boy: 420, adet: 9, kaynak: 'Önceki kesim' }, { id: 'A2', cap: 8, boy: 310, adet: 24, kaynak: 'Önceki kesim' }, { id: 'A3', cap: 20, boy: 375, adet: 6, kaynak: 'Önceki kesim' }]; D.sayac.stok = 4;

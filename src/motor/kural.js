@@ -35,6 +35,8 @@ export function kolonSarilma(ayar, b, h, ln) {
 export function kirisSarilma(ayar, h) {
   return kod(ayar) === 'ec' ? (ayar.suneklik === 'yuksek' ? 1.5 * h : h) : 2 * h;              // EN 1998-1 5.5.3.1.3(6), 5.4.3.1.2(6); ACI 18.6.4.1; TBDY 7.4.4
 }
+// Yeni projede önerilen süneklik
+export const ILK_SUNEKLIK = { tr: 'yuksek', aci: 'yuksek', ec: 'sinirli' };
 // Yönetmelik değişince birlikte değişen varsayılanlar
 export const KOD_AYAR = {
   tr: { beton: 'C30', celik: 'B420C', gammaC: 1.5, alfa1: 1.5, icCapBoyuna: 6, icCapEtriye: 5, para: 'TL' },
