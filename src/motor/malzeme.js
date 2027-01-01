@@ -37,7 +37,7 @@ function malzemeAci(ayar) {
 function malzemeEc(ayar) {
   const fck = (BETON_EC[ayar.beton] || BETON_EC.C30).fck, c = CELIK_EC[ayar.celik] || CELIK_EC.B500C, gmc = +ayar.gammaC || 1.5, acc = +ayar.alfacc || 1;
   const fctm = 0.3 * Math.pow(fck, 2 / 3), fcd = acc * fck / gmc; // Tablo 3.1, 3.1.6, 3.1.7(3)
-  return { kod: 'ec', beton: ayar.beton, celik: ayar.celik, sinif: c.sinif, fck, fcd, fctm, fctk: 0.7 * fctm, fctd: 0.7 * fctm / gmc, Ec: 22000 * Math.pow((fck + 8) / 10, 0.3), k1: 0.8, sb: fcd, gmc, fyk: c.fyk, fyd: c.fyk / GAMMA_MS, fywk: c.fyk, fywd: c.fyk / GAMMA_MS, ecu: 0.0035, ec3: 0.00175, Es: ES };
+  return { kod: 'ec', beton: ayar.beton, celik: ayar.celik, sinif: c.sinif, fck, fcd, fctm, fctk: 0.7 * fctm, fctd: 0.7 * fctm / gmc, Ec: 22000 * Math.pow((fck + 8) / 10, 0.3), k1: 0.8, sb: fcd, gmc, fyk: c.fyk, fyd: c.fyk / GAMMA_MS, fywk: c.fyk, fywd: c.fyk / GAMMA_MS, ecu: 0.0035, ec2: 0.002, Es: ES };
 }
 export function malzeme(ayar) {
   const kk = kod(ayar);

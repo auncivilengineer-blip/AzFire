@@ -1,5 +1,6 @@
 /* Betonarme kesit çözümü: düzlem kesit düzlem kalır, eşdeğer dikdörtgen basınç bloğu m.sb × m.k1·c, çelik elastoplastik (Es = 2·10⁵ MPa).
-   Blok ve εcu malzemeden gelir: TS 500 (0,85·fcd, k1, 0,003), ACI 318 (0,85·f'c, β1, 0,003), EN 1992-1-1 (fcd, 0,8, 0,0035).
+   Blok ve εcu malzemeden gelir: TS 500 (0,85·fcd, k1, 0,003), ACI 318 (0,85·f'c, β1, 0,003).
+   m.ec2 verilirse (EN 1992-1-1) parabol–dikdörtgen diyagram kullanılır: basınç bölgesi köşeye doğru daralan kesitlerde de geçerlidir (3.1.7(1)).
    k.phi verilirse iç kuvvetler her birim deformasyon durumunun kendi katsayısıyla azaltılır (ACI 318 Tablo 21.2.2).
    Kesit çokgeni, boşlukları ve çubuk koordinatları mm, gerilme MPa, sonuç kN ve kNm. Basınç artı işaretlidir. */
 import { ES, alan } from './malzeme.js';
@@ -46,24 +47,29 @@ export function kesitHazirla(k) {
   return { ...k, cubuk: cub, Ac: g.A, xo: k.xo != null ? k.xo : g.x, yo: k.yo != null ? k.yo : g.y, As: cub.reduce((t, c) => t + c.As, 0) };
 }
 
+/* Parabol–dikdörtgen gerilme hacmi, gerilme ekseninde 3 noktalı Gauss ile: [ağırlık, εc/εc2], εc/εc2 = 1 − √(1 − σ/fcd) */
+const KATMAN = [0.5 - Math.sqrt(0.15), 0.5, 0.5 + Math.sqrt(0.15)].map((s, i) => [[5, 8, 5][i] / 18, 1 - Math.sqrt(1 - s)]);
 // Basınç kenarı (cosθ, sinθ) yönünde, tarafsız eksen derinliği c iken iç kuvvetler
 export function icKuvvet(k, teta, c) {
-  const nx = Math.cos(teta), ny = Math.sin(teta), { sb, fyd, k1, ecu, ec3 } = k.m;
+  const nx = Math.cos(teta), ny = Math.sin(teta), { sb, fyd, k1, ecu, ec2 } = k.m;
   let ust = -Infinity, alt = Infinity; for (const [x, y] of k.poly) { const s = nx * x + ny * y; ust = Math.max(ust, s); alt = Math.min(alt, s); }
-  const a = k1 * c, blok = kirp(k.poly, nx, ny, ust - a), g = net(blok, k.bosluk && k.bosluk.map(b => kirp(b, nx, ny, ust - a)));
-  // EN 1992-1-1 Şekil 6.1: kesitin tümü basınçtaysa birim kısalma εc3 noktasından geçer
-  const ek = ec3 && c > ust - alt ? ec3 * c / (c - (1 - ec3 / ecu) * (ust - alt)) : ecu;
-  let N = sb * g.A, Mx = N * (g.x - k.xo), My = N * (g.y - k.yo), en = -Infinity;
+  // EN 1992-1-1 Şekil 6.1: kesitin tümü basınçtaysa birim kısalma εc2 noktasından geçer
+  const ek = ec2 && c > ust - alt ? ec2 * c / (c - (1 - ec2 / ecu) * (ust - alt)) : ecu, a = k1 * c;
+  let N = 0, Mx = 0, My = 0, en = -Infinity;
+  for (const [w, e] of ec2 ? KATMAN : [[1]]) {
+    const s = ust - (ec2 ? c * (1 - e * ec2 / ek) : a), g = net(kirp(k.poly, nx, ny, s), k.bosluk && k.bosluk.map(b => kirp(b, nx, ny, s))), F = w * sb * g.A;
+    N += F; Mx += F * (g.x - k.xo); My += F * (g.y - k.yo);
+  }
   for (const s of k.cubuk) {
     const d = ust - (nx * s.x + ny * s.y), eps = ek * (c - d) / c, sig = Math.max(-fyd, Math.min(fyd, eps * ES));
-    const F = s.As * (sig - (d <= a && sig > 0 ? sb : 0));
+    const sc = ec2 ? (eps > 0 ? sb * (1 - Math.pow(1 - Math.min(1, eps / ec2), 2)) : 0) : d <= a && sig > 0 ? sb : 0, F = s.As * (sig - sc);
     N += F; Mx += F * (s.x - k.xo); My += F * (s.y - k.yo); en = Math.max(en, -eps);
   }
   const f = k.phi ? k.phi(en) : 1;
   return { N: f * N / 1e3, Mx: f * Mx / 1e6, My: f * My / 1e6, epsS: en, c, phi: f };
 }
 
-export const Npmax = k => (k.phi ? k.phi(-1) : 1) * (k.m.sb * (k.Ac - k.As) + k.As * (k.m.ec3 ? Math.min(k.m.fyd, k.m.ec3 * ES) : k.m.fyd)) / 1e3;
+export const Npmax = k => (k.phi ? k.phi(-1) : 1) * (k.m.sb * (k.Ac - k.As) + k.As * (k.m.ec2 ? Math.min(k.m.fyd, k.m.ec2 * ES) : k.m.fyd)) / 1e3;
 export const Npmin = k => -(k.phi ? k.phi(1) : 1) * k.As * k.m.fyd / 1e3;
 // ACI 318-19 Tablo 21.2.2: φ, en dıştaki çekme çubuğunun birim uzamasına göre
 export const phiAci = (m, spiral) => e => { const b = spiral ? 0.75 : 0.65; return e <= m.ety ? b : e >= m.ety + 0.003 ? 0.9 : b + (0.9 - b) * (e - m.ety) / 0.003; };

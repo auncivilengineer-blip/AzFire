@@ -1,5 +1,6 @@
 /* EN 1992-1-1 ve EN 1998-1 ortak bağıntılar, önerilen değerlerle. Gerilme MPa, boy mm; kuvvet kN. */
 import { enAz, sart, bilgi } from '../bicim.js';
+import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
 
 export const E2 = 'EN 1992-1-1 ', E8 = 'EN 1998-1 ';
 export const dch = a => a.suneklik === 'yuksek' || !a.suneklik, dcm = a => a.suneklik === 'sinirli', dcl = a => a.suneklik === 'normal';
@@ -12,9 +13,9 @@ export function vrdc(m, bw, d, { Asl = 0, N = 0, Ac = 1 } = {}) {
   return Math.max(0, Math.max(t, vmin(m, d)) + 0.15 * s) * bw * d / 1e3;
 }
 /* 6.2.3(3) düşey etriyeli kesme dayanımı. cot verilmezse 1–2,5 arasında dayanımı en büyük yapan değer seçilir.
-   N kN basınç +; αcw 6.11.aN–cN */
-export function vrd(m, bw, z, Asw, s, { cot, N = 0, Ac = 1, verim = 1 } = {}) {
-  const sc = Math.max(0, N * 1e3 / Ac) / m.fcd, ac = sc <= 0.25 ? 1 + sc : sc <= 0.5 ? 1.25 : Math.max(0, 2.5 * (1 - sc)), R = ac * bw * z * nu1(m) * m.fcd / 1e3, q = verim * Asw / s * z * m.fywd / 1e3;
+   N kN basınç +; αcw 6.11.aN–cN, tavan: αcw için üst sınır */
+export function vrd(m, bw, z, Asw, s, { cot, N = 0, Ac = 1, verim = 1, tavan = Infinity } = {}) {
+  const sc = Math.max(0, N * 1e3 / Ac) / m.fcd, ac = Math.min(tavan, sc <= 0.25 ? 1 + sc : sc <= 0.5 ? 1.25 : Math.max(0, 2.5 * (1 - sc))), R = ac * bw * z * nu1(m) * m.fcd / 1e3, q = verim * Asw / s * z * m.fywd / 1e3;
   const c = cot || (q > 0 ? Math.min(2.5, Math.max(1, Math.sqrt(Math.max(0, R / q - 1)))) : 2.5), max = R / (c + 1 / c);
   return { s: q * c, max, cot: c, V: Math.min(q * c, max), ust: R / 2 };
 }
@@ -31,6 +32,15 @@ export function malzemeSat(L, m, ayar) {
   L.push(enAz(dcl(ayar) ? E2 + '3.1.2' : E8 + (dch(ayar) ? '5.5.1.1' : '5.4.1.1'), 'Beton sınıfı', m.fck, dch(ayar) ? 20 : dcm(ayar) ? 16 : 12, 'MPa'));
   if (dch(ayar)) L.push(sart(E8 + '5.5.1.1', 'Donatı çeliği', m.sinif === 'C', m.sinif === 'C' ? `${ayar.celik}, C sınıfı` : 'DCH kritik bölgelerinde C sınıfı çelik gerekir'));
   else if (dcm(ayar)) L.push(bilgi(E8 + '5.4.1.1', 'Donatı çeliği', `${m.sinif} sınıfı çelik${m.sinif === 'B' ? '; μφ 1,5 kat alınır' : ''}`));
+}
+/* Perdenin düzlem dışı ikinci mertebe denetimi (5.8.3, 5.8.8), iki yüzü donatılı 1 m genişlikte şerit. b, L, hs, dp mm; As toplam mm²/m; N kN/m.
+   kenar: düşey kenarlardan kaçı dik perdeye bağlı; β Tablo 12.1'den. φef = 1,5 */
+export function duzlemDisi(m, { b, L, hs, As, dp, N, kenar = 0 }) {
+  const be = kenar > 1 ? (L >= hs ? 1 / (1 + (hs / L) ** 2) : L / (2 * hs)) : kenar ? 1 / (1 + (hs / (3 * L)) ** 2) : 1, l0 = be * hs, fef = 1.5, lam = l0 * Math.sqrt(12) / b;
+  const n = N * 1e3 / (1e3 * b * m.fcd), om = As * m.fyd / (1e3 * b * m.fcd), lim = n > 0 ? 20 / (1 + 0.2 * fef) * Math.sqrt(1 + 2 * om) * 0.7 / Math.sqrt(n) : Infinity;
+  const Kr = Math.min(1, Math.max(0, (1 + om - n) / (0.6 + om))), Kf = Math.max(1, 1 + (0.35 + m.fck / 200 - lam / 150) * fef), e2 = Kr * Kf * (m.fyd / m.Es) / (0.45 * (b - dp)) * l0 * l0 / 10, ei = l0 / 400;
+  const k = kesitHazirla({ poly: dikdortgen(1e3, b), cubuk: [1, -1].map(s => ({ x: 0, y: s * (b / 2 - dp), As: As / 2 })), m });
+  return { be, l0, lam, lim, n, e2, ei, M: N * Math.max(ei + e2, b / 30, 20) / 1e3, Mr: mr(k, Math.PI / 2, N).Mr };
 }
 /* 7.4.2 açıklık/faydalı yükseklik sınırı (7.16a, b; donatı basınçta yok). K: 1 basit, 1,3 kenar açıklık, 1,5 iç açıklık; kul = MEd/MRd */
 export function sinirLd(m, K, ro, kul = 1) {

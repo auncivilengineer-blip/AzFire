@@ -38,7 +38,7 @@ export function denetle(g, ayar, u, ctx) {
     if (!alt) L.push(enCok(E2 + '9.5.2', 'Bindirmeli kesitte donatı oranı', 2 * ro, 8, '%', { not: 'Bütün çubuklar aynı kesitte ekli' }));
     L.push(enAz(E2 + '8.7.3', 'Bindirme boyu', o.l0, Math.max(1.5 * lb, 1.5 * cb, 20), 'cm', { hesap: `α6·ℓb,rqd = 1,5·${tr(lb * 10, 0)} mm${cek > 1 ? ' (kolonda çekme var: 1,5 kat, EN 1998-1 5.6.2.1)' : ''}` }));
     if (cb > 32) L.push(sart(E2 + '8.8', 'Bindirmeli ek', false, 'φ32’den kalın çubuk bindirmeyle eklenmez'));
-    const dis = o.zs >= o.lc - 0.05 && o.zs + o.l0 <= o.ln - o.lc + 0.05;
+    const dis = o.zs >= o.lc0 - 0.05 && o.zs + o.l0 <= o.ln - o.lc0 + 0.05;
     L.push((dis ? sart : uyari)(E2 + '8.7.2', 'Bindirmenin yeri', dis ? true : 'Bindirme, momentin büyük olduğu uç bölgeye giriyor; manşon ya da daha ince çubuk düşünülmeli', dis ? 'Bindirme sarılma bölgelerinin dışında' : undefined));
     const sl = o.sl * 10, sS = Lw ? 0.6 * Math.min(20 * cb, bmin, 400) : Math.min(bmin / 4, 100);
     L.push(enCok(Lw ? E2 + '9.5.3' : E8 + '5.6.3', 'Bindirme boyunca etriye aralığı', sl, sS, 'mm', { hesap: Lw ? '0,6·min(20φ; b; 400)' : 'min(h/4; 100) mm' }));
@@ -58,7 +58,8 @@ export function denetle(g, ayar, u, ctx) {
   const sEc2 = Math.min(20 * cb, bmin, 400), b0 = o.A * 10 - ce, h0 = (D ? o.A : o.B) * 10 - ce, b0m = Math.min(b0, h0);
   L.push(enAz(E2 + '9.5.3', 'Etriye çapı', ce, Math.max(6, cb / 4), 'mm', { hesap: 'max(6; φ/4) mm' }));
   if (H) L.push(enAz(E8 + '5.5.3.2.2', 'Etriye çapı', ce, 0.4 * cb * Math.sqrt(m.fyd / m.fywd), 'mm', { hesap: '0,4·dbL·√(fydL/fydw)' }));
-  if (!Lw) L.push(bilgi(md('5.5.3.2.2', '5.4.3.2.2'), 'Sarılma bölgesi boyu', `max(${H ? '1,5·' : ''}${tr(Math.max(o.b, o.h), 0)}; ${tr(o.ln, 0)}/6; ${H ? 60 : 45}) = ${tr(o.lc, 1)} cm`));
+  if (!Lw) L.push(bilgi(md('5.5.3.2.2', '5.4.3.2.2'), 'Sarılma bölgesi boyu', `max(${H ? '1,5·' : ''}${tr(Math.max(o.b, o.h), 0)}; ${tr(o.ln, 0)}/6; ${H ? 60 : 45}) = ${tr(o.lc0, 1)} cm${o.lc > o.lc0 ? `; en alttaki iki katta sıkı etriye 1,5 kat boyda, ${tr(o.lc, 1)} cm (5.5.3.2.2(13))` : ''}`));
+  if (!Lw && bmin < ln / 10) L.push(uyari(E8 + '5.4.1.2.2', 'En küçük kesit boyutu', `θ > 0,10 ise en küçük boyut, momentin sıfır olduğu yerin kolon ucuna büyük uzaklığının 1/10’undan az olamaz; ${tr(bmin, 0)} mm < ℓcl/10 = ${tr(ln / 10, 0)} mm`));
   if (!Lw && o.ln / Math.max(o.b, o.h) < 3) L.push(sart(E8 + '5.4.3.2.2', 'Kısa kolon', !!g.kisa, g.kisa ? 'Bütün boy sarılma bölgesi' : 'ℓcl/hc < 3: bütün boy kritik bölge sayılır, “Kısa kolon” seçilmeli'));
   const s1 = Lw ? 0.6 * sEc2 : H ? Math.min((b0m - ce) / 3, 125, 6 * cb) : Math.min(b0m / 2, 175, 8 * cb);
   L.push(enCok(md('5.5.3.2.2', '5.4.3.2.2', '9.5.3'), 'Sarılma bölgesi aralığı', sc, Math.min(s1, sEc2 * 0.6), 'mm', { hesap: Lw ? '0,6·min(20φ; b; 400) mm' : H ? `min(b0/3 = ${tr((b0m - ce) / 3, 0)}; 125; 6dbL = ${6 * cb}) mm` : `min(b0/2 = ${tr(b0m / 2, 0)}; 175; 8dbL = ${8 * cb}) mm` }));
@@ -88,16 +89,16 @@ export function denetle(g, ayar, u, ctx) {
   P.kesit = k; P.egri = { b: etkilesim(k, 0), h: etkilesim(k, Math.PI / 2) }; P.noktalar = [];
   if (yk.length) {
     const Nr = Npmax(k), nr = Math.max(0, Nmax) * 1e3 / (Ac * m.fcd), om = As * m.fyd / (Ac * m.fcd), lk = Math.max(0.1, n0(g.k)) * ln, fef = Math.max(0, g.fef == null || g.fef === '' ? 1.5 : n0(g.fef)), rm = Math.max(-1, Math.min(1, n0(g.m12)));
-    L.push(dayanim(E2 + '6.1', 'Eksenel kuvvet sınırı', Math.max(...yk.map(y => n0(y.N))), Nr, 'kN', { kim: Lw ? 'N' : undefined, hesap: 'NRd = fcd·(Ac − As) + As·min(fyd; εc3·Es)' }));
+    L.push(dayanim(E2 + '6.1', 'Eksenel kuvvet sınırı', Math.max(...yk.map(y => n0(y.N))), Nr, 'kN', { kim: Lw ? 'N' : undefined, hesap: 'NRd = fcd·(Ac − As) + As·min(fyd; εc2·Es)' }));
     const nar = [null, null];
     bk.forEach((d0, i) => {
       if (D && i) { nar[1] = nar[0]; return; }
       const h = d0 * 10, ir = D ? h / 4 : h / Math.sqrt(12), lam = lk / ir, Af = 1 / (1 + 0.2 * fef), Bf = Math.sqrt(1 + 2 * om), Cf = g.onlenmis ? 1.7 - rm : 0.7, lim = nr > 0 ? 20 * Af * Bf * Cf / Math.sqrt(nr) : Infinity, yon = D ? '' : i ? ', h yönü' : ', b yönü';
       if (lam <= lim) { L.push(enCok(E2 + '5.8.3.1', 'Narinlik λ = ℓ0/i' + yon, lam, Math.min(lim, 999), '', { hesap: `λlim = 20·A·B·C/√n = 20·${tr(Af, 2)}·${tr(Bf, 2)}·${tr(Cf, 2)}/√${tr(nr, 2)}`, not: 'İkinci mertebe etkisi ihmal edilir' })); return; }
       // 5.8.8 nominal eğrilik yöntemi
-      const d = h - pp * 10 - ce - cb / 2, be = 0.35 + m.fck / 200 - lam / 150, Kf = Math.max(1, 1 + be * fef);
+      const d = h / 2 + Math.sqrt(k.cubuk.reduce((t, c) => t + (i ? c.y - k.yo : c.x - k.xo) ** 2, 0) / k.cubuk.length), be = 0.35 + m.fck / 200 - lam / 150, Kf = Math.max(1, 1 + be * fef);
       nar[i] = { lam, e2: n => { const nu = 1 + om, nn = Math.max(0, n) * 1e3 / (Ac * m.fcd), Kr = Math.min(1, Math.max(0, (nu - nn) / (nu - 0.4))); return Kr * Kf * (m.fyd / m.Es) / (0.45 * d) * lk * lk / 10; } };
-      L.push(uyari(E2 + '5.8.8', 'Narinlik λ = ℓ0/i' + yon, `${tr(lam, 1)} > ${tr(lim, 1)}; ikinci mertebe momenti nominal eğrilikle eklendi, e2 = ${tr(nar[i].e2(Nmax), 0)} mm`, { hesap: `φef = ${tr(fef, 2)}, Kφ = ${tr(Kf, 2)}` }));
+      L.push(uyari(E2 + '5.8.8', 'Narinlik λ = ℓ0/i' + yon, `${tr(lam, 1)} > ${tr(lim, 1)}; ikinci mertebe momenti nominal eğrilikle eklendi, e2 = ${tr(nar[i].e2(Nmax), 0)} mm`, { hesap: `φef = ${tr(fef, 2)}, Kφ = ${tr(Kf, 2)}, d = h/2 + is = ${tr(d, 0)} mm` }));
     });
     const mom = (i, M, y, kus) => {
       const N = Math.max(0, n0(y.N)), h = bk[i] * 10, ei = y.E ? 0 : lk / 400 * kus, M02 = M + N * ei / 1e3, a = nar[i];
@@ -125,7 +126,7 @@ export function denetle(g, ayar, u, ctx) {
         if (n0(VD) > 0 && n0(VD) < Ve && !g.kisa) { Ve = n0(VD); kay += `; girilen sınır ${tr(Ve, 0)} kN daha küçük, o kullanıldı`; }
         if (VEd > Ve) { Ve = VEd; kay += `; çözümlemedeki VEd = ${tr(VEd, 0)} kN daha büyük, o kullanıldı`; }
       }
-      const Asw = (D ? 2 : kol) * alan(ce), sO = g.kisa ? sc : Math.max(so, o.sl * 10), q = { N: nMn, Ac, verim: D ? Math.PI / 4 : 1 }, R1 = vrd(m, bw, z, Asw, sc, q), R2 = vrd(m, bw, z, Asw, sO, q), Vc = vrdc(m, bw, d, { Asl: As / 2, N: nMn, Ac });
+      const Asw = (D ? 2 : kol) * alan(ce), sO = g.kisa ? sc : Math.max(so, o.sl * 10), q = { Ac, verim: D ? Math.PI / 4 : 1 }, kotu = s => [nMn, nMx].map(N => vrd(m, bw, z, Asw, s, { ...q, N })).reduce((a, b) => b.V < a.V ? b : a), R1 = kotu(sc), R2 = kotu(sO), Vc = vrdc(m, bw, d, { Asl: As / 2, N: nMn, Ac });
       const a1 = Lw ? E2 + '6.2.3' : E8 + (H ? '5.5.2.2' : '5.4.2.3'), yaz = R => `VRd,s = ${tr(R.s, 0)}, VRd,max = ${tr(R.max, 0)} kN, cotθ = ${tr(R.cot, 2)}; donatısız VRd,c = ${tr(Vc, 0)} kN`;
       L.push(dayanim(a1, 'Kesme, sarılma bölgesi' + etk, Ve, Math.max(R1.V, Vc), 'kN', { hesap: `${kay}; ${yaz(R1)}` }));
       if (!g.kisa) L.push(dayanim(a1, 'Kesme, orta bölge' + etk, Ve, Math.max(R2.V, Vc), 'kN', { hesap: yaz(R2) }));

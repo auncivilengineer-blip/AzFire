@@ -9,7 +9,7 @@ export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), H = dch(ayar), M = dcm(ayar), Lw = dcl(ayar), L = [], K = kapasite(g, ayar, u), md = (h, m_, l) => H ? E8 + h : M ? E8 + m_ : E2 + l;
   const bw = n0(g.bw), h = n0(g.h), ln = o.ln, ce = n0(g.ce), sc = n0(g.sc), so = n0(g.so), pp = n0(g.pp), Ac = bw * h * 100, bwm = bw * 10, hm = h * 10, ms = n0(g.ms), mdr = n0(g.md), N = n0(g.Nd), gR = H ? 1.2 : 1;
   malzemeSat(L, m, ayar);
-  if (H) L.push(enAz(E8 + '5.5.1.2.1', 'Gövde genişliği', bwm, 200, 'mm'));
+  if (H) L.push(enAz(E8 + '5.5.1.2.1', 'Gövde genişliği', bwm, 200, 'mm'), enCok(E8 + '5.5.1.2.1', 'Gövde yüksekliği / genişliği', h / bw, 3.5, '', { hesap: 'EN 1992-1-1 5.40b' }));
   if (!Lw && n0(g.bkol)) L.push(enCok(E8 + '5.4.1.2.1', 'Gövde genişliği', bw, Math.min(n0(g.bkol) + h, 2 * n0(g.bkol)), 'cm', { hesap: 'min(bc + hw; 2bc)' }));
   if (!Lw && N) L.push(dayanim(E8 + '5.1.2', 'Eksenel basınç', N, 0.1 * Ac * m.fcd / 1e3, 'kN', { hesap: '0,1·Ac·fcd', not: 'Aşılırsa eleman kolon olarak donatılır' }));
   if (ln < 3 * h) L.push(uyari(E2 + '5.3.1', 'Derin kiriş', 'Açıklık < 3h: derin kiriş kuralları (çubuk modeli) gerekir, burada denetlenmiyor'));

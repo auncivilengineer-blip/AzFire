@@ -33,7 +33,7 @@ export function duvar(g, ayar, u) {
       z.dizi = z.bag.slice(1).map((x, i) => (x - z.bag[i]) * 10); z.en = (k.b - 2 * oc) * 10; z.ara = Math.max(...z.dizi, z.en); // tutulan çubukların eksen aralıkları, mm
     }
   }
-  const yk = (g.yukler || []).map(y => cok ? y : { ...y, Mx: y.M, My: 0, Vx: y.V, Vy: 0 }).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(q => n0(y[q]))).map(y => ({ ad: y.ad, E: !!y.E, N: n0(y.N), Mx: n0(y.Mx), My: n0(y.My), Vx: n0(y.Vx), Vy: n0(y.Vy) }));
+  const yk = (g.yukler || []).map(y => cok ? y : { ...y, Mx: y.M, My: 0, Vx: y.V, Vy: 0 }).filter(y => ['N', 'Mx', 'My', 'Vx', 'Vy'].some(q => n0(y[q]))).map(y => ({ ad: y.ad || '', E: !!y.E, N: n0(y.N), Mx: n0(y.Mx), My: n0(y.My), Vx: n0(y.Vx), Vy: n0(y.Vy) }));
   const yon = [{ e: 'x', ad: cok ? ', x yönü' : '', P: P.filter(k => !k.y) }, ...(cok ? [{ e: 'y', ad: ', y yönü', P: P.filter(k => k.y) }] : [])];
   for (const q of yon) { q.ana = q.P.reduce((a, b) => b.L > a.L ? b : a); q.Lw = q.ana.L; q.narin = Hw / q.Lw >= 2; q.Acv = q.P.reduce((t, k) => t + k.L * k.b * 100, 0); q.uc = [q.ana.blg[q.ana.blg.length - 1], q.ana.blg[0]]; }
   return { o, cok, P, tek: P.filter(k => !k.es), yon, yk, E: yk.filter(y => y.E), k: (cok ? kollu : duz).kesitYap(g, ayar, o), H, Hw, hs: H - (n0(g.hp) || 0), Ac: (cok ? o.Ac : n0(g.Lw) * n0(g.bw)) * 100, ters: !cok || g.ters };

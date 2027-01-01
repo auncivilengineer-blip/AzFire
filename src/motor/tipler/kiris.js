@@ -81,7 +81,7 @@ function tablaEni(g, ayar, l, ln, solK, sagK) {
 export function uret(g, ayar) {
   const bw = n0(g.bw), h = n0(g.h), ln = Math.max(10, n0(g.ln)), ms = n0(g.ms), md = n0(g.md), pp = n0(g.pp), ce = n0(g.ce), fe = ce / 10, hf = n0(g.hf);
   const ca = n0(g.ca), cu = n0(g.cu), ci = n0(g.ci), cia = n0(g.cia), cg = n0(g.cg), sc = n0(g.sc) || 10, so = n0(g.so) || 20, kol = +g.kol || 2;
-  const ust = h > 30, solK = g.sol !== 'orta', sagK = g.sag !== 'orta', solB = g.sol === 'kiris', sagB = g.sag === 'kiris', T = [], X = [1, 0, 0], YUK = [0, 0, 1], ASA = [0, 0, -1];
+  const ust = h > (kod(ayar) === 'ec' ? 25 : 30), solK = g.sol !== 'orta', sagK = g.sag !== 'orta', solB = g.sol === 'kiris', sagB = g.sag === 'kiris', T = [], X = [1, 0, 0], YUK = [0, 0, 1], ASA = [0, 0, -1];
   const A = bw - 2 * pp, B = h - 2 * pp, al = yerlestir(g, ayar, g.na, ca, g.nia, cia), sl = yerlestir(g, ayar, g.nu, cu, g.nis, ci), sg = yerlestir(g, ayar, g.nu, cu, g.nid, ci);
   const kk = kod(ayar), ece = kk === 'ec' && ayar.suneklik !== 'normal', ic5 = c => ece && ayar.suneklik !== 'sinirli' ? 0.5 * c : 0; // EN 1998-1 5.6.1(3): DCH'de 5φ içeriden
   const ls = kirisSarilma(ayar, h), lbA = c => kenet(c, ayar) + ic5(c), lbU = c => kenet(c, ayar, ust) + ic5(c);

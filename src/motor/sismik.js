@@ -38,7 +38,7 @@ export const proDeprem = D => depremYon(D.deprem, D.ayar);
 export function etkinAyar(D) {
   const a = D.ayar, k = kod(a), d = HESAP[k](D.deprem, a), sp = d.sp;
   if (k === 'aci') return { ...a, dts: '1', SDS: sp ? sp.SDS : 0, sdc: d.sdc || '' };
-  if (k === 'ec') return { ...a, dts: '1', SDS: 0, zemin: D.deprem.eZemin, ...(d.hata ? {} : { q0: d.q0, q: d.q, qEnb: d.qEnb, T1: d.Tp, TC: sp.TB, agS: d.aS }) };
+  if (k === 'ec') return { ...a, dts: '1', SDS: 0, zemin: D.deprem.eZemin, ...(d.hata ? {} : { q0: d.q0T, seO: sp.Sae(sp.TB) / sp.Sae(d.Tp), q: d.q, qEnb: d.qEnb, T1: d.Tp, TC: sp.TB, agS: d.aS }) };
   return { ...a, dts: a.dts && a.dts !== 'oto' ? a.dts : d.dts || '1', SDS: sp ? sp.SDS : 0, zemin: D.deprem.zemin };
 }
 /* Seçilen süneklik, seçilen taşıyıcı sisteme uyuyor mu */

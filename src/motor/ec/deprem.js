@@ -21,16 +21,17 @@ export const SISTEM = {
 };
 export function spektrum(ag, zemin, tip) { const [s, TA, TB, TD] = TAB[+tip === 2 ? 2 : 1][zemin] || TAB[1].C, p = ag * s * 2.5; return { S: s, TA, TB, TD, ag, tepe: p, Sae: T => T < TA ? ag * s * (1 + 1.5 * T / TA) : T <= TB ? p : T <= TD ? p * TB / T : p * TB * TD / T / T }; }
 export function tasarimS(sp, q, T) { const { ag, S: s, TA, TB, TD } = sp, p = ag * s * 2.5 / q; return T < TA ? ag * s * (2 / 3 + T / TA * (2.5 / q - 2 / 3)) : T <= TB ? p : Math.max(0.2 * ag, T <= TD ? p * TB / T : p * TB * TD / T / T); }
-/* 5.2.2.2: q = q0·kw ≥ 1,5; düşeyde düzensizse q0 0,8 ile, planda düzensizse αu/α1 1 ile ortalaması */
+/* q0T: düşey düzensizlikle azaltılmamış q0, eğrilik sünekliğinde bu kullanılır (5.2.3.4(3)).
+   5.2.2.2: q = q0·kw ≥ 1,5; düşeyde düzensizse q0 0,8 ile, planda düzensizse αu/α1 1 ile ortalaması */
 export function davranis(d, sun) {
-  if (sun === 'normal') return { q0: 1.5, qEnb: 1.5, kw: 1, au: 1 };
-  const s = SISTEM[d.eSis], H = sun === 'yuksek', a0 = !H && s.auM ? s.auM : s.au, au = d.ePlan ? a0 : (1 + a0) / 2, q0 = (H ? s.h : s.m) * au * (d.eDusey ? 1 : 0.8), kw = s.kw ? Math.min(1, Math.max(0.5, (1 + (n0(d.eA0) || 2)) / 3)) : 1;
-  return { q0, qEnb: Math.max(1.5, q0 * kw), kw, au };
+  if (sun === 'normal') return { q0: 1.5, q0T: 1.5, qEnb: 1.5, kw: 1, au: 1 };
+  const s = SISTEM[d.eSis], H = sun === 'yuksek', a0 = !H && s.auM ? s.auM : s.au, au = d.ePlan ? a0 : (1 + a0) / 2, q0T = (H ? s.h : s.m) * au, q0 = q0T * (d.eDusey ? 1 : 0.8), kw = s.kw ? Math.min(1, Math.max(0.5, (1 + (n0(d.eA0) || 2)) / 3)) : 1;
+  return { q0, q0T, qEnb: Math.max(1.5, q0 * kw), kw, au };
 }
 export function hesap(d, { suneklik = 'sinirli' } = {}) {
   const on = ONEM[d.eOnem], ag = n0(d.eAg) * on.g, sp = spektrum(ag, d.eZemin, d.eTip), kt = katKur(d), N = kt.length, HN = N ? kt.at(-1).H : 0;
   if (!(ag > 0) || !N) return { sp, HN, hata: 'agR ve kat bilgilerini girin' };
-  const s = SISTEM[d.eSis], { q0, qEnb, kw, au } = davranis(d, suneklik), q = n0(d.eQ) >= 1 ? n0(d.eQ) : qEnb, L = [], Ac = n0(d.eAc), Ct = s.tur === 'cerceve' ? 0.075 : Ac > 0 ? Math.min(0.075 / Math.sqrt(Ac), 0.075) : 0.05, TpA = Ct * HN ** 0.75, elle = d.periyot === 'elle' && n0(d.Tp) > 0, Tp = elle ? n0(d.Tp) : TpA, Sd = T => tasarimS(sp, q, T), W = kt.reduce((t, k) => t + k.w, 0), la = Tp <= 2 * sp.TB && N > 2 ? 0.85 : 1, Vt = Sd(Tp) * W * la, Mo = kuvvetDagit(kt, Vt), o = otele(kt), aS = ag * sp.S, DC = { yuksek: 'DCH', sinirli: 'DCM', normal: 'DCL' }[suneklik] || 'DCM';
+  const s = SISTEM[d.eSis], { q0, q0T, qEnb, kw, au } = davranis(d, suneklik), q = n0(d.eQ) >= 1 ? n0(d.eQ) : qEnb, L = [], Ac = n0(d.eAc), Ct = s.tur === 'cerceve' ? 0.075 : Ac > 0 ? Math.min(0.075 / Math.sqrt(Ac), 0.075) : 0.05, TpA = Ct * HN ** 0.75, elle = d.periyot === 'elle' && n0(d.Tp) > 0, Tp = elle ? n0(d.Tp) : TpA, Sd = T => tasarimS(sp, q, T), W = kt.reduce((t, k) => t + k.w, 0), la = Tp <= 2 * sp.TB && N > 2 ? 0.85 : 1, Vt = Sd(Tp) * W * la, Mo = kuvvetDagit(kt, Vt), o = otele(kt), aS = ag * sp.S, DC = { yuksek: 'DCH', sinirli: 'DCM', normal: 'DCL' }[suneklik] || 'DCM';
   L.push(bilgi(S + '3.2.1', 'Deprem düzeyi', `ag·S = ${tr(aS, 3)}g${aS <= 0.05 ? ': çok düşük, EN 1998 uygulanmayabilir' : aS <= 0.1 ? ': düşük, DCL kullanılabilir' : ''}`));
   if (suneklik === 'normal' && aS > 0.1) L.push(uyari(S + '5.3.1', 'DCL', 'DCL yalnız düşük deprem bölgelerinde (ag·S ≤ 0,10g) önerilir; DCM ya da DCH seçin'));
   L.push(bilgi(S + '5.2.2.2', 'Davranış katsayısı', suneklik === 'normal' ? 'DCL: q ≤ 1,5 (5.3.3)' : `q ≤ q0·kw = ${tr(q0, 2)}·${tr(kw, 2)} = ${tr(qEnb, 2)}; ${DC}, αu/α1 = ${tr(au, 2)}${d.eDusey ? '' : ', düşeyde düzensiz: 0,8q0'}`));
@@ -48,7 +49,7 @@ export function hesap(d, { suneklik = 'sinirli' } = {}) {
   L.push(bilgi(S + '4.2.3.2', 'Planda düzenlilik', d.ePlan ? 'Düzenli seçildi: her katta e0 ≤ 0,30r ve r ≥ ℓs koşullarını siz denetleyin' : 'Düzensiz seçildi: üç boyutlu model kullanın (4.2.3.1(3))'));
   L.push(bilgi(S + '4.3.2', 'Ek dışmerkezlik', 'Her katta ±0,05·Li; kat yerdeğiştirmelerini bu dışmerkezlikle okuyun'));
   L.push(bilgi('EN 1990 6.4.3.4', 'Depremli yük birleşimi', `G + ψ2·Q + E; E = EEdx ± 0,3·EEdy ve 0,3·EEdx ± EEdy (4.3.3.5.1)`));
-  return { kod: 'ec', sp, HN, I: on.g, s, R: q, q0, q, qEnb, kw, au, aS, TpA, Tp, W, Vt, Mo, la, kat: kt, liste: L, ot, SaR: Sd(Tp), Sd, oranAd: 'ν·dr/h',
+  return { kod: 'ec', sp, HN, I: on.g, s, R: q, q0, q0T, q, qEnb, kw, au, aS, TpA, Tp, W, Vt, Mo, la, kat: kt, liste: L, ot, SaR: Sd(Tp), Sd, oranAd: 'ν·dr/h',
     kart: [['ag / S', `${tr(ag, 3)} / ${tr(sp.S, 2)}`, 'g', `Tip ${+d.eTip === 2 ? 2 : 1}, TB–TC–TD = ${tr(sp.TA, 2)}–${tr(sp.TB, 2)}–${tr(sp.TD, 1)} s`], ['Davranış katsayısı', `q = ${tr(q, 2)}`, '', `${DC}, H = ${tr(HN, 2)} m`], ['Periyot', `T1 = ${tr(Tp, 2)}`, 's', `Sd(T1) = ${tr(Sd(Tp), 3)}g`]],
     girdi: [['agR', `${tr(d.eAg, 3)}g`], ['Önem sınıfı', `${on.ad}, γI = ${tr(on.g, 1)}`], ['Zemin sınıfı', `${d.eZemin}, ${ZEMIN[d.eZemin]}`], ['Spektrum', `Tip ${+d.eTip === 2 ? 2 : 1}: S = ${tr(sp.S, 2)}, TB = ${tr(sp.TA, 2)}, TC = ${tr(sp.TB, 2)}, TD = ${tr(sp.TD, 1)} s`], ['Taşıyıcı sistem', s.ad], ['Süneklik sınıfı', DC], ['Davranış katsayısı', `q0 = ${tr(q0, 2)}, kw = ${tr(kw, 2)}, q = ${tr(q, 2)}`]] };
 }

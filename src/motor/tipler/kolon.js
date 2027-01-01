@@ -81,7 +81,8 @@ export function uret(g, ayar, ctx) {
   const cub = cubuklar(g), n = cub.length, bmin = Math.min(b, h), kk = kod(ayar);
   const lb = kenet(cb, ayar), manson = g.ekTip === 'manson';
   const alt = altBul(g, ctx, 'kolon'), l0 = ortakEk(g, alt, ayar);
-  const lc = kolonSarilma(ayar, b * 10, h * 10, ln * 10) / 10, zs = ekKot(g, l0);
+  // EN 1998-1 5.5.3.2.2(13): DCH'de en alttaki iki katta sıkı etriye, kritik bölge boyunun yarısı kadar daha sürer
+  const lc0 = kolonSarilma(ayar, b * 10, h * 10, ln * 10) / 10, lc = lc0 * (kk === 'ec' && ayar.suneklik === 'yuksek' && (g.konum === 'temel' || alt && alt.g.konum === 'temel') ? 1.5 : 1), zs = ekKot(g, l0);
   // Çubuk, üst kattaki bindirmenin sonuna kadar uzar; üst katın boyu ve çapı farklıysa oradaki yere göre kesilir
   const ust = (ctx && ctx.ust) || [], tepe = ust.length ? Math.max(...ust.map(e => { const l = ortakEk(e.g, { g }, ayar); return ekKot(e.g, l) + l; })) : zs + l0;
   const slSinir = kk === 'tr' ? Math.min(bmin / 3, 15) : kk === 'aci' ? (ayar.suneklik === 'normal' || ayar.suneklik === 'sinirli' ? so : sc) : ayar.suneklik === 'normal' ? 0.6 * Math.min(2 * cb, bmin, 40) : Math.min(bmin / 4, 10), sl = manson ? so : Math.min(so, Math.floor(slSinir * 10) / 10);
@@ -156,7 +157,7 @@ export function uret(g, ayar, ctx) {
       ad: 'Kolon kesiti', daire: D, b, h, cubuk: cub.map(c => ({ x: c.x, y: c.y, cap: cb, rol: 'boyuna' })), etriye: [D ? { daire: A, cap: ce } : { a: A, b: B, x: 0, y: 0, cap: ce }],
       ciroz: [...kolY.map(y => ({ x1: -A / 2, x2: A / 2, y1: y, y2: y, cap: ce })), ...kolX.map(x => ({ x1: x, x2: x, y1: -B / 2, y2: B / 2, cap: ce }))]
     }],
-    ozet: { n, cub, lc, l0, lb, zs, tepe, ln, bmin, b, h, Ac, nKat, nBirl: birl.length, nTemel: temelZ.length, sonA, sonKanca, kolX, kolY, A, B, sl, D, bol }
+    ozet: { n, cub, lc, lc0, l0, lb, zs, tepe, ln, bmin, b, h, Ac, nKat, nBirl: birl.length, nTemel: temelZ.length, sonA, sonKanca, kolX, kolY, A, B, sl, D, bol }
   };
 }
 
