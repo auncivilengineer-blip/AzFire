@@ -22,7 +22,7 @@ export function denetle(g, ayar, u) {
     const kx = konsol(t, Bx, By, 'x', cx / 2, w), ky = konsol(t, Bx, By, 'y', cy / 2, w); al('Mx', kx.M / rx.Mr, { ad: y.ad, M: kx.M, r: rx.Mr }); al('My', ky.M / ry.Mr, { ad: y.ad, M: ky.M, r: ry.Mr });
     const Vx = konsol(t, Bx, By, 'x', cx / 2 + dx / 1e3, w).V, Vy = konsol(t, Bx, By, 'y', cy / 2 + dy / 1e3, w).V; al('Vx', Vx / vx, { ad: y.ad, V: Vx, r: vx }); al('Vy', Vy / vy, { ad: y.ad, V: Vy, r: vy });
     const qo = a => { const A = (cx + 2 * a) * (cy + 2 * a); return Math.max(0, t.ortada(cx + 2 * a, cy + 2 * a) / A - w); }, z = zimbaEc(m, { c1: cx * 1e3, c2: cy * 1e3, d, N, M1: Mx, M2: My, ro, aMax: Math.min(lx, ly) * 1e3, tepki: (a, q) => qo(a / 1e3) * q.A / 1e6 });
-    if (z.en) al('Z', z.en.v / z.en.r, { ad: y.ad, z: z.en }); al('Z0', z.v0 / z.vMax, { ad: y.ad, z }); al('B', N, { ad: y.ad, N });
+    if (z.en) al('Z', z.en.v / z.en.r, { ad: y.ad, z: z.en, V: z.en.v * z.en.u * d / 1e3, r: z.en.r * z.en.u * d / 1e3 }); al('Z0', z.v0 / z.vMax, { ad: y.ad, z }); al('B', N, { ad: y.ad, N });
     // 9.8.2.2: temel kenarından x = h/2 uzaktaki eğik çatlakta çekme; Fs = R·ze/zi
     for (const [yy, l, c, B, As, dd, cap, b] of [['x', lx, cx, By, Ax, dx, n0(g.cax), Bx], ['y', ly, cy, Bx, Ay, dy, n0(g.cay), By]]) { const x = h / 200, R = Math.max(0, yy === 'x' ? konsol(t, Bx, By, 'x', b / 2 - x, w).V : konsol(t, Bx, By, 'y', b / 2 - x, w).V), F = R * (l - x / 2 + 0.15 * c) / (0.9 * dd / 1e3), s = F * 1e3 / As; al('A' + yy, s, { ad: y.ad, s, F, cap, x }); }
   }

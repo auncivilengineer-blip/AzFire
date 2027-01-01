@@ -17,7 +17,7 @@ const BELGE = {
     rapor: 'Türkiye Bina Deprem Yönetmeliği (TBDY 2018, Resmî Gazete 18.03.2018, 30364 mükerrer) ve TS 500 (Şubat 2000).',
     deprem: 'Tasarım spektrumu, sınıflar, eşdeğer deprem yükü ve göreli ötelemeler, TBDY 2018 Bölüm 2–4.', excelDeprem: 'Tasarım spektrumu ve eşdeğer deprem yükü (TBDY 2018)', uyum: 'TBDY Tablo 4.1',
     depB: 'Deprem yükü AFAD değerlerinden kurulur', depP: 'SS, S1 ve zemin sınıfını girin. Tasarım spektrumu, deprem tasarım sınıfı, eşdeğer deprem yükü ve göreli kat ötelemesi TBDY Bölüm 2–4’e göre hesaplanır; sınıf bütün elemanlara geçer.',
-    kenet: 'TS 500 9.1.2', boyuna: 'TS 500 9.1.3: en az 6φ', etriye: 'TBDY 7.2.8: en az 5φ', alfa1: 'α1 = 1 + 0,5r; hepsi eklenirse 1,5', kahr: { bin: 'TBDY 7.3.3.1', sar: 'TBDY 7.3.4.1', dos: 'TS 500 11.4', kir: 'TBDY 7.4.4' }
+    kenet: 'TS 500 9.1.2', boyuna: 'TS 500 9.1.3: en az 6φ', etriye: 'TBDY 7.2.8: en az 5φ', alfa1: 'α1 = 1 + 0,5r; hepsi eklenirse 1,5', sem: { Md: 'Md', Mr: 'Mr', Ve: 'Ve', Vr: 'Vr', Nd: 'Nd', Nr: 'Nr', Vp: 'Vpd', Vpr: 'Vpr', qo: 'qo', qt: 'qt', gV: 'τpd', gR: 'fctd' }, kahr: { bin: 'TBDY 7.3.3.1', sar: 'TBDY 7.3.4.1', dos: 'TS 500 11.4', kir: 'TBDY 7.4.4' }
   },
   aci: {
     dayanak: [
@@ -31,7 +31,7 @@ const BELGE = {
     rapor: 'ACI 318-19 (SI karşılıklarıyla) ve ASCE/SEI 7-16.',
     deprem: 'Tasarım spektrumu, deprem tasarım kategorisi, eşdeğer yatay kuvvet ve kat ötelemeleri, ASCE 7-16 Bölüm 11 ve 12.', excelDeprem: 'Tasarım spektrumu ve eşdeğer yatay kuvvet (ASCE 7-16)', uyum: 'ASCE 7 Tablo 12.2-1',
     depB: 'Deprem yükü SS ve S1’den kurulur', depP: 'SS, S1, zemin sınıfı ve risk kategorisini girin. Tasarım spektrumu, SDC, Cs, kat kuvvetleri ve öteleme ASCE 7-16 Bölüm 11 ve 12’ye göre hesaplanır; SDC ve SDS bütün elemanlara geçer.',
-    kenet: 'ACI 318 25.4.2', boyuna: 'ACI 318 25.3.1: Ø25’e kadar 6db', etriye: 'ACI 318 25.3.2: Ø16’ya kadar 4db', alfa1: 'B sınıfı ek 1,3; A sınıfı 1,0 (25.5.2)', kahr: { bin: 'ACI 318 18.7.4.4', sar: 'ACI 318 18.7.5.3', dos: 'ACI 318 8.7.2', kir: 'ACI 318 18.6.4.4' }
+    kenet: 'ACI 318 25.4.2', boyuna: 'ACI 318 25.3.1: Ø25’e kadar 6db', etriye: 'ACI 318 25.3.2: Ø16’ya kadar 4db', alfa1: 'B sınıfı ek 1,3; A sınıfı 1,0 (25.5.2)', sem: { Md: 'Mu', Mr: 'φMn', Ve: 'Vu', Vr: 'φVn', Nd: 'Pu', Nr: 'φPn', Vp: 'Vu', Vpr: 'φVc', qo: 'q', qt: 'φqn', gV: 'vu', gR: 'φvc' }, kahr: { bin: 'ACI 318 18.7.4.4', sar: 'ACI 318 18.7.5.3', dos: 'ACI 318 8.7.2', kir: 'ACI 318 18.6.4.4' }
   },
   ec: {
     dayanak: [
@@ -45,7 +45,7 @@ const BELGE = {
     rapor: 'EN 1992-1-1:2004 + A1:2014 ve EN 1998-1:2004 + A1:2013, önerilen değerlerle.',
     deprem: 'Tasarım spektrumu, davranış katsayısı, yatay kuvvet yöntemi ve kat ötelemeleri, EN 1998-1 Bölüm 3–5.', excelDeprem: 'Tasarım spektrumu ve yatay kuvvet yöntemi (EN 1998-1)', uyum: 'EN 1998-1 5.2.1',
     depB: 'Deprem yükü ag ve zemin sınıfından kurulur', depP: 'agR, zemin sınıfı, önem sınıfı ve taşıyıcı sistemi girin. Tasarım spektrumu, davranış katsayısı, taban kesmesi ve öteleme EN 1998-1’e göre hesaplanır; q ve T1 elemanların eğrilik sünekliğine geçer.',
-    kenet: 'EN 1992-1-1 8.4', boyuna: 'Tablo 8.1N: Ø16’ya kadar 4φ, üstünde 7φ', etriye: 'Tablo 8.1N: en az 4φ', alfa1: 'α6: eklenen oran %50’yi geçerse 1,5 (8.7.3)', kahr: { bin: 'EN 1998-1 5.4.3.2.2', sar: 'EN 1998-1 5.4.3.2.2', dos: 'EN 1992-1-1 9.3.1', kir: 'EN 1998-1 5.4.3.1.2' }
+    kenet: 'EN 1992-1-1 8.4', boyuna: 'Tablo 8.1N: Ø16’ya kadar 4φ, üstünde 7φ', etriye: 'Tablo 8.1N: en az 4φ', alfa1: 'α6: eklenen oran %50’yi geçerse 1,5 (8.7.3)', sem: { Md: 'MEd', Mr: 'MRd', Ve: 'VEd', Vr: 'VRd', Nd: 'NEd', Nr: 'NRd', Vp: 'VEd', Vpr: 'VRd,c', qo: 'q', qt: 'Rd/A′', gV: 'vEd', gR: 'vRd,c' }, kahr: { bin: 'EN 1998-1 5.4.3.2.2', sar: 'EN 1998-1 5.4.3.2.2', dos: 'EN 1992-1-1 9.3.1', kir: 'EN 1998-1 5.4.3.1.2' }
   }
 };
 export const belge = ayar => BELGE[kod(ayar)];

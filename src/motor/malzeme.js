@@ -22,6 +22,7 @@ export const betonlar = ayar => ({ tr: BETON, aci: BETON_ACI, ec: BETON_EC })[ko
 export const celikler = ayar => ({ tr: CELIK, aci: CELIK_ACI, ec: CELIK_EC })[kod(ayar)];
 export const betonAd = ayar => { const b = betonlar(ayar)[ayar.beton]; return kod(ayar) === 'aci' ? "f'c " + (b ? b.fck : 28) + ' MPa' : b && b.ad || ayar.beton; };
 export const celikAd = ayar => { const c = celikler(ayar)[ayar.celik]; return c && c.ad || ayar.celik; };
+export const malzAd = ayar => `${betonAd(ayar)}, ${celikAd(ayar)}`;
 export const CELIK = { S420: { fyk: 420 }, B420C: { fyk: 420 }, B500C: { fyk: 500 } };
 export const ES = 200000, ECU = 0.003, GAMMA_MS = 1.15;
 

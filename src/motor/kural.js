@@ -4,9 +4,9 @@
    'ec'  EN 1992-1-1:2004+A1:2014 + EN 1998-1:2004 (birinci kuşak, önerilen değerler)
    Uzunluklar aksi yazılmadıkça mm. */
 export const YONETMELIK = {
-  tr: { ad: 'TBDY 2018 + TS 500', kisa: 'TBDY 2018 · TS 500', ulke: 'Türkiye' },
-  aci: { ad: 'ACI 318-19 + ASCE 7-16', kisa: 'ACI 318-19 · ASCE 7-16', ulke: 'ABD ve ACI kullanan ülkeler' },
-  ec: { ad: 'Eurocode 2 + Eurocode 8', kisa: 'EN 1992-1-1 · EN 1998-1', ulke: 'Avrupa' }
+  tr: { ad: 'TBDY 2018 + TS 500', ince: 'TBDY 2018', kisa: 'TBDY 2018 · TS 500', ulke: 'Türkiye' },
+  aci: { ad: 'ACI 318-19 + ASCE 7-16', ince: 'ACI 318-19', kisa: 'ACI 318-19 · ASCE 7-16', ulke: 'ABD ve ACI ülkeleri' },
+  ec: { ad: 'Eurocode 2 + Eurocode 8', ince: 'Eurocode 2 ve 8', kisa: 'EN 1992-1-1 · EN 1998-1', ulke: 'Avrupa' }
 };
 export const kod = ayar => YONETMELIK[ayar && ayar.yonetmelik] ? ayar.yonetmelik : 'tr';
 

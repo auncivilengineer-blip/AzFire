@@ -2,7 +2,9 @@
 import * as A from '../motor/cekirdek.js';
 import { birim } from '../motor/malzeme.js';
 import { planOzeti } from '../motor/proje.js';
-import { depremYon, ZEMIN, SISTEM } from '../motor/deprem.js';
+import { proDeprem, SIMGE } from '../motor/sismik.js';
+import { kod, YONETMELIK } from '../motor/kural.js';
+import { belge } from '../motor/belge.js';
 import { TIP } from '../motor/eleman.js';
 import { karsilasMetni } from './metin.js';
 import { adHarita } from '../ui/PlanCiz.jsx';
@@ -16,7 +18,7 @@ export async function excelKur(D, P, sonuc) {
   const bas = (s, t) => { s.addRow([t]).font = { bold: true, size: 14 }; s.addRow([[ay.proje, ay.santiye, bugun()].filter(Boolean).join(' · ')]); s.addRow([]); };
   const baslik = (s, l) => { const r = s.addRow(l); r.eachCell(c => { c.font = { bold: true }; c.fill = ZEM; c.border = cer; c.alignment = { wrapText: true, vertical: 'middle' }; }); return r.number; };
   const cizgi = r => { r.eachCell({ includeEmpty: true }, c => { c.border = cer; }); return r; }, gen = (s, l) => l.forEach((x, i) => { s.getColumn(i + 1).width = x; });
-  const l = P.pozlar.filter(p => !A.dogrula(p).length), m = P.metraj, caps = m.cap.map(c => c.cap);
+  const l = P.pozlar.filter(p => !A.dogrula(p).length), m = P.metraj, caps = m.cap.map(c => c.cap), k0 = kod(ay), TR = k0 === 'tr', sm = SIMGE[k0];
 
   let s = w.addWorksheet('Metraj Cetveli', yatay);
   bas(s, 'Donatı metraj cetveli'); const hb = baslik(s, ['Poz', 'İmalat', 'Yeri', 'Şekil', 'Çap (mm)', 'a (cm)', 'b (cm)', 'c (cm)', 'Kesim boyu (m)', 'Adet', 'Benzer', 'Toplam adet', ...caps.map(c => 'Ø' + c + ' (m)')]);
@@ -36,10 +38,10 @@ export async function excelKur(D, P, sonuc) {
   }
   gen(s, [8, 24, 32, 16, 8, 8, 8, 8, 11, 8, 8, 17, ...caps.map(() => 12)]);
 
-  s = w.addWorksheet('Hakediş Özeti', dik); bas(s, 'Çaplara göre özet'); baslik(s, ['Çap (mm)', 'Boy (m)', 'kg/m', 'Ağırlık (kg)', 'Ek bindirmesi (kg, metraja dahil değil)', 'ÇŞB pozu']);
-  const o0 = s.rowCount + 1; m.cap.forEach((c, i) => { const n = s.rowCount + 1, r = cizgi(s.addRow([c.cap, F(`'Metraj Cetveli'!${harf(13 + i)}${rT}`, c.metre), birim(c.cap), F(`B${n}*C${n}`, c.netKg), c.ekKg || 0, A.pozNo(c.cap) || '-'])); r.getCell(2).numFmt = '#,##0.00'; r.getCell(3).numFmt = '0.000'; r.getCell(4).numFmt = r.getCell(5).numFmt = '#,##0.0'; });
+  s = w.addWorksheet('Hakediş Özeti', dik); bas(s, 'Çaplara göre özet'); baslik(s, ['Çap (mm)', 'Boy (m)', 'kg/m', 'Ağırlık (kg)', 'Ek bindirmesi (kg, metraja dahil değil)', ...(TR ? ['ÇŞB pozu'] : [])]);
+  const o0 = s.rowCount + 1; m.cap.forEach((c, i) => { const n = s.rowCount + 1, r = cizgi(s.addRow([c.cap, F(`'Metraj Cetveli'!${harf(13 + i)}${rT}`, c.metre), birim(c.cap), F(`B${n}*C${n}`, c.netKg), c.ekKg || 0, ...(TR ? [A.pozNo(c.cap) || '-'] : [])])); r.getCell(2).numFmt = '#,##0.00'; r.getCell(3).numFmt = '0.000'; r.getCell(4).numFmt = r.getCell(5).numFmt = '#,##0.0'; });
   const o1 = s.rowCount; s.addRow([]);
-  if (l.length) for (const [k, t] of [['15.160.1003', 'Ø8–Ø12 nervürlü çelik'], ['15.160.1004', 'Ø14–Ø28 nervürlü çelik']]) { const v = m.cap.filter(c => A.pozNo(c.cap) === k).reduce((a, c) => a + c.netKg, 0) / 1000, r = s.addRow([k, t, null, F(`SUMIF(F${o0}:F${o1},"${k}",D${o0}:D${o1})/1000`, v), 'ton']); r.font = { bold: true }; r.getCell(4).numFmt = '0.000'; }
+  if (TR && l.length) for (const [k, t] of [['15.160.1003', 'Ø8–Ø12 nervürlü çelik'], ['15.160.1004', 'Ø14–Ø28 nervürlü çelik']]) { const v = m.cap.filter(c => A.pozNo(c.cap) === k).reduce((a, c) => a + c.netKg, 0) / 1000, r = s.addRow([k, t, null, F(`SUMIF(F${o0}:F${o1},"${k}",D${o0}:D${o1})/1000`, v), 'ton']); r.font = { bold: true }; r.getCell(4).numFmt = '0.000'; }
   gen(s, [14, 24, 10, 14, 22, 15]);
 
   s = w.addWorksheet('Beton ve Kalıp', dik); bas(s, 'Beton, kalıp ve donatı oranı'); baslik(s, ['Eleman', 'Tür', 'İmalat', 'Adet', 'Beton, biri (m³)', 'Beton (m³)', 'Kalıp, biri (m²)', 'Kalıp (m²)', 'Donatı (kg)', 'kg/m³']);
@@ -47,19 +49,19 @@ export async function excelKur(D, P, sonuc) {
   if (s.rowCount >= b0) { const n = s.rowCount, r = s.addRow(['Toplam', null, null, null, null, F(`SUM(F${b0}:F${n})`, P.beton), null, F(`SUM(H${b0}:H${n})`, P.kalip), F(`SUM(I${b0}:I${n})`, P.elm.reduce((t, x) => t + x.kg, 0)), F(`IF(F${n + 1}=0,0,I${n + 1}/F${n + 1})`, P.beton ? P.elm.reduce((t, x) => t + x.kg, 0) / P.beton : 0)]); r.font = { bold: true }; for (const c of [6, 8]) r.getCell(c).numFmt = '#,##0.00'; r.getCell(9).numFmt = r.getCell(10).numFmt = '#,##0.0'; }
   gen(s, [14, 16, 24, 8, 12, 12, 12, 12, 12, 10]);
 
-  s = w.addWorksheet('Denetimler', yatay); bas(s, 'Yönetmelik denetimleri, TBDY 2018 ve TS 500'); const dh = baslik(s, ['Eleman', 'Madde', 'Denetim', 'Hesaplanan ve sınır', 'Kullanım', 'Sonuç', 'Açıklama']); s.views = [{ state: 'frozen', ySplit: dh }];
+  s = w.addWorksheet('Denetimler', yatay); bas(s, `Yönetmelik denetimleri, ${YONETMELIK[k0].ad}`); const dh = baslik(s, ['Eleman', 'Madde', 'Denetim', 'Hesaplanan ve sınır', 'Kullanım', 'Sonuç', 'Açıklama']); s.views = [{ state: 'frozen', ySplit: dh }];
   const AD = { uygun: 'Uygun', uygunsuz: 'UYGUN DEĞİL', uyari: 'Dikkat', bilgi: 'Bilgi' }, sat = (ad, x) => { const r = cizgi(s.addRow([ad, x.madde, x.ad, karsilasMetni(x) || '', x.oran != null && isFinite(x.oran) ? x.oran : null, AD[x.durum], [x.metin, x.hesap, x.not].filter(Boolean).join(' · ')])); r.getCell(5).numFmt = '0%'; r.getCell(7).alignment = { wrapText: true, vertical: 'top' }; if (x.durum === 'uygunsuz') r.getCell(6).font = { bold: true, color: { argb: 'FFB81F17' } }; };
-  const iki = depremYon(D.deprem), dep = iki.x; iki.liste.forEach(x => sat('Bina', x)); for (const e of D.elemanlar) { const h = P.H.get(e.id); h.hata ? s.addRow([e.ad, '', h.hata]) : h.liste.forEach(x => sat(e.ad, x)); }
+  const iki = proDeprem(D), dep = iki.x; iki.liste.forEach(x => sat('Bina', x)); for (const e of D.elemanlar) { const h = P.H.get(e.id); h.hata ? s.addRow([e.ad, '', h.hata]) : h.liste.forEach(x => sat(e.ad, x)); }
   s.autoFilter = { from: { row: dh, column: 1 }, to: { row: s.rowCount, column: 7 } }; gen(s, [14, 20, 34, 26, 10, 14, 70]);
 
   if (dep.kat) {
-    s = w.addWorksheet('Deprem', yatay); bas(s, 'Tasarım spektrumu ve eşdeğer deprem yükü (TBDY 2018)');
-    for (const [a, v] of [['SS / S1 (DD-2)', `${D.deprem.SS} / ${D.deprem.S1}`], ['Yerel zemin sınıfı', D.deprem.zemin + ', ' + ZEMIN[D.deprem.zemin]], ['SDS / SD1', `${dep.sp.SDS.toFixed(3)} / ${dep.sp.SD1.toFixed(3)}`], ['DTS / BYS', `${dep.dts} / ${dep.bys}`], ['Taşıyıcı sistem', `${D.deprem.sistem}, ${SISTEM[D.deprem.sistem].ad}`], ['R / D / I', `${dep.R} / ${dep.D} / ${dep.I}`]]) s.addRow([a, null, v]);
+    s = w.addWorksheet('Deprem', yatay); bas(s, belge(ay).excelDeprem);
+    for (const [a, v] of dep.girdi) s.addRow([a, null, v]);
     for (const [yad, dep] of [[iki.y ? 'X yönü' : '', iki.x], ['Y yönü', iki.y]]) {
     if (!dep) continue; if (yad) { s.addRow([]); s.addRow([yad]).font = { bold: true }; }
-    const pr = (a, v, f) => { const r = s.addRow([a, null, v]); r.getCell(3).numFmt = f; r.getCell(3).alignment = { horizontal: 'left' }; return r.number; }; pr('Hâkim periyot Tp (s)', dep.Tp, '0.000'); pr('SaR(Tp) (g)', dep.SaR, '0.0000'); const rV = pr('Taban kesmesi Vt (kN)', dep.Vt, '#,##0'), rF = pr('Tepe kuvveti ΔFN (kN)', dep.dF, '#,##0'); s.addRow([]);
-    baslik(s, ['Kat', 'h (m)', 'H (m)', 'w (kN)', 'w·H', 'Fi (kN)', 'Vi (kN)', 'Göreli öteleme λδ/h']); const k0 = s.rowCount + 1, kn = k0 + dep.kat.length - 1;
-    dep.kat.forEach((k, i) => { const n = s.rowCount + 1, r = cizgi(s.addRow([k.ad, k.h, F(i ? `C${n - 1}+B${n}` : `B${n}`, k.H), k.w, F(`C${n}*D${n}`, k.w * k.H), F(`($C$${rV}-$C$${rF})*E${n}/SUM($E$${k0}:$E$${kn})${i === dep.kat.length - 1 ? `+$C$${rF}` : ''}`, k.F), F(`SUM(F${n}:F${kn})`, k.V), k.oran ?? null])); r.getCell(3).numFmt = '0.00'; r.getCell(5).numFmt = r.getCell(6).numFmt = r.getCell(7).numFmt = '#,##0'; r.getCell(8).numFmt = '0.00000'; });
+    const pr = (a, v, f) => { const r = s.addRow([a, null, v]); r.getCell(3).numFmt = f; r.getCell(3).alignment = { horizontal: 'left' }; return r.number; }; pr(`Hâkim periyot ${sm.T} (s)`, dep.Tp, '0.000'); pr(sm.S + (k0 === 'aci' ? '' : ' (g)'), dep.SaR, '0.0000'); const rV = pr(`Taban kesmesi ${sm.V} (kN)`, dep.Vt, '#,##0'), rF = TR ? pr('Tepe kuvveti ΔFN (kN)', dep.dF, '#,##0') : 0, us = k0 === 'aci' ? pr('Dağılım üssü k', dep.k, '0.00') : 0; s.addRow([]);
+    baslik(s, ['Kat', 'h (m)', 'H (m)', 'w (kN)', us ? 'w·H^k' : 'w·H', 'Fi (kN)', 'Vi (kN)', `Göreli öteleme ${sm.oran}`]); const ks = s.rowCount + 1, kn = ks + dep.kat.length - 1;
+    dep.kat.forEach((k, i) => { const n = s.rowCount + 1, r = cizgi(s.addRow([k.ad, k.h, F(i ? `C${n - 1}+B${n}` : `B${n}`, k.H), k.w, us ? F(`D${n}*C${n}^$C$${us}`, k.w * k.H ** dep.k) : F(`C${n}*D${n}`, k.w * k.H), F(`${rF ? `($C$${rV}-$C$${rF})` : `$C$${rV}`}*E${n}/SUM($E$${ks}:$E$${kn})${rF && i === dep.kat.length - 1 ? `+$C$${rF}` : ''}`, k.F), F(`SUM(F${n}:F${kn})`, k.V), k.oran ?? null])); r.getCell(3).numFmt = '0.00'; r.getCell(5).numFmt = r.getCell(6).numFmt = r.getCell(7).numFmt = '#,##0'; r.getCell(8).numFmt = '0.00000'; });
     }
     gen(s, [24, 10, 14, 12, 14, 12, 12, 18]);
   }

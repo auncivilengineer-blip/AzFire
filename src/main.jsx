@@ -36,7 +36,7 @@ function DosyaP({ kapat, ornek }) {
     <button onClick={is(ac)}><Ikon ad="ac" /><span><b>Dosyadan aç</b><small>Eski AzFire dosyaları da okunur</small></span></button>
     <button onClick={is(async () => { if (ornek || !proje().elemanlar.length && !proje().pozlar.length || await sor('Yeni proje başlatılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Yeni proje')) { yeniProje(); git('elemanlar'); } })}><Ikon ad="dosya" /><span><b>Yeni proje</b><small>Boş başlar</small></span></button>
     <button onClick={is(async () => { if (ornek || await sor('Örnek proje açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Örneği aç')) { ornekAc(); git('genel'); } })}><Ikon ad="eleman" /><span><b>Örnek proje</b><small>On elemanlı küçük bir konut</small></span></button>
-    <button onClick={is(async () => { if (ornek || await sor('Örnek bina açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Binayı aç')) { binaAc(); git('genel'); } })}><Ikon ad="yonetmelik" /><span><b>Örnek bina</b><small>Altı kat, radyeden çatıya; sonuçları bir tezle karşılaştırıldı</small></span></button></div></Pencere>;
+    <button onClick={is(async () => { if (ornek || await sor('Örnek bina açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Binayı aç')) { binaAc(); git('genel'); } })}><Ikon ad="yonetmelik" /><span><b>Örnek bina</b><small>TBDY 2018 ile altı kat, radyeden çatıya; sonuçları bir tezle karşılaştırıldı</small></span></button></div></Pencere>;
 }
 function Kabuk() {
   const { D, geri, ileri, ornek, kayitli } = kullan(), s = nerede(), [dos, setDos] = useState(false);

@@ -61,7 +61,7 @@ const VARS = {
     kolon: { pp: 3.5, yukler: yeniAd(KY, EA), ...(s === 'yuksek' ? { pp: 4, ce: 12, sc: 7, sj: 6 } : { sc: 8, sj: 8 }) },
     kiris: { pp: 3.5, ui: 140, ...(s === 'yuksek' && { sc: 8, ca: 14, na: 5, cu: 14, nu: 4, ci: 14 }) },
     perde: { bw: 30, lu: 90, nu: 14, cuc: 5, pp: 3, se: 7.5, cy: 12, sy: 20, Ndm: 3600, yukler: yeniAd(PY, ['G+0,3Q+E', 'G+E']), ...(s === 'yuksek' && { bw: 25, lu: 60, nu: 12, cuc: 4, se: 5, pp: 3.5, sy: 15, Ndm: 1350, Md: 2100, yukler: [{ ad: 'G+0,3Q+E', N: 1350, M: 2100, V: 260, E: true }, { ad: 'G+E', N: 800, M: 2000, V: 250, E: true }] }) },
-    kperde: { bg: 30, bk: 30, lu: 60, nu: 10, cuc: 3, pp: 3, se: 7.5, yukler: yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), ...(s === 'yuksek' && { Lg: 300, bg: 25, bk: 25, lu: 50, pp: 3.5, se: 5, cd: 14, sd: 15, sy: 12, Ndm: 1200, yukler: olcek(yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), 0.2) }) },
+    kperde: { bg: 30, bk: 30, lu: 60, nu: 10, cuc: 3, pp: 3, se: 7.5, yukler: yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), ...(s === 'yuksek' && { Lg: 300, bg: 25, bk: 25, lu: 50, pp: 3.5, se: 5, cd: 14, sd: 15, sy: 12, Ndm: 700, yukler: olcek(yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), 0.15) }) },
     doseme: { pp: 2.5 }, temel: { yukler: yeniAd(TY, ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G−E(x)']).map((y, i) => ({ ...y, kg: ET[i] })) }, radye: { h: 70, Vd: 200 }
   })
 };
