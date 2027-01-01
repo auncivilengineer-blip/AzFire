@@ -9,11 +9,11 @@ export const rhoB = m => m.sb / m.fyd * m.k1 * 600 / (600 + m.fyd);
 /* Zımbalama: TS 500 8.3.1 dayanımı ve TBDY 7.11.8 kayma gerilmesi. c1 (x), c2 (y), d mm; N kN.
    M1 (x yönünde), M2 (kNm): kolondan plağa aktarılan momentin tamamı; TS 500’ün %40 payı burada uygulanır.
    konum: ic | kenar | kose. Kenarda üç, köşede iki yüz çalışır (kolon plağın kenarında); kenar kolonda c1 kenara diktir. */
-export function zimba(m, { c1, c2, d, N = 0, M1 = 0, M2 = 0, daire, konum = 'ic' }) {
+export function zimba(m, { c1, c2, d, N = 0, M1 = 0, M2 = 0, daire, konum = 'ic', tam }) {
   const dis = M => N > 0 ? 0.4 * Math.abs(M) / N * 1e3 : 0, e1 = dis(M1), e2 = dis(M2);
   if (daire) { const up = Math.PI * (c1 + d), g = 1 / (1 + 2 * Math.hypot(e1, e2) / (d + c1)); return { up, g, Ap: Math.PI * (c1 + d) ** 2 / 4, Vpr: g * m.fctd * up * d / 1e3 }; }
   // Uzunluk/genişlik oranı 3'ü geçen kolonda uzun kenar 3b alınır
-  const k = Math.min(c1, c2), a1 = Math.min(c1, 3 * k), a2 = Math.min(c2, 3 * k), ic = konum === 'ic';
+  const k = Math.min(c1, c2), a1 = tam ? c1 : Math.min(c1, 3 * k), a2 = tam ? c2 : Math.min(c2, 3 * k), ic = konum === 'ic';
   const b1 = ic ? a1 + d : a1 + d / 2, b2 = konum === 'kose' ? a2 + d / 2 : a2 + d, n1 = konum === 'kose' ? 1 : 2, n2 = ic ? 2 : 1, up = n1 * b1 + n2 * b2;
   // Kritik kesit: moment doğrultusunda np adet p, ona dik nq adet q uzunluğunda yüz; W = J/c
   const kesit = (p, np, q, nq) => {

@@ -39,30 +39,32 @@ export function kolonSurek(g, o, ctx, { a, alt, lb, madde, oran, ust = 6, ken: k
   return L;
 }
 
-export function perdeSurek(g, o, ctx, { a, alt, md, parca }) {
-  const L = [], madde = 'TS 500 9.2.2';
+/* kur: { ek, don, boy, taban, ara(ℓ0, çap) → cm, araYaz } ACI ve Eurocode için; verilmezse TBDY 2018 ve TS 500 */
+export function perdeSurek(g, o, ctx, { a, alt, md, parca, kur }) {
+  const L = [], madde = kur ? kur.ek : 'TS 500 9.2.2', mDon = kur ? kur.don : md('7.6.5.1'), mBoy = kur ? kur.boy : md('7.6.2.2'), mTab = kur ? kur.taban : md('7.6.6.3');
   if (g.konum === 'temel') return L;
   if (!alt) return [yok(g, ctx, madde, parca ? 'kperde' : 'perde')];
   konumlar(alt, L, madde);
   const kx = n0(g.kx), ky = n0(g.ky), ayir = (l, r) => l.filter(c => c.rol === r);
   // Bitişik olmayan bindirmede net aralık ℓ0/6 ve 100 mm ile sınırlıdır; gövde çubuğu alttaki uç bölgesi çubuğuna da eklenebilir
-  const l0R = { boyuna: o.l0u, govde: o.l0d }, net = (d, u, q) => Math.max(0, d - (u.cap + q.cap) / 20), sinirR = r => Math.min(l0R[r] / 6, 10), e = eslestir(o.cubuk, a.cubuk, kx, ky, (d, u, q) => net(d, u, q) <= sinirR(u.rol) + 1e-9);
+  const l0R = { boyuna: o.l0u, govde: o.l0d }, net = (d, u, q) => Math.max(0, d - (u.cap + q.cap) / 20), mans = r => r === 'boyuna' && o.manson, sinirR = (r, c) => mans(r) ? 0.5 : kur ? kur.ara(l0R[r], c) : Math.min(l0R[r] / 6, 10), e = eslestir(o.cubuk, a.cubuk, kx, ky, (d, u, q) => (mans(u.rol) ? d : net(d, u, q)) <= sinirR(u.rol, Math.min(u.cap, q.cap)) + 1e-9);
   for (const [rol, ad, l0, uyKat] of [['boyuna', 'uç bölgesi', o.l0u, 1], ['govde', 'gövde', o.l0d, 0]]) {
     const U = ayir(o.cubuk, rol), A = ayir(a.cubuk, rol); if (!U.length) continue;
-    const iyi = e.cift.filter(p => p.u.rol === rol), kotu = e.acik.filter(p => p.u.rol === rol).length, sinir = sinirR(rol), ara = p => net(p.d, p.u, p.a);
-    if (!kotu) L.push(enCok(madde, `Alt kat çubuğuyla bindirme aralığı, ${ad}`, Math.max(0, ...iyi.map(ara)) * 10, sinir * 10, 'mm', { hesap: `min(ℓ0/6; 100 mm), ℓ0 = ${tr(l0, 0)} cm; ${alt.ad} ile ${iyi.length} çubuk eşleşti` }));
+    const iyi = e.cift.filter(p => p.u.rol === rol), kotu = e.acik.filter(p => p.u.rol === rol).length, sinir = sinirR(rol, Math.min(...U.map(c => c.cap), ...A.map(c => c.cap))), ara = p => net(p.d, p.u, p.a);
+    if (mans(rol)) { L.push(kotu ? uyari(madde, 'Manşonlu çubukların hizası', `${kotu} çubuk ${alt.ad} çubuğuyla aynı eksende değil; manşon takılamaz`) : bilgi(madde, 'Manşonlu çubukların hizası', `${iyi.length} çubuk ${alt.ad} çubuğuyla aynı eksende`)); } else
+    if (!kotu) L.push(enCok(madde, `Alt kat çubuğuyla bindirme aralığı, ${ad}`, Math.max(0, ...iyi.map(ara)) * 10, sinir * 10, 'mm', { hesap: `${kur ? kur.araYaz : 'min(ℓ0/6; 100 mm)'}, ℓ0 = ${tr(l0, 0)} cm; ${alt.ad} ile ${iyi.length} çubuk eşleşti` }));
     else L.push(uyari(madde, `Alt kat çubuğuyla bindirme aralığı, ${ad}`, `${kotu} çubuğun yakınında ${alt.ad} çubuğu yok (aralık sınırı ${tr(sinir, 1)} cm); alt perdeye kenetlenen ayrı filiz gerekir`));
     if (uyKat && A.length) {
       const AU = alanTop(U), AA = alanTop(A);
-      if (AU > AA * 1.001) L.push(uyari(md('7.6.5.1'), 'Uç bölgesi donatısı yukarıda artıyor', `${alt.ad}: ${tr(AA, 0)} mm², bu kat: ${tr(AU, 0)} mm²; artan donatı altta sürmüyor`));
-      else if (AU < AA * 0.999 || Math.abs(n0(g.lu) - n0(alt.g.lu)) > 0.1) L.push(bilgi(md('7.6.5.1'), 'Uç bölgesi geçişi', `Uç bölgesi donatısı ${alt.ad} perdesine göre %${tr((1 - AU / AA) * 100, 0)} az; geometri ve donatı geçişi üç kat boyunca kademeli yapılır`));
+      if (AU > AA * 1.001) L.push(uyari(mDon, 'Uç bölgesi donatısı yukarıda artıyor', `${alt.ad}: ${tr(AA, 0)} mm², bu kat: ${tr(AU, 0)} mm²; artan donatı altta sürmüyor`));
+      else if (AU < AA * 0.999 || Math.abs(n0(g.lu) - n0(alt.g.lu)) > 0.1) L.push(bilgi(mDon, 'Uç bölgesi geçişi', `Uç bölgesi donatısı ${alt.ad} perdesine göre %${tr((1 - AU / AA) * 100, 0)} az${kur ? '' : '; geometri ve donatı geçişi üç kat boyunca kademeli yapılır'}`));
     }
   }
   if (!parca) {
     const Lu = n0(g.Lw), La = n0(alt.g.Lw);
-    if (Lu > La + 0.05) L.push(uyari(md('7.6.2.2'), 'Perde boyu yukarıda artıyor', `${alt.ad}: ${tr(La, 0)} cm, bu kat: ${tr(Lu, 0)} cm; taşan kısmın altında perde yok`));
-    if (Lu < 0.8 * La && !g.kritik) L.push(uyari(md('7.6.2.2'), 'Kritik perde yüksekliği', `Perde boyu ${alt.ad} perdesine göre %${tr((1 - Lu / La) * 100, 0)} kısa (> %20): kritik yükseklik bu kattan yeniden başlar`));
+    if (Lu > La + 0.05) L.push(uyari(mBoy, 'Perde boyu yukarıda artıyor', `${alt.ad}: ${tr(La, 0)} cm, bu kat: ${tr(Lu, 0)} cm; taşan kısmın altında perde yok`));
+    if (!kur && Lu < 0.8 * La && !g.kritik) L.push(uyari(mBoy, 'Kritik perde yüksekliği', `Perde boyu ${alt.ad} perdesine göre %${tr((1 - Lu / La) * 100, 0)} kısa (> %20): kritik yükseklik bu kattan yeniden başlar`));
   }
-  if (g.taban && !alt.g.taban && g.taban !== alt.id) L.push(uyari(md('7.6.6.3'), 'Taban ve alt kat seçimi', `${alt.ad} taban kesiti olarak tanımlı, bu perde ise başka bir taban gösteriyor`));
+  if (g.taban && !alt.g.taban && g.taban !== alt.id) L.push(uyari(mTab, 'Taban ve alt kat seçimi', `${alt.ad} taban kesiti olarak tanımlı, bu perde ise başka bir taban gösteriyor`));
   return L;
 }

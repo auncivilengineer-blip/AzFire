@@ -4,9 +4,16 @@ import * as aKolon from './aci/kolon.js';
 import * as eKolon from './ec/kolon.js';
 import * as aKiris from './aci/kiris.js';
 import * as eKiris from './ec/kiris.js';
+import * as aPerde from './aci/perde.js';
+import * as ePerde from './ec/perde.js';
+import * as aDoseme from './aci/doseme.js';
+import * as aTemel from './aci/temel.js';
+import * as aRadye from './aci/radye.js';
+import * as aBag from './aci/bagkirisi.js';
+import * as aDugum from './aci/dugum.js';
 
 const MOD = {
-  aci: { kolon: aKolon, kiris: aKiris },
-  ec: { kolon: eKolon, kiris: eKiris }
+  aci: { kolon: aKolon, kiris: aKiris, perde: aPerde, kperde: aPerde, doseme: aDoseme, temel: aTemel, radye: aRadye, bagkirisi: aBag, dugum: aDugum },
+  ec: { kolon: eKolon, kiris: eKiris, perde: ePerde, kperde: ePerde }
 };
 export const denetle = (tip, trMod, g, ayar, u, ctx) => { const M = MOD[kod(ayar)]; return (M ? M[tip] : trMod).denetle(g, ayar, u, ctx); };

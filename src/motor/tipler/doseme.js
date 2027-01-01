@@ -1,6 +1,8 @@
 /* Kirişli plak döşeme: TS 500 11.2 (tek doğrultu), 11.4 (çift doğrultu), 13 */
 import { takim, malzeme, alan, n0, tr } from './ortak.js';
 import { kenet } from '../malzeme.js';
+import { kod } from '../kural.js';
+import { momentKod } from './plakmoment.js';
 import { gonyeliYol, dagit } from '../yol.js';
 import { enAz, enCok, dayanim, sart, bilgi, uyari } from '../bicim.js';
 import { asM, mrPlak, rhoB } from './plak.js';
@@ -44,7 +46,7 @@ export function uret(g, ayar) {
   const yer = (n, L, s) => dagit(bk / 2 + 5, L - bk / 2 - 5, s);
   if (g.sax && cax) T.push(takim('boyuna', 'alt x', cax, 'DUZ', [Lx + bk - 2 * pp], [[gonyeliYol([-bk / 2 + pp, 0, zax], X, [0, 0, 1], Lx + bk - 2 * pp, 0, 0, cax, ayar)]], yer(0, Ly, n0(g.sax)).map(y => [0, y, 0, 0])));
   if (g.say && cay) T.push(takim('boyuna', 'alt y', cay, 'DUZ', [Ly + bk - 2 * pp], [[gonyeliYol([0, -bk / 2 + pp, zay], Y, [0, 0, 1], Ly + bk - 2 * pp, 0, 0, cay, ayar)]], yer(0, Lx, n0(g.say)).map(x => [x, 0, 0, 0])));
-  const uz = ls / 4, uzK = Math.max(ls / 5, 15), gn = Math.max(6, h - 2 * pp), mon = [];
+  const kk = kod(ayar), uz = ls * (kk === 'tr' ? 0.25 : 0.3), uzK = Math.max(ls / (kk === 'aci' ? 4 : 5), 15), gn = Math.max(6, h - 2 * pp), mon = [];
   const kenar = (ad, tur, yon, bas, L, L2, c, s, z) => {
     if (!s || !c) return; const D = yon === 'x' ? X : Y, p0 = (t, q) => yon === 'x' ? [t, 0, q] : [0, t, q], yr = yer(0, L2, s).map(t => yon === 'x' ? [0, t, 0, 0] : [t, 0, 0, 0]), hy = { hayalet: true };
     if (tur === 'kenar') {
@@ -75,6 +77,7 @@ export function uret(g, ayar) {
 }
 
 export function momentler(g, ayar, o) {
+  if (kod(ayar) !== 'tr') return momentKod(g, ayar, o, sur, kod(ayar));
   const Lx = n0(g.Lx), Ly = n0(g.Ly), m = Math.max(Lx, Ly) / Math.min(Lx, Ly), pd = 1.4 * (25 * n0(g.h) / 100 + n0(g.g)) + 1.6 * n0(g.q);
   const S = { x: [sur(g.sol), sur(g.sag)], y: [sur(g.alt), sur(g.ust)] }, k = o.xKisa ? 'x' : 'y', u = o.xKisa ? 'y' : 'x', say = a => a[0] + a[1], r = { m, pd, kisa: k, uzun: u, tek: m > 2 };
   if (r.tek) {
