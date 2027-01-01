@@ -1,4 +1,5 @@
 /* Kolon–kiriş birleşimi: EN 1998-1 4.4.2.3, 5.4.3.3 (DCM), 5.5.2.3 ve 5.5.3.3 (DCH) */
+import { ADET } from '../../dil.js';
 import { n0, tr, alan, malzeme } from '../tipler/ortak.js';
 import * as kolon from '../tipler/kolon.js';
 import * as kiris from '../tipler/kiris.js';
@@ -7,7 +8,7 @@ import { E2, E8, dch, dcl, muFi } from './ortak.js';
 
 export function denetle(g, ayar, u) {
   const { a, us, sl, sg, C, W, kh } = u.ozet, m = malzeme(ayar), H = dch(ayar), N0 = dcl(ayar), L = [], P = {}, gc = E8 + '4.4.2.3(4)';
-  if (!a || (!sl && !sg)) return { liste: [eksik(N0 ? E2 + '9.5' : E8 + (H ? '5.5.3.3' : '5.4.3.3'), 'Birleşim', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
+  if (!a || (!sl && !sg)) return { liste: [eksik(N0 ? E2 + '9.5' : E8 + (H ? '5.5.3.3' : '5.4.3.3'), 'Kolon-kiriş birleşimi', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
   const Ks = sl && kiris.kapasite(sl.g, ayar, sl.u), Kg = sg && kiris.kapasite(sg.g, ayar, sg.u), yN = q => (q.g.yukler || []).filter(y => y.E && n0(y.N)).map(y => n0(y.N));
   const kolM = q => { const l = yN(q); let r = null; for (const n of l.length ? l : [0]) { const M = kolon.mrKolon(q.g, ayar, q.u, g.yon, n); if (!r || M < r.M) r = { M, N: n }; } return r; };
   const Ma = kolM(a), Mu = us ? kolM(us) : null, kM = Ma.M + (Mu ? Mu.M : 0), y1 = (Ks ? Ks.sagN.Mr : 0) + (Kg ? Kg.solP.Mr : 0), y2 = (Ks ? Ks.sagP.Mr : 0) + (Kg ? Kg.solN.Mr : 0), kr = Math.max(y1, y2); P.gk = { kolon: [Ma, Mu], y1, y2, kM, kat: 1.3 };
@@ -20,7 +21,7 @@ export function denetle(g, ayar, u) {
     const b0 = Math.min(o.A, o.B) * 10, md = E8 + (H ? '5.5.3.3' : '5.4.3.3(1)'), lim = H ? Math.min(b0 / 3, 125, 6 * cb) : Math.min(b0 / 2, 175, 8 * cb), sc = n0(a.g.sc) * 10, kus = !!g.kus;
     L.push(enCok(E8 + (kus ? '5.4.3.3(2)' : H ? '5.5.3.3(7)' : '5.4.3.3(1)'), 'Birleşimde etriye aralığı', sj, kus ? Math.min(2 * Math.min(lim, sc || lim), 150) : Math.min(lim, sc || lim), 'mm', { hesap: kus ? 'Dört yandan kuşatılmış: kritik bölge aralığının 2 katı, en çok 150 mm' : `Kolon kritik bölgesinden seyrek olamaz: min(${H ? 'b0/3; 125; 6dbL' : 'b0/2; 175; 8dbL'}; ${tr(sc, 0)} mm)` }));
     if (kus) L.push(sart(E8 + '5.4.3.3(2)', 'Kuşatılmışlık koşulu', bw >= 0.75 * W, `En dar kiriş ${tr(bw, 0)} cm, kolon genişliğinin 3/4’ü ${tr(0.75 * W, 1)} cm; öteki iki kirişi siz denetleyin`));
-    const hy = g.yon === 'h', ara = (hy ? n0(a.g.ny) : n0(a.g.nx)) - 2; L.push(enAz(E8 + '5.4.3.3(3)', 'Her yüzde köşeler arası düşey çubuk', ara, 1, 'adet'));
+    const hy = g.yon === 'h', ara = (hy ? n0(a.g.ny) : n0(a.g.nx)) - 2; L.push(enAz(E8 + '5.4.3.3(3)', 'Her yüzde köşeler arası düşey çubuk', ara, 1, ADET));
     if (H) {
       const Vk = n0(g.Vkol), Ve = 1.2 * As * m.fyd / 1e3 - Vk, hjc = C * 10 - 2 * (pp * 10 + ce) - cb, kd = (sl || sg), hjw = kh * 10 - 2 * (n0(kd.g.pp) * 10 + n0(kd.g.ce)) - Math.max(n0(kd.g.cu), n0(kd.g.ca)), Ag = o.b * o.h * 100, nd = q => q ? Math.max(0, Math.min(...(yN(q).length ? yN(q) : [0]))) * 1e3 / (Ag * m.fcd) : 0, nu = nd(us), na = nd(a), eta = 0.6 * (1 - m.fck / 250), Vr = (ic ? 1 : 0.8) * eta * m.fcd * Math.sqrt(Math.max(0, 1 - nu / eta)) * bj * 10 * hjc / 1e3;
       L.push(dayanim(E8 + '5.5.3.3(2)', `Düğüm kesmesi (${ic ? 'iç' : 'dış'} düğüm)`, Ve, Vr, 'kN', { hesap: `Vjhd = 1,2·${ic ? '(As1 + As2)' : 'As1'}·fyd − VC = 1,2·${tr(As, 0)}·${tr(m.fyd, 0)}/1000 − ${tr(Vk, 0)}; ${ic ? '' : '0,8·'}η·fcd·√(1 − νd/η)·bj·hjc, η = ${tr(eta, 3)}, νd = ${tr(nu, 2)}, bj = ${tr(bj, 1)}, hjc = ${tr(hjc / 10, 1)} cm` }));

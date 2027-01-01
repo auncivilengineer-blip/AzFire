@@ -1,16 +1,19 @@
 /* DXF çıktısı (AutoCAD R12 metin biçimi: bütün CAD programları açar). Çizimler gerçek ölçüdedir, 1 çizim birimi = 1 cm.
    Boykesit, plan ve açılım, 3B'deki aynı çubuk yollarının izdüşümüdür; burada yeniden hesap yapılmaz. */
+import { EN } from '../dil.js';
 import { kesimBoyu, pozHesap, metraj, SEKIL } from '../motor/cekirdek.js';
 import { TIP } from '../motor/eleman.js';
 import { etriyeYolu, cirozYolu, cemberYolu } from '../motor/yol.js';
 import { tr } from '../motor/bicim.js';
 
 // Katman adı, renk (ACI), çizgi türü
+const KAT_EN = { BETON: 'CONCRETE', BETON_KOMSU: 'CONCRETE_ADJ', DON_BOYUNA: 'REBAR_LONG', DON_FILIZ: 'REBAR_DOWEL', DON_ILAVE: 'REBAR_EXTRA', DON_GOVDE: 'REBAR_SIDE', DON_ETRIYE: 'REBAR_TIE', DON_CIROZ: 'REBAR_CROSSTIE', DON_YATAY: 'REBAR_HORIZ', DON_MONTAJ: 'REBAR_HANGER', DON_KOMSU: 'REBAR_ADJ', DON_PLAN_HEPSI: 'REBAR_PLAN_ALL', YAZI: 'TEXT', OLCU: 'DIM', CIZELGE: 'TABLE', BASLIK: 'TITLE' };
 export const KATMAN = {
   beton: ['BETON', 7], komsu: ['BETON_KOMSU', 8], boyuna: ['DON_BOYUNA', 1], filiz: ['DON_FILIZ', 6], ilave: ['DON_ILAVE', 30], govde: ['DON_GOVDE', 200],
   etriye: ['DON_ETRIYE', 3], ciroz: ['DON_CIROZ', 4], yatay: ['DON_YATAY', 5], montaj: ['DON_MONTAJ', 9], hayalet: ['DON_KOMSU', 8, 'DASHED'],
   hepsi: ['DON_PLAN_HEPSI', 8], yazi: ['YAZI', 7], olcu: ['OLCU', 2], cizelge: ['CIZELGE', 9], baslik: ['BASLIK', 7]
 };
+if (EN) for (const k in KATMAN) KATMAN[k][0] = KAT_EN[KATMAN[k][0]];
 const s2 = x => (Math.round(x * 1000) / 1000).toString();
 // Dosya Windows-1254 (Türkçe) kod sayfasıyla yazılır; kod sayfasında olmayan harf \U+XXXX olur. Ø, CAD'in kendi çap imidir.
 const C1254 = { ğ: 0xf0, Ğ: 0xd0, ı: 0xfd, İ: 0xdd, ş: 0xfe, Ş: 0xde, '–': 0x96, '—': 0x97, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '…': 0x85 }, YOK = new Set([0xf0, 0xd0, 0xfd, 0xdd, 0xfe, 0xde]);

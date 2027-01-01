@@ -1,4 +1,5 @@
 /* Kiriş: ACI 318-19 Bölüm 9, 18.3.2, 18.4.2, 18.6, 18.8, 22.5, 24, 25 */
+import { ADET } from '../../dil.js';
 import { enBuyukAra, alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { phiAci } from '../kesit.js';
@@ -24,7 +25,7 @@ export function denetle(g, ayar, u) {
   }
   /* Boyuna donatı */
   const b1 = A + (S ? '18.6.3.1' : I ? '18.4.2.1' : '18.3.2'), M = { solN: n0(g.Msol), solP: n0(g.Msolp), acP: n0(g.Mac), sagN: n0(g.Msag), sagP: n0(g.Msagp) };
-  L.push(enAz(b1, 'Altta sürekli çubuk', Math.round(n0(g.na)), 2, 'adet'), enAz(b1, 'Üstte sürekli çubuk', Math.round(n0(g.nu)), 2, 'adet'));
+  L.push(enAz(b1, 'Altta sürekli çubuk', Math.round(n0(g.na)), 2, ADET), enAz(b1, 'Üstte sürekli çubuk', Math.round(n0(g.nu)), 2, ADET));
   for (const [ad, x, k] of [['Sol mesnet', K.solN, 'solN'], ['Açıklık', K.acP, 'acP'], ['Sağ mesnet', K.sagN, 'sagN']]) {
     const am = asMin(m, bwm, x.d), fazla = !S && Math.abs(M[k]) > 0 && x.Mr >= 4 / 3 * Math.abs(M[k]);
     L.push(fazla && x.As < am ? bilgi(A + '9.6.1.3', ad + ' çekme donatısı', 'Hesapla gerekenin en az 4/3’ü konmuş; en az donatı aranmaz') : enAz(A + '9.6.1.2', ad + ' çekme donatısı', x.As, am, 'mm²', { hesap: `max(0,25√f'c; 1,4)·bw·d/fy, d = ${tr(x.d, 0)} mm` }));

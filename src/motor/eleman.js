@@ -3,6 +3,7 @@ import { kesimBoyu, pozHesap, metraj, dogrula, adetToplam, VARSAYILAN } from './
 import { denetimOzeti, n0 } from './bicim.js';
 import { etkinAyar, sistemUyumu } from './sismik.js';
 import { kodVars } from './alan.js';
+import { onEk } from './adlar.js';
 import { denetle } from './yonet.js';
 import * as kolon from './tipler/kolon.js';
 import * as kiris from './tipler/kiris.js';
@@ -15,15 +16,15 @@ import * as bagkirisi from './tipler/bagkirisi.js';
 import * as dugum from './tipler/dugum.js';
 
 export const TIP = {
-  kolon: { ad: 'Kolon', on: 'S', mod: kolon, imalat: 'Kolonlar', ne: 'Dikdörtgen ya da daire kesit, bindirme ya da manşon, sarılma bölgeleri' },
-  kiris: { ad: 'Kiriş', on: 'K', mod: kiris, imalat: 'Kirişler', ne: 'Dikdörtgen, T ya da L kesit, mesnet ilaveleri, gövde donatısı' },
-  perde: { ad: 'Perde', on: 'P', mod: perde, imalat: 'Perdeler', ne: 'Dikdörtgen kesit: uç bölgeleri, gövde donatısı, çirozlar' },
-  kperde: { ad: 'Kollu perde', on: 'PK', mod: kperde, imalat: 'Perdeler', ne: 'L, U, T, I ve kutu kesit tek parça: köşe bölgeleri, iki eksenli eğilme, iki yönde kesme' },
-  doseme: { ad: 'Döşeme', on: 'D', mod: doseme, imalat: 'Döşemeler', ne: 'Tek ve çift doğrultuda çalışan kirişli plak' },
-  temel: { ad: 'Tekil temel', on: 'T', mod: temel, imalat: 'Temeller', ne: 'Taban basıncı, zımbalama, eğilme, kayma' },
-  radye: { ad: 'Radye temel', on: 'R', mod: radye, imalat: 'Temeller', ne: 'Alt ve üst donatı, kolon altı zımbalama' },
-  bagkirisi: { ad: 'Bağ kirişi', on: 'BK', mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, depremde çekme ve basınç' },
-  dugum: { ad: 'Kolon–kiriş birleşimi', on: 'B', mod: dugum, imalat: '', sayimsiz: true, ne: 'Güçlü kolon koşulu ve birleşim kesmesi' }
+  kolon: { ad: 'Kolon', on: onEk('S'), mod: kolon, imalat: 'Kolonlar', ne: 'Dikdörtgen ya da daire kesit, bindirme ya da manşon, sarılma bölgeleri' },
+  kiris: { ad: 'Kiriş', on: onEk('K'), mod: kiris, imalat: 'Kirişler', ne: 'Dikdörtgen, T ya da L kesit, mesnet ilaveleri, gövde donatısı' },
+  perde: { ad: 'Perde', on: onEk('P'), mod: perde, imalat: 'Perdeler', ne: 'Dikdörtgen kesit: uç bölgeleri, gövde donatısı, çirozlar' },
+  kperde: { ad: 'Kollu perde', on: onEk('PK'), mod: kperde, imalat: 'Perdeler', ne: 'L, U, T, I ve kutu kesit tek parça: köşe bölgeleri, iki eksenli eğilme, iki yönde kesme' },
+  doseme: { ad: 'Döşeme', on: onEk('D'), mod: doseme, imalat: 'Döşemeler', ne: 'Tek ve çift doğrultuda çalışan kirişli plak' },
+  temel: { ad: 'Tekil temel', on: onEk('T'), mod: temel, imalat: 'Temeller', ne: 'Taban basıncı, zımbalama, eğilme, kayma' },
+  radye: { ad: 'Radye temel', on: onEk('R'), mod: radye, imalat: 'Temeller', ne: 'Alt ve üst donatı, kolon altı zımbalama' },
+  bagkirisi: { ad: 'Bağ kirişi', on: onEk('BK'), mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, depremde çekme ve basınç' },
+  dugum: { ad: 'Kolon–kiriş birleşimi', on: onEk('B'), mod: dugum, imalat: '', sayimsiz: true, ne: 'Güçlü kolon koşulu ve birleşim kesmesi' }
 };
 const kopya = x => JSON.parse(JSON.stringify(x));
 export const yeniG = (tip, ayar) => ({ ...kopya(TIP[tip].mod.varsayilan), ...kopya(kodVars(tip, ayar)) });

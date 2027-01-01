@@ -7,7 +7,7 @@ import { E2, E8, dcl, asMin, vrdc, cnom, sinirLd } from './ortak.js';
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), L = [], h = n0(g.h), bk = n0(g.bk), M = momentler(g, ayar, o), K = M.kisa, U = M.uzun, tek = M.tek, sr = { x: [g.sol, g.sag], y: [g.alt, g.ust] }, su = y => sr[y].map(v => v !== 'kenar'), nK = su(K).filter(Boolean).length;
-  L.push(enAz(E2 + '3.1.2', 'Beton sınıfı', m.fck, 12, 'MPa'), bilgi(E2 + '5.3.1', 'Çalışma biçimi', `ℓuzun/ℓkısa = ${tr(M.m, 2)}: ${tek ? 'bir' : 'iki'} doğrultuda çalışır, ${M.sinir}`));
+  L.push(enAz(E2 + '3.1.2', 'Beton sınıfı', m.fck, 12, 'MPa'), bilgi(E2 + '5.3.1', 'Çalışma biçimi', `ℓuzun/ℓkısa = ${tr(M.m, 2)}: ${tek ? 'bir doğrultuda çalışır' : 'iki doğrultuda çalışır'}, ${M.sinir}`));
   L.push(dcl(ayar) ? bilgi(E2 + '9.3', 'Kalınlık', `${tr(h * 10, 0)} mm; kesme donatısız plakta alt sınır yok`) : enAz(E8 + '5.10', 'Kalınlık', h * 10, 70, 'mm', { hesap: 'Rijit diyafram olarak çalışan dolu döşeme' }));
   const cap = Math.max(n0(g.cax), n0(g.cay), n0(g.cux), n0(g.cuy)); L.push(enAz(E2 + '4.4.1', 'Net beton örtüsü', n0(g.pp) * 10, cnom(cap, 10), 'mm', { hesap: 'cnom = max(φ; cmin,dur; 10) + 10; XC1, plak (S3)' }));
   const D = { x: { A: asM(n0(g.cax), n0(g.sax)), d: o.dax, s: n0(g.sax), c: n0(g.cax), U: asM(n0(g.cux), n0(g.sux)), du: o.dux, su: n0(g.sux) }, y: { A: asM(n0(g.cay), n0(g.say)), d: o.day, s: n0(g.say), c: n0(g.cay), U: asM(n0(g.cuy), n0(g.suy)), du: o.duy, su: n0(g.suy) } };

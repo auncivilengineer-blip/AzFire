@@ -3,6 +3,7 @@
    İç birim milimetre (tam sayı), kullanıcı ölçüleri santimetredir. */
 import { BIRIM, birim, bindirme, yukari } from './malzeme.js';
 import { kancaDuz } from './kural.js';
+import { EN } from '../dil.js';
 
 export const SEKIL = {
   DUZ:   { ad: 'Düz',            olcu: ['a'],           kisa: 'Düz çubuk' },
@@ -366,7 +367,8 @@ export function paketCoz(r, sureMs) {
 // "3,20" "3.20" "1.234,5" "1 200" biçimlerini okur; tam=true ise "1.200" bin iki yüzdür
 export function sayi(v, tam) {
   if (typeof v === 'number') return isFinite(v) ? v : NaN;
-  let s = String(v == null ? '' : v).trim().replace(/[ØøφΦ]/g, '').replace(/\s|\u00a0/g, '').replace(/(mm|cm|m|ad\.?|adet)$/i, '');
+  if (EN && /^\s*[-+−]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?\s*$/.test(v)) v = v.replace(/,/g, ''); // İngilizcede "1,200" bin iki yüzdür
+  let s = String(v == null ? '' : v).trim().replace(/[ØøφΦ]/g, '').replace(/\s|\u00a0/g, '').replace(/(mm|cm|m|ad\.?|adet|pcs)$/i, '');
   if (!s) return NaN;
   const v1 = s.lastIndexOf(','), n1 = s.lastIndexOf('.');
   if (v1 >= 0 && n1 >= 0) s = v1 > n1 ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
@@ -379,21 +381,21 @@ export function sutunTani(baslik) {
   const s = sade(baslik).replace(/\(.*?\)|\[.*?\]/g, '').trim();
   if (!s) return '';
   if (/^(a|b|c)$/.test(s)) return s;
-  if (/benzer|eleman (adedi|sayisi)|tekrar/.test(s)) return 'benzer';
-  if (/^(cap|ø|φ|fi|donati capi|cap mm|d)$|\bcap/.test(s)) return 'cap';
-  if (/adet|adedi|sayi/.test(s)) return 'adet';
-  if (/boy|uzunluk|^l$/.test(s)) return 'boy';
-  if (/sekil|form|tip/.test(s)) return 'sekil';
-  if (/^poz|^no$|poz no/.test(s)) return 'poz';
-  if (/^yer|aciklama|not|eleman/.test(s)) return 'not';
-  if (/imalat|yer|kat|mahal|grup/.test(s)) return 'imalat';
+  if (/benzer|eleman (adedi|sayisi)|tekrar|of (identical |similar )?(members|elements|units)|^(members|multiplier|repeat)$|identical|similar/.test(s)) return 'benzer';
+  if (/^(cap|ø|φ|fi|donati capi|cap mm|d|size|bar size|db)$|\bcap|\bdia/.test(s)) return 'cap';
+  if (/adet|adedi|sayi|quantity|number of|no\.? of|^(qty|pcs|pieces|count|bars)\b/.test(s)) return 'adet';
+  if (/boy|uzunluk|^l$|length/.test(s)) return 'boy';
+  if (/sekil|form|tip|shape/.test(s)) return 'sekil';
+  if (/^poz|^no$|poz no|\bmark\b/.test(s)) return 'poz';
+  if (/^yer|aciklama|not|eleman|description|remark|member|location/.test(s)) return 'not';
+  if (/imalat|yer|kat|mahal|grup|group|story|storey|floor|level/.test(s)) return 'imalat';
   return '';
 }
 function sekilTani(v) {
   const s = sade(v);
   if (SEKIL[String(v).trim().toUpperCase()]) return String(v).trim().toUpperCase();
-  if (/cember|daire/.test(s)) return 'CEMBER'; if (/etriye/.test(s)) return 'ETR'; if (/ciroz/.test(s)) return 'CIROZ';
-  if (/^u|cift/.test(s)) return 'U'; if (/^l|gonye/.test(s)) return 'L'; if (/ozel/.test(s)) return 'OZEL';
+  if (/cember|daire|circular|ring/.test(s)) return 'CEMBER'; if (/ciroz|cross ?tie/.test(s)) return 'CIROZ'; if (/etriye|stirrup|hoop|\btie/.test(s)) return 'ETR';
+  if (/^u|cift/.test(s)) return 'U'; if (/^l|gonye/.test(s)) return 'L'; if (/ozel|special|custom/.test(s)) return 'OZEL';
   return 'DUZ';
 }
 export function metniAyir(t) {

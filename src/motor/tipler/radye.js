@@ -1,5 +1,5 @@
 /* Radye (kirişsiz plak temel): TS 500 10.4, 11.4.5, 8.3; TBDY 7.11.8 */
-import { takim, malzeme, alan, ucGonye, n0, tr } from './ortak.js';
+import { ad1, takim, malzeme, alan, ucGonye, n0, tr } from './ortak.js';
 import { bindirme, kenet } from '../malzeme.js';
 import { gonyeliYol, dagit } from '../yol.js';
 import { enAz, enCok, dayanim, bilgi, uyari, eksik } from '../bicim.js';
@@ -42,7 +42,7 @@ export function uret(g, ayar) {
       // Yan yana iki bölgenin ortak kenarına düşen çubuk bir kez konur
       yl = (yr.length ? yr : [q]).filter(t => !(Math.min(Math.abs(t - w0), Math.abs(t - w1)) < 1 && kon.some(k => k[0] === b.yer && Math.abs(k[1] - t) < 1 && k[2] < s0 + 1 && k[3] > s1 - 1))), z = al ? pp + (dx ? 0 : ax / 10) : h - pp - (dx ? 0 : ux / 10), D = dx ? X : Y;
     if (!yl.length) continue; yl.forEach(t => kon.push([b.yer, t, s0, s1]));
-    T.push(takim('ilave', `${al ? 'alt' : 'üst'} ${b.yer[1]} ilave`, c, 'DUZ', [s1 - s0], [[gonyeliYol(dx ? [s0, 0, z] : [0, s0, z], D, al ? U : A, s1 - s0, 0, 0, c, ayar)]], yl.map(t => dx ? [0, t, 0, 0] : [t, 0, 0, 0])));
+    T.push(takim('ilave', `${ad1(al ? 'alt' : 'üst')} ${b.yer[1]} ilave`, c, 'DUZ', [s1 - s0], [[gonyeliYol(dx ? [s0, 0, z] : [0, s0, z], D, al ? U : A, s1 - s0, 0, 0, c, ayar)]], yl.map(t => dx ? [0, t, 0, 0] : [t, 0, 0, 0])));
   }
   const govde = [{ tip: 'kutu', x: 0, y: 0, z: 0, dx: Lx, dy: Ly, dz: h }];
   (g.kolonlar || []).slice(0, 4).forEach((c, i) => { const c1 = n0(c.c1), c2 = n0(c.c2), px = c.konum === 'ic' ? Lx / 2 : c.konum === 'kenar' ? Lx / 2 : c1 / 2, py = c.konum === 'ic' ? Ly / 2 : c2 / 2; govde.push({ tip: 'kutu', komsu: true, x: px - c1 / 2, y: py - c2 / 2, z: h, dx: c1, dy: c2, dz: 80 }); });

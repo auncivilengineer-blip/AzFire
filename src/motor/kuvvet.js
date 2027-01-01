@@ -19,8 +19,8 @@ function tani(b, tepki) {
   if (/^(story|storey|kat|level|floor)( adi| name)?$/.test(s)) return 'kat';
   if (/case ?type|yuk turu|durum turu/.test(s)) return 'tur';
   if (/step ?type|^adim/.test(s)) return 'adim';
-  if (/output ?case|combo|load ?case|load combination|kombinasyon|birlesim|yukleme|^(case|lc|load|yuk)$/.test(s)) return 'ad';
-  if (/^(station|location|konum|kesit yeri|yer|mesafe|distance|uc|section)$/.test(s)) return 'kon';
+  if (/output ?case|combo|load ?case|combination|kombinasyon|birlesim|yukleme|^(case|lc|load|yuk)$/.test(s)) return 'ad';
+  if (/^(station|location|konum|kesit yeri|yer|mesafe|distance|uc|section( location)?)$/.test(s)) return 'kon';
   if (/^(column|beam|pier|frame|joint|label|element|eleman|eleman adi|eleman no|kolon|kiris|perde|temel|member|object|node|dugum|point|ad|name|wall)$/.test(s)) return 'el';
   if (/^(deprem|seismic|e)$/.test(s)) return 'E';
   if (/^(p|n|nd|ned|pu|axial|fz|eksenel( kuvvet| yuk)?|normal( kuvvet)?)$/.test(s)) return 'N';

@@ -1,3 +1,4 @@
+import { DIL } from '../dil.js';
 import { useState, useEffect } from 'preact/hooks';
 import { kullan, ui, git, pozEkle, pozDegis, degistir } from '../ui/depo.js';
 import * as A from '../motor/cekirdek.js';
@@ -37,7 +38,7 @@ function Elle({ l, D, P }) {
 }
 export default function Donati() {
   const { D, P } = kullan(), [ara, setAra] = useState(''), [sim, setSim] = useState(''), [al, setAl] = useState(false), im = [...new Set(P.pozlar.map(p => p.imalat || 'Genel'))], k = ara.trim().toLocaleLowerCase('tr');
-  const l = P.pozlar.filter(p => (!sim || (p.imalat || 'Genel') === sim) && (!k || [p.poz, p.not, p.imalat, 'ø' + p.cap].join(' ').toLocaleLowerCase('tr').includes(k))), otomatik = l.filter(p => !p.elle), gr = im.map(i => [i, otomatik.filter(p => (p.imalat || 'Genel') === i)]).filter(x => x[1].length), kg = p => A.dogrula(p).length ? 0 : A.pozHesap(p, P.ayar).netKg, top = l.reduce((t, p) => t + kg(p), 0);
+  const l = P.pozlar.filter(p => (!sim || (p.imalat || 'Genel') === sim) && (!k || [p.poz, p.not, p.imalat, 'ø' + p.cap].join(' ').toLocaleLowerCase(DIL).includes(k))), otomatik = l.filter(p => !p.elle), gr = im.map(i => [i, otomatik.filter(p => (p.imalat || 'Genel') === i)]).filter(x => x[1].length), kg = p => A.dogrula(p).length ? 0 : A.pozHesap(p, P.ayar).netKg, top = l.reduce((t, p) => t + kg(p), 0);
   return <><header class="sbas"><div><h1>Donatı listesi</h1><p>Aynı çap, şekil ve ölçüdeki çubuklar aynı poz numarasını alır. Ölçüler dıştan dışa, cm.</p></div><div class="ara1"><button onClick={() => setAl(true)}><Ikon ad="ac" b={18} />Excel’den al</button><button disabled={!l.length} onClick={() => yazdir(<Bukum D={D} P={P} l={l} />, 'bukum-listesi')}><Ikon ad="yazdir" b={18} />Büküm listesi</button><button class="ana" onClick={excelVer}><Ikon ad="indir" b={18} />Excel’e aktar</button></div></header>
     <div class="yig">{P.fazla.length > 0 && <div class="not uyari"><DurumSim d="uyari" /><div><b>Kesilmiş ama artık projede olmayan donatı var.</b> {P.fazla.slice(0, 5).map(f => `${f.ad}: ${tr(f.adet, 0)} adet`).join('; ')}{P.fazla.length > 5 ? ' …' : ''}. Ölçü değiştiyse kesilen parçaları yeni ölçüyle karşılaştırın.</div></div>}
       <div class="ara0"><div class="suz"><input type="search" aria-label="Ara" placeholder="Poz, yer ya da çap ara" value={ara} onInput={e => setAra(e.currentTarget.value)} />{im.length > 1 && <Secim ad="İmalat" v={sim} l={[['', 'Bütün imalatlar'], ...im.map(i => [i, i])]} onV={setSim} />}</div><b>{tr(l.length, 0)} satır, {ton(top)} ton</b></div>

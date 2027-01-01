@@ -1,4 +1,5 @@
 /* Perde: TBDY 2018 7.6 (yüksek), 7.10 (sınırlı) */
+import { ADET } from '../../dil.js';
 import { takim, secAra, enBuyukAra, malzeme, alan, n0, tr } from './ortak.js';
 import { bindirme, kenet } from '../malzeme.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, dagit } from '../yol.js';
@@ -26,9 +27,9 @@ export const alanlar = [
     { k: 'tamam', ad: 'Depremin tamamını perdeler taşıyor', t: 'anahtar', ip: 'βv = 1,0' }, { k: 'k714', ad: 'Denk. 7.14 sağlanıyor', t: 'anahtar', ip: 'ΣAg/ΣAp ≥ 0,002 ve Vt/ΣAg ≤ 0,5fctd' }
   ]],
   ['Uç bölgesi', [
-    { k: 'lu', ad: 'Uç bölgesi boyu ℓu', b: 'cm' }, { k: 'nu', ad: 'Bir uçta düşey çubuk', b: 'adet', ip: 'İki yüze eşit dağıtılır' }, { k: 'cu', ad: 'Çap', t: 'cap', en: 14 },
+    { k: 'lu', ad: 'Uç bölgesi boyu ℓu', b: 'cm' }, { k: 'nu', ad: 'Bir uçta düşey çubuk', b: ADET, ip: 'İki yüze eşit dağıtılır' }, { k: 'cu', ad: 'Çap', t: 'cap', en: 14 },
     { k: 'ekTip', ad: 'Uç bölgesi çubuklarının eki', t: 'secim', s: [['bindirme', 'Kat hizasında bindirme'], ['manson', 'Manşon']], kosul: (g, ayar) => kod(ayar) !== 'tr' },
-    { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 'se', ad: 'Etriye aralığı', b: 'cm' }, { k: 'cuc', ad: 'Bir uçta çiroz', b: 'adet' }
+    { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 'se', ad: 'Etriye aralığı', b: 'cm' }, { k: 'cuc', ad: 'Bir uçta çiroz', b: ADET }
   ]],
   ['Gövde', [
     { k: 'cd', ad: 'Düşey çap', t: 'cap', ince: true }, { k: 'sd', ad: 'Düşey aralık', b: 'cm' }, { k: 'cy', ad: 'Yatay çap', t: 'cap', ince: true }, { k: 'sy', ad: 'Yatay aralık', b: 'cm' },

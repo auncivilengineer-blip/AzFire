@@ -7,10 +7,12 @@ import './stil/tanitim.css';
 import './stil/sayfa.css';
 import './stil/baski.css';
 import { kullan, nerede, git, geriAl, yinele, ayarla, ornekAc, binaAc, yeniProje, projeAc, proje } from './ui/depo.js';
+import { EN } from './dil.js';
 import { Ikon, Haberci, bildir, sor, Pencere } from './ui/parcalar.jsx';
 import { yukle } from './motor/proje.js';
 import { ver, dosyaSec, dosyaAd } from './cikti/dosya.js';
 import { Marka } from './ui/Marka.jsx';
+import { DilSec } from './ui/KodSec.jsx';
 import Tanitim from './sayfa/Tanitim.jsx';
 import Genel from './sayfa/Genel.jsx';
 import Elemanlar from './sayfa/Elemanlar.jsx';
@@ -24,7 +26,7 @@ import Yonetmelik from './sayfa/Yonetmelik.jsx';
 import Kilavuz from './sayfa/Kilavuz.jsx';
 import Ayarlar from './sayfa/Ayarlar.jsx';
 
-const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], deprem: ['Deprem', Deprem], donati: ['Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
+const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], deprem: ['Deprem', Deprem], donati: [EN ? 'Rebar' : 'Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
 
 export const kaydet = () => ver(dosyaAd('.azfire.json'), new Blob([JSON.stringify(proje())], { type: 'application/json' }));
 export const ac = () => dosyaSec('.json', async f => { try { projeAc(yukle(await f.text())); git('genel'); bildir('Proje açıldı.'); } catch (e) { bildir(e instanceof SyntaxError ? 'Dosya okunamadı. AzFire’dan kaydedilmiş .azfire.json dosyasını seçin.' : e.message); } });
@@ -53,7 +55,7 @@ function Kabuk() {
     <header class="ust"><button class="marka" onClick={() => git('tanitim')} aria-label="AzFire tanıtım sayfası"><Marka />AzFire</button>
       <input class="pad" value={D.ayar.proje} placeholder="Proje adı" aria-label="Proje adı" maxLength="80" onInput={e => ayarla('proje', e.currentTarget.value)} />
       {ornek && <span class="ornk">Örnek proje</span>}{!kayitli && <span class="ornk uy">Tarayıcı saklamıyor, dosyaya kaydedin</span>}
-      <div class="sag ara1"><button class="yalin kare" disabled={!geri} onClick={geriAl} aria-label="Geri al" title="Geri al (Ctrl+Z)"><Ikon ad="geri" /></button><button class="yalin kare" disabled={!ileri} onClick={yinele} aria-label="Yinele" title="Yinele (Ctrl+Y)"><Ikon ad="ileri" /></button><button onClick={() => setDos(true)}><Ikon ad="dosya" b={18} />Dosya</button></div></header>
+      <div class="sag ara1"><DilSec /><button class="yalin kare" disabled={!geri} onClick={geriAl} aria-label="Geri al" title="Geri al (Ctrl+Z)"><Ikon ad="geri" /></button><button class="yalin kare" disabled={!ileri} onClick={yinele} aria-label="Yinele" title="Yinele (Ctrl+Y)"><Ikon ad="ileri" /></button><button onClick={() => setDos(true)}><Ikon ad="dosya" b={18} />Dosya</button></div></header>
     <nav class="ray" aria-label="Bölümler">{Object.entries(SAYFA).map(([k, [ad, , ik]]) => <a key={k} href={'#' + k} aria-current={k === s ? 'page' : undefined} onClick={e => { e.preventDefault(); git(k); }}><Ikon ad={ik || k} b={22} />{ad}</a>)}</nav>
     <main id="icerik" tabIndex="-1" class={'sy-' + s}><S key={s} /></main>
     {dos && <DosyaP kapat={() => setDos(false)} ornek={ornek} />}<Haberci /></div>;

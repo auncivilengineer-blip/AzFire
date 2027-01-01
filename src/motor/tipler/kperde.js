@@ -1,5 +1,6 @@
 /* Kollu perde: L ve U (C) kesit, tek kesit olarak (TBDY 2018 4.5.3.5, 7.6, 7.10)
    Eksenler: x gövde boyunca, y kollar boyunca; başlangıç gövdenin sol dış köşesi. Ölçüler cm. */
+import { ADET, EN, kucuk } from '../../dil.js';
 import { takim, secAra, enBuyukAra, malzeme, alan, n0, tr, yuvUst } from './ortak.js';
 import { bindirme, kenet } from '../malzeme.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir } from '../yol.js';
@@ -32,11 +33,11 @@ export const alanlar = [
     { k: 'tamam', ad: 'Depremin tamamını perdeler taşıyor', t: 'anahtar', ip: 'βv = 1,0' }, { k: 'k714', ad: 'Denk. 7.14 sağlanıyor', t: 'anahtar', ip: 'ΣAg/ΣAp ≥ 0,002 ve Vt/ΣAg ≤ 0,5fctd' }
   ]],
   ['Köşe ve serbest uç bölgeleri', [
-    { k: 'ek', ad: 'Köşeden kola uzama', b: 'cm', ip: 'Karşı perdenin iç yüzünden' }, { k: 'nek', ad: 'Uzamada çubuk sırası', b: 'adet', ip: 'Köşede ayrıca 4 çubuk' }, { k: 'lu', ad: 'Serbest uç boyu ℓu', b: 'cm' }, { k: 'nu', ad: 'Serbest uçta düşey çubuk', b: 'adet' }, { k: 'cu', ad: 'Çap', t: 'cap', en: 14 },
+    { k: 'ek', ad: 'Köşeden kola uzama', b: 'cm', ip: 'Karşı perdenin iç yüzünden' }, { k: 'nek', ad: 'Uzamada çubuk sırası', b: ADET, ip: 'Köşede ayrıca 4 çubuk' }, { k: 'lu', ad: 'Serbest uç boyu ℓu', b: 'cm' }, { k: 'nu', ad: 'Serbest uçta düşey çubuk', b: ADET }, { k: 'cu', ad: 'Çap', t: 'cap', en: 14 },
     { k: 'ekTip', ad: 'Uç bölgesi çubuklarının eki', t: 'secim', s: [['bindirme', 'Kat hizasında bindirme'], ['manson', 'Manşon']], kosul: (g, ayar) => kod(ayar) !== 'tr' },
-    { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 'se', ad: 'Etriye aralığı', b: 'cm' }, { k: 'cuc', ad: 'Serbest uçta çiroz', b: 'adet' }
+    { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 'se', ad: 'Etriye aralığı', b: 'cm' }, { k: 'cuc', ad: 'Serbest uçta çiroz', b: ADET }
   ]],
-  ['Gövde donatısı', [
+  ['Gövde ızgarası', [
     { k: 'cd', ad: 'Düşey çap', t: 'cap', ince: true }, { k: 'sd', ad: 'Düşey aralık', b: 'cm' }, { k: 'cy', ad: 'Yatay çap', t: 'cap', ince: true }, { k: 'sy', ad: 'Yatay aralık', b: 'cm' },
     { k: 'cc', ad: 'Çiroz çapı', t: 'cap', ince: true }, { k: 'cm2', ad: 'Çiroz', b: 'adet/m²' }
   ]],
@@ -53,7 +54,7 @@ export const alanlar = [
 function kollar(g) {
   const Lg = n0(g.Lg), bg = n0(g.bg), bk = n0(g.bk), Lk = n0(g.Lk), Lk2 = ikiKol(g) && n0(g.Lk2) || Lk, ek = n0(g.ek), lu = n0(g.lu), sek = sekli(g), bas = basli(g), cift = sek === 'U' || sek === 'I' || sek === 'kutu', yo = bas ? Math.max(Lk, Lk2) / 2 : bg / 2;
   const kol = (i, L) => ({
-    ad: (bas ? 'başlık' : 'kol'), y: true, L, b: bk, kar: bg, uc: bas ? ['serbest', 'serbest'] : ['kose', sek === 'kutu' ? 'kose' : 'serbest'], dug: bas ? [i] : [i, i + 2],
+    ad: (bas ? 'başlık' : EN ? 'leg' : 'kol'), y: true, L, b: bk, kar: bg, uc: bas ? ['serbest', 'serbest'] : ['kose', sek === 'kutu' ? 'kose' : 'serbest'], dug: bas ? [i] : [i, i + 2],
     f: i ? (s, t) => [Lg - bk / 2 + t, (bas ? yo - L / 2 : 0) + s] : (s, t) => [bk / 2 - t, (bas ? yo - L / 2 : 0) + s]
   });
   const L = [{ ad: 'gövde', L: Lg, b: bg, kar: bk, uc: ['kose', cift ? 'kose' : 'serbest'], dug: [0, 1], f: (s, t) => [s, yo - t] }, kol(0, Lk), ...(cift ? [kol(1, Lk2)] : [])];
@@ -92,7 +93,7 @@ const ekler = (g, ayar) => {
 };
 
 export function uret(g, ayar, ctx) {
-  const K = kollar(g), P = cokgenYap(g), bosluk = boslukYap(g), bas = basli(g), BL = bas ? 'birleşim' : 'köşe', H = n0(g.H), pp = n0(g.pp), hp = n0(g.hp) || 14, cu = n0(g.cu), cd = n0(g.cd), cy = n0(g.cy), ce = n0(g.ce), cc = n0(g.cc) || 8, ek = n0(g.ek), lu = n0(g.lu), T = [];
+  const K = kollar(g), P = cokgenYap(g), bosluk = boslukYap(g), bas = basli(g), H = n0(g.H), pp = n0(g.pp), hp = n0(g.hp) || 14, cu = n0(g.cu), cd = n0(g.cd), cy = n0(g.cy), ce = n0(g.ce), cc = n0(g.cc) || 8, ek = n0(g.ek), lu = n0(g.lu), T = [];
   if (K.some(k => !(k.b > 2 * pp + 6) || !k.sig) || !(H > 0) || ek < 0) throw new Error('Köşe ve uç bölgeleri kola sığmıyor');
   const se = n0(g.se) || 10, sd = n0(g.sd) || 25, sy = n0(g.sy) || 25, fe = ce / 10, dis = Math.max(fe, cy / 10), o = pp + dis + cu / 20, nk = Math.max(2, Math.round(n0(g.nu) / 2)), nek = Math.max(1, Math.round(n0(g.nek)));
   const tamCek = ekAyar(g, ayar).tam, kendi = ekler(g, ayar), altE = altBul(g, ctx, 'kperde'), en = (l, i) => Math.max(kendi[i], ...l.map(e => ekler(e.g, ayar)[i])), [l0u, l0d] = [0, 1].map(i => en(altE ? [altE] : [], i)), [usu, usd] = [0, 1].map(i => en((ctx && ctx.ust) || [], i));
@@ -151,10 +152,10 @@ export function uret(g, ayar, ctx) {
   const nE = Math.ceil(H / se - 1e-9), tBoy = ht ? Math.min(Math.max(30, ...K.map(k => k.b)), ht - 10) : 0, nT = Math.ceil(tBoy / se - 1e-9), ez = [...Array.from({ length: nT }, (_, i) => -5 - i * tBoy / nT), ...Array.from({ length: nE }, (_, i) => (i + 0.5) * H / nE)], et = [], ci = [];
   K.forEach(k => k.blg.forEach(z => {
     const bir = z.tip !== 'serbest', A = z.tip === 'ara' ? z.b - z.a : z.tip === 'tam' ? k.L - 2 * pp : z.b - z.a - pp, B = k.b - 2 * pp, sm = z.tip === 'ara' || z.tip === 'tam' ? k.L / 2 : z.j ? k.L - pp - A / 2 : pp + A / 2, m = k.f(sm, 0), yol = y => cevir(etriyeYolu(A, B, ce, ayar), (x, t, z) => { const q = k.f(sm + y * x, y * t); return [q[0] - m[0], q[1] - m[1], z]; });
-    T.push(takim('etriye', bir ? BL + ' etriyesi' : 'uç bölgesi etriyesi', ce, 'ETR', [A, B], [[yol(1)], [yol(-1)]], ez.map((h, n) => [m[0], m[1], h + (k.y && bir ? 2.15 * fe : 0), n % 2])));
+    T.push(takim('etriye', bir ? bas ? 'birleşim etriyesi' : 'köşe etriyesi' : 'uç bölgesi etriyesi', ce, 'ETR', [A, B], [[yol(1)], [yol(-1)]], ez.map((h, n) => [m[0], m[1], h + (k.y && bir ? 2.15 * fe : 0), n % 2])));
     et.push({ a: Math.abs(k.ds[0]) > .5 ? A : B, b: Math.abs(k.ds[0]) > .5 ? B : A, x: m[0], y: m[1], cap: ce });
     const ara = z.tip === 'serbest' ? secAra(nk - 2, n0(g.cuc)).map(n => z.sira[n + 1]) : z.sira.slice(0, z.tip === 'kose' ? -1 : -2), cb = B + 2 * fe; z.cir = ara; z.A = A;
-    if (ara.length) { const y = cevir(cirozYolu(cb, ce, ayar), (x, t, z) => { const q = k.f(t, x), c = k.f(0, 0); return [q[0] - c[0], q[1] - c[1], z]; }); T.push(takim('ciroz', bir ? BL + ' çirozu' : 'uç bölgesi çirozu', ce, 'CIROZ', [cb], [[y]], ez.flatMap(h => ara.map(s => [...k.f(s + cu / 20 + fe / 2, 0), h + fe * (bir ? 3.3 : 1.2), 0])))); }
+    if (ara.length) { const y = cevir(cirozYolu(cb, ce, ayar), (x, t, z) => { const q = k.f(t, x), c = k.f(0, 0); return [q[0] - c[0], q[1] - c[1], z]; }); T.push(takim('ciroz', bir ? bas ? 'birleşim çirozu' : 'köşe çirozu' : 'uç bölgesi çirozu', ce, 'CIROZ', [cb], [[y]], ez.flatMap(h => ara.map(s => [...k.f(s + cu / 20 + fe / 2, 0), h + fe * (bir ? 3.3 : 1.2), 0])))); }
     for (const s of ara) { const p = k.f(s, -B / 2), q = k.f(s, B / 2); ci.push({ x1: Math.min(p[0], q[0]), x2: Math.max(p[0], q[0]), y1: Math.min(p[1], q[1]), y2: Math.max(p[1], q[1]), cap: ce }); }
   }));
   K.forEach(k => {
@@ -204,7 +205,7 @@ export function denetle(g, ayar, u, ctx) {
   const uzun = Math.max(...K.map(k => k.L)), Hcr = Math.min(2 * uzun, Math.max(uzun, Hw / 6)), nar = K.filter(narin), luG = k => krit(k) ? Math.max(0.2 * k.L, 2 * k.b) : narin(k) ? Math.max(0.1 * k.L, k.b) : 0;
   if (nar.length) L.push(bilgi(md('7.6.2.2'), 'Kritik perde yüksekliği Hcr', `max(ℓw; Hw/6) = ${tr(Hcr, 0)} cm (en çok 2ℓw), en uzun perde parçasına göre`)); else L.push(bilgi(md('7.6.2.1'), 'Uç bölgesi', 'Hw/ℓw ≤ 2: uç bölgesi zorunlu değil, gövde donatısı kuralı tüm kesite uygulanır'));
   const roM = k => krit(k) ? 0.002 : 0.001, e5 = md('7.6.5.1'), e2 = md('7.6.5.2'), toplam = l => l.reduce((t, c) => t + alan(c.cap), 0);
-  const BL = o.bas ? 'Birleşim' : 'Köşe', bl = BL.toLocaleLowerCase('tr');
+  const BL = o.bas ? 'Kol birleşimi' : 'Köşe', bl = kucuk(BL);
   for (const k of yatayLar) {
     if (k.es) continue; const cift = [K[0], k].filter(narin); if (!cift.length) continue;
     const d = k.dug[0], ort = k.blg.find(z => z.tip === 'ara' || z.tip === 'tam'), ek = K[2] && !K[2].es ? (d ? ', sağ ' : ', sol ') + bl : '', bo = ort ? ort.tip === 'tam' ? k.L * k.b + o.ek * K[0].b : K[0].b * k.b + o.ek * (K[0].b + 2 * k.b) : K[0].b * k.b + o.ek * (K[0].b + k.b), gA = Math.max(...cift.map(q => luG(q) * q.b)), As = toplam(o.cubuk.filter(c => c.dug === d)), gS = Math.max(...cift.map(q => roM(q) * q.L * q.b * 100));
@@ -277,7 +278,7 @@ export function denetle(g, ayar, u, ctx) {
         if (Vd > Ve) { Ve = Vd; ac += `; çözümlemedeki Vd = ${tr(Vd, 0)} kN daha büyük, o kullanıldı`; }
       }
       const Ach = parca.reduce((t, p) => t + p.L * p.b * 100, 0), Vr = parca.reduce((t, p) => t + p.L * p.b * 100 * (0.65 * m.fctd + rY(p) * m.fywd), 0) / 1e3, us = g.bagK ? 0.65 : 0.85;
-      L.push(dayanim(md('7.6.7.1'), 'Kesme dayanımı' + yn, Ve, Vr, 'kN', { hesap: `${ac}; Ach = ${(parca.length > 1 ? 'iki ' : '') + (e === 'x' ? 'gövde' : o.bas ? 'başlık' : 'kol')} ${tr(Ach / 100, 0)} cm², Vr = Ach(0,65fctd + ρsh·fywd)` }), dayanim(md('7.6.7.1'), `Gövde ezilmesi ${tr(us, 2)}·Ach·√fck` + yn, Ve, us * Ach * Math.sqrt(m.fck) / 1e3, 'kN'));
+      L.push(dayanim(md('7.6.7.1'), 'Kesme dayanımı' + yn, Ve, Vr, 'kN', { hesap: `${ac}; Ach = ${parca.length > 1 ? e === 'x' ? 'iki gövde' : o.bas ? 'iki başlık' : 'iki kol' : e === 'x' ? 'gövde' : o.bas ? 'başlık' : 'tek kol'} ${tr(Ach / 100, 0)} cm², Vr = Ach(0,65fctd + ρsh·fywd)` }), dayanim(md('7.6.7.1'), `Gövde ezilmesi ${tr(us, 2)}·Ach·√fck` + yn, Ve, us * Ach * Math.sqrt(m.fck) / 1e3, 'kN'));
       const As0 = toplam(o.cubuk.filter(c => parca.some(p => icinde(p, c)))); let sur = null;
       for (const y of yk) { const V = Ve * Math.abs(n0(y['V' + e])) / Vd, ck = Math.max(0, -n0(y.N)); if (!V) continue; const As = As0 * Math.max(0, 1 - ck * 1e3 / m.fyd / k.As), Vs = Math.min(m.fctd * Ach + As * Math.min(m.fyd, 500), 0.2 * m.fck * Ach, (3.3 + 0.08 * m.fck) * Ach) / 1e3; if (!sur || V / Vs > sur.V / sur.Vs) sur = { V, Vs, ck, ad: y.ad }; }
       if (sur) L.push(dayanim(md('7.6.7.2'), 'Kesme sürtünmesi, yatay derz' + yn, sur.V, sur.Vs, 'kN', { hesap: `fctd·Ac + μ·As·fyd, yalnız bu yöndeki perde parçaları, μ = 1,0${sur.ck ? `; ${sur.ad} birleşimindeki çekmeyi karşılayan donatı düşüldü (TS 500 8.1.7)` : ''}` }));

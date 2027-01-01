@@ -69,3 +69,5 @@ fieldset { border: 0; padding: 14px 0 18px; margin: 0; border-bottom: 1px solid 
 .ikili.dortlu { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 12px; }
 .kisa { max-height: 220px; overflow-y: auto; } .kvt td { vertical-align: top; } .kvt td > small { display: block; color: var(--soluk); } .kvt select { min-width: 96px; }
 .ckp { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .ckp > button { min-height: 30px; padding: 2px 8px; font-size: 13px; gap: 6px; } .ckp > select { width: auto; max-width: 190px; }
+
+.dilsec { font-size: 14px; white-space: nowrap; }

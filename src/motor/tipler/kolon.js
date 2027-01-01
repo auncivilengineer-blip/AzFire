@@ -1,4 +1,5 @@
 /* Kolon: TBDY 2018 7.3 (yüksek), 7.7 (sınırlı), TS 500 7.4–7.6, 8.1 */
+import { ADET } from '../../dil.js';
 import { bindirme } from '../malzeme.js';
 import { kod, kolonSarilma } from '../kural.js';
 import { takim, secAra, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, cm, mm, kn, knm, yuvUst } from './ortak.js';
@@ -33,15 +34,15 @@ export const alanlar = [
     { k: 'kx', ad: 'Eksen kaçıklığı, b yönü', b: 'cm', kosul: g => g.alt && g.konum !== 'temel', ip: 'Alttaki kolonun eksenine göre' }, { k: 'ky', ad: 'Eksen kaçıklığı, h yönü', b: 'cm', kosul: g => g.alt && g.konum !== 'temel' }
   ]],
   ['Boyuna donatı', [
-    { k: 'nx', ad: 'b yüzünde çubuk', b: 'adet', kosul: dik, ip: 'Köşeler dahil' }, { k: 'ny', ad: 'h yüzünde çubuk', b: 'adet', kosul: dik, ip: 'Köşeler dahil' },
-    { k: 'n', ad: 'Çubuk sayısı', b: 'adet', kosul: dai },
+    { k: 'nx', ad: 'b yüzünde çubuk', b: ADET, kosul: dik, ip: 'Köşeler dahil' }, { k: 'ny', ad: 'h yüzünde çubuk', b: ADET, kosul: dik, ip: 'Köşeler dahil' },
+    { k: 'n', ad: 'Çubuk sayısı', b: ADET, kosul: dai },
     { k: 'cb', ad: 'Çap', t: 'cap', en: 14 },
     { k: 'ekTip', ad: 'Ek türü', t: 'secim', s: [['bindirme', 'Bindirme, orta üçte birde'], ['manson', 'Manşon']] },
     { k: 'l0', ad: 'Bindirme boyu', b: 'cm', yer: 'otomatik', kosul: g => g.ekTip !== 'manson' }
   ]],
   ['Enine donatı', [
     { k: 'ce', ad: 'Çap', t: 'cap', ince: true },
-    { k: 'cx', ad: 'b’ye paralel çiroz', b: 'adet', kosul: dik }, { k: 'cy', ad: 'h’ye paralel çiroz', b: 'adet', kosul: dik },
+    { k: 'cx', ad: 'b’ye paralel çiroz', b: ADET, kosul: dik }, { k: 'cy', ad: 'h’ye paralel çiroz', b: ADET, kosul: dik },
     { k: 'sc', ad: 'Sarılma bölgesi aralığı', b: 'cm' }, { k: 'so', ad: 'Orta bölge aralığı', b: 'cm' }, { k: 'sj', ad: 'Birleşim bölgesi aralığı', b: 'cm' },
     { k: 'kisa', ad: 'Kısa kolon', t: 'anahtar', ip: 'Tüm boy sarılma bölgesi sayılır' }
   ]],
@@ -183,7 +184,7 @@ export function denetle(g, ayar, u, ctx) {
   const b1 = md('7.3.2.1', '7.7.2');
   L.push(enAz(b1, 'Boyuna donatı oranı', ro, 1, '%', { hesap: `ρ = ${o.n}·${tr(alan(cb), 0)} / ${tr(Ac, 0)} = %${tr(ro, 2)}` }), enCok(b1, 'Boyuna donatı oranı', ro, 4, '%'));
   L.push(enAz(b1, 'Boyuna donatı çapı', cb, 14, 'mm'));
-  if (o.D) L.push(enAz(b1, 'Çubuk sayısı', o.n, 6, 'adet'));
+  if (o.D) L.push(enAz(b1, 'Çubuk sayısı', o.n, 6, ADET));
   const alt = altBul(g, ctx, 'kolon');
   if (g.ekTip !== 'manson') {
     if (!alt) L.push(enCok(md('7.3.2.2', '7.7.2'), 'Bindirmeli kesitte donatı oranı', 2 * ro, 6, '%', { not: 'Bütün çubuklar aynı kesitte ekli' }));

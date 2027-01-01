@@ -1,3 +1,4 @@
+import { ondalik, tarih } from '../dil.js';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { sayi } from '../motor/cekirdek.js';
 import { tr } from '../motor/bicim.js';
@@ -15,7 +16,7 @@ const DY = { uygun: ['Uygun', <path d="M3.5 8.5 6.5 11.5 12.5 5" />], uygunsuz: 
 export const DurumSim = ({ d, b = 16 }) => <svg width={b} height={b} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{DY[d][1]}</svg>;
 export const Durum = ({ d, rozet, yazi }) => <span class={`durum ${d}${rozet ? ' rozet' : ''}`}><DurumSim d={d} />{yazi || DY[d][0]}</span>;
 
-const goster = v => v === '' || v == null ? '' : typeof v === 'number' ? String(Math.round(v * 1e6) / 1e6).replace('.', ',') : String(v);
+const goster = v => v === '' || v == null ? '' : typeof v === 'number' ? ondalik(String(Math.round(v * 1e6) / 1e6)) : String(v);
 /* Sayı kutusu: virgül ya da nokta kabul eder; geçersiz yazı projeye işlenmez */
 export function Sayi({ v, onV, yer, id, ad, min, ...o }) {
   const [t, setT] = useState(null), hatali = t != null && t.trim() !== '' && !isFinite(sayi(t));
@@ -55,7 +56,7 @@ export function useIpucu() {
 }
 export const ton = kg => tr(kg / 1000, 2, true);
 export const cm = mm => tr(mm / 10, mm % 10 ? 1 : 0);
-export const bugun = () => new Date().toLocaleDateString('tr-TR');
+export const bugun = () => tarih();
 
 /* Büküm krokisi */
 export function Kroki({ p, w = 58, h = 30, olcu }) {

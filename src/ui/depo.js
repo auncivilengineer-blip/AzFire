@@ -1,4 +1,5 @@
 /* Uygulamanın durumu: proje, geri alma, saklama. Proje nesnesi değişmez; her değişiklik yeni nesne üretir. */
+import { DIL, EN } from '../dil.js';
 import { useReducer, useEffect } from 'preact/hooks';
 import { bos, yukle, ornek } from '../motor/proje.js';
 import { bina } from '../motor/bina.js';
@@ -9,29 +10,32 @@ const AD = 'azfire:v2', ESKI = 'azfire:v1', UIAD = 'azfire:ui';
 const oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
-let D, ornekMi = false, gec = [], gel = [], P = null, Pd = null, sonIs = '', sonT = 0, bekle = 0, kayitli = true;
+/* İlk açılışta önerilen yönetmelik: Türkçede TBDY 2018, İngilizcede tarayıcının bölgesine göre ACI ya da Eurocode */
+const ILK_KOD = !EN ? 'tr' : /^(en-(GB|IE|MT|CY|SG|MY)|de|fr|it|es-ES|es$|pt-PT|nl|pl|ro|bg|cs|sk|hu|sl|hr|el|da|sv|nb|nn|no|fi|et|lv|lt)\b/i.test(navigator.language || '') ? 'ec' : 'aci';
+/* ornekMi: '' kullanıcının projesi, 'ornek' ya da 'bina' dokunulmamış örnek */
+let D, ornekMi = '', gec = [], gel = [], P = null, Pd = null, sonIs = '', sonT = 0, bekle = 0, kayitli = true;
 export const UI = { el: '', sekme: '3b', renk: 'rol', beton: 18, haric: [], ...(oku(UIAD) || {}) };
 const dinle = new Set(), haber = () => dinle.forEach(f => f());
 
 (function basla() {
   const k = oku(AD), e = k ? null : oku(ESKI);
-  try { if (k) { D = yukle(k.d || k); ornekMi = !!k.ornek; } else if (e && (e.pozlar || (e.d && e.d.pozlar))) D = yukle(e.pozlar ? e : e.d); } catch { D = null; }
-  if (!D) { D = ornek(); ornekMi = true; }
+  try { if (k) { D = yukle(k.d || k); ornekMi = k.ornek === true ? (D.elemanlar.length > 30 ? 'bina' : 'ornek') : k.ornek || ''; if (ornekMi && (k.dil || 'tr') !== DIL) D = ornekMi === 'bina' ? bina() : ornek(kod(D.ayar)); } else if (e && (e.pozlar || (e.d && e.d.pozlar))) D = yukle(e.pozlar ? e : e.d); } catch { D = null; }
+  if (!D) { D = ornek(ILK_KOD); ornekMi = 'ornek'; }
 })();
-const sakla = () => { clearTimeout(bekle); bekle = 0; kayitli = yaz(AD, { d: D, ornek: ornekMi }); };
+const sakla = () => { clearTimeout(bekle); bekle = 0; kayitli = yaz(AD, { d: D, ornek: ornekMi, dil: DIL }); };
 addEventListener('pagehide', () => bekle && sakla()); addEventListener('visibilitychange', () => document.hidden && bekle && sakla());
 
 /* is: aynı alana art arda yazılanlar tek geri alma adımı olur */
 export function degistir(f, is = '') {
   const y = typeof f === 'function' ? f(D) : f; if (!y || y === D) return;
   const t = Date.now(); if (!is || is !== sonIs || t - sonT > 1500) { gec.push(D); if (gec.length > 100) gec.shift(); }
-  sonIs = is; sonT = t; gel = []; D = y; ornekMi = false; clearTimeout(bekle); bekle = setTimeout(sakla, 300); haber();
+  sonIs = is; sonT = t; gel = []; D = y; ornekMi = ''; clearTimeout(bekle); bekle = setTimeout(sakla, 300); haber();
 }
 const gez = (a, b) => { if (!a.length) return; b.push(D); D = a.pop(); sonIs = ''; clearTimeout(bekle); bekle = setTimeout(sakla, 300); haber(); };
 export const geriAl = () => gez(gec, gel), yinele = () => gez(gel, gec);
-export function projeAc(y, ornekse = false) { gec.push(D); gel = []; D = y; sonIs = ''; ornekMi = ornekse; UI.el = ''; UI.haric = []; sakla(); yaz(UIAD, UI); haber(); }
+export function projeAc(y, ornekse = '') { gec.push(D); gel = []; D = y; sonIs = ''; ornekMi = ornekse; UI.el = ''; UI.haric = []; sakla(); yaz(UIAD, UI); haber(); }
 const secK = k => KOD_AYAR[k] ? k : kod(D.ayar);
-export const yeniProje = k => projeAc(bos(secK(k))), ornekAc = k => projeAc(ornek(secK(k)), true), binaAc = () => projeAc(bina(), true);
+export const yeniProje = k => projeAc(bos(secK(k))), ornekAc = k => projeAc(ornek(secK(k)), 'ornek'), binaAc = () => projeAc(bina(), 'bina');
 export function ui(o) { Object.assign(UI, o); yaz(UIAD, UI); haber(); }
 
 export const proje = () => D;

@@ -8,7 +8,7 @@ import { A, PHI_V, PHI_J, ozel, orta, sargiOran, soHx, catKat } from './ortak.js
 
 export function denetle(g, ayar, u) {
   const { a, us, sl, sg, C, W, kh } = u.ozet, m = malzeme(ayar), S = ozel(ayar), I = orta(ayar), L = [], P = {};
-  if (!a || (!sl && !sg)) return { liste: [eksik(A + (S ? '18.8' : '15'), 'Birleşim', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
+  if (!a || (!sl && !sg)) return { liste: [eksik(A + (S ? '18.8' : '15'), 'Kolon-kiriş birleşimi', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
   const Ks = sl && kiris.kapasite(sl.g, ayar, sl.u), Kg = sg && kiris.kapasite(sg.g, ayar, sg.u), yN = q => (q.g.yukler || []).filter(y => y.E && n0(y.N)).map(y => n0(y.N));
   const kolM = q => { const l = yN(q); let r = null; for (const n of l.length ? l : [0]) { const M = kolon.mrKolon(q.g, ayar, q.u, g.yon, n); if (!r || M < r.M) r = { M, N: n }; } return r; };
   const Ma = kolM(a), Mu = us ? kolM(us) : null, kM = Ma.M + (Mu ? Mu.M : 0), y1 = (Ks ? Ks.sagN.Mr : 0) + (Kg ? Kg.solP.Mr : 0), y2 = (Ks ? Ks.sagP.Mr : 0) + (Kg ? Kg.solN.Mr : 0), kr = Math.max(y1, y2); P.gk = { kolon: [Ma, Mu], y1, y2, kM, kat: 1.2 };

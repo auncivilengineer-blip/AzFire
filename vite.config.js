@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { fileURLToPath } from 'node:url';
+import { dilEklenti } from './arac/dil.mjs';
 
 /* Çevrimdışı açılış için sw.js: derlemede çıkan dosyaların listesini içine yazar */
 const swYaz = () => ({
@@ -25,7 +27,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     publicDir: tek ? false : 'public',
     define: { __TEK__: JSON.stringify(tek) },
-    plugins: [preact(), baslik(tek), ...(tek ? [viteSingleFile({ removeViteModuleLoader: true })] : [swYaz()])],
+    plugins: [dilEklenti(fileURLToPath(new URL('.', import.meta.url))), preact(), baslik(tek), ...(tek ? [viteSingleFile({ removeViteModuleLoader: true })] : [swYaz()])],
     worker: { format: 'iife' },
     build: { outDir: tek ? '.tek' : 'site', emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 2000 }
   };

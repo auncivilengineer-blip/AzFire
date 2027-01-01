@@ -45,7 +45,7 @@ export function uret(g, ayar, ctx) {
 }
 export function denetle(g, ayar, u, ctx) {
   const { a, us, sl, sg, C, W } = u.ozet, m = malzeme(ayar), Y = ayar.suneklik !== 'sinirli', L = [];
-  if (!a || (!sl && !sg)) return { liste: [eksik('TBDY 7.5', 'Birleşim', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
+  if (!a || (!sl && !sg)) return { liste: [eksik('TBDY 7.5', 'Kolon-kiriş birleşimi', 'Alttaki kolonu ve en az bir kirişi seçin')], kapasite: null };
   const Ks = sl && kiris.kapasite(sl.g, ayar, sl.u), Kg = sg && kiris.kapasite(sg.g, ayar, sg.u), P = {};
   /* Güçlü kolon: en küçük moment veren deprem birleşimi */
   const kolM = q => { const l = (q.g.yukler || []).filter(y => y.E && n0(y.N)).map(y => n0(y.N)), N = l.length ? l : [0]; let r = null; for (const n of N) { const M = kolon.mrKolon(q.g, ayar, q.u, g.yon, n); if (!r || M < r.M) r = { M, N: n }; } const Ac = n0(q.g.b) * n0(q.g.h) * 100; return { ...r, dusuk: Math.max(...N) <= 0.1 * Ac * m.fck / 1e3 }; };

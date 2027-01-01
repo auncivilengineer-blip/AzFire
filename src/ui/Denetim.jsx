@@ -1,3 +1,4 @@
+import { yuzde } from '../dil.js';
 import { tr, ozetYazi } from '../motor/bicim.js';
 import { karsilasMetni } from '../cikti/metin.js';
 import { Durum, DurumSim } from './parcalar.jsx';
@@ -16,7 +17,7 @@ export const DenetimSatir = ({ x }) => {
 };
 export function DenetimListe({ h }) {
   const s = h.sonuc, sr = h.liste.map((x, i) => [x, i]).sort((a, b) => SIRA[a[0].durum] - SIRA[b[0].durum] || a[1] - b[1]).map(a => a[0]);
-  return <section class="panel dnk"><header><h2>Denetim</h2><Durum rozet d={s.sonuc} yazi={ozetYazi(s)} /></header>
+  return <section class="panel dnk"><header><h2>Denetimler</h2><Durum rozet d={s.sonuc} yazi={ozetYazi(s)} /></header>
     {h.hata ? <><p>{h.hata}</p></> : <ul>{sr.map((x, i) => <DenetimSatir key={x.madde + x.ad + i} x={x} />)}</ul>}</section>;
 }
 const Bilgi = ({ l }) => <dl class="bl">{l.filter(x => x && x[1] != null).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
@@ -27,12 +28,12 @@ function KolonKap({ k, h, yuk, rapor, sm }) {
   const Mad = y => k.yonler ? (y === 'b' ? 'Mx' : 'My') : 'M' + y, E = ({ y }) => <Etkilesim yuk={yuk} ad={Mad(y)} egri={k.egri[y]} noktalar={k.noktalar.map(n => ({ ad: n.ad, N: n.N, M: y === 'b' ? n.Mb : n.Mh, disi: en.oran > 1 && n.ad === en.ad }))} enKotu={en && en.ad} sinir={snr} />;
   return <>{rapor ? <div class="rik"><E y="b" /><E y="h" /></div> : <><div class="ara1"><Parca ad="Eğilme doğrultusu" v={yn} l={[['b', k.yonler ? k.yonler[0] : 'b yönü'], ['h', k.yonler ? k.yonler[1] : 'h yönü']]} onV={setY} /></div>
     <Etkilesim yuk={yuk} ad={Mad(yn)} egri={k.egri[yn]} noktalar={k.noktalar.map(n => ({ ad: n.ad, N: n.N, M: yn === 'b' ? n.Mb : n.Mh, disi: en.oran > 1 && n.ad === en.ad }))} enKotu={en && en.ad} sinir={snr} /></>}
-    {!en && <YukYok />}<Bilgi l={[en && ['En elverişsiz', en.ad], en && ['İki eksenli kullanım', '%' + tr(en.oran * 100, 0)], ['ρ', '%' + tr(k.ro, 2)], ...(k.kesme || []).map(v => [`${sm.Ve} / ${sm.Vr}, ${v.yon} yönü`, `${tr(v.Ve, 0)} / ${tr(v.Vr, 0)} kN`])]} /></>;
+    {!en && <YukYok />}<Bilgi l={[en && ['En elverişsiz', en.ad], en && ['İki eksenli kullanım', yuzde(tr(en.oran * 100, 0))], ['ρ', yuzde(tr(k.ro, 2))], ...(k.kesme || []).map(v => [`${sm.Ve} / ${sm.Vr}, ${v.yon} yönü`, `${tr(v.Ve, 0)} / ${tr(v.Vr, 0)} kN`])]} /></>;
 }
 export function Kapasite({ el, h, ayar, yuk = 330, rapor }) {
   const k = h.kapasite; if (!k) return null; let ic, ad = 'Dayanım'; const sm = belge(ayar).sem, Or = p => <Oranlar ist={sm.Md} day={sm.Mr} {...p} />;
   if (el.tip === 'kolon' || el.tip === 'kperde') { ad = 'Eksenel kuvvet ve moment'; ic = <KolonKap k={k} h={h} yuk={yuk} rapor={rapor} sm={sm} />; }
-  else if (el.tip === 'perde') { const en = k.enKotu; ad = 'Eksenel kuvvet ve moment'; ic = <><Etkilesim yuk={yuk} egri={k.egri.b} noktalar={k.noktalar.map(n => ({ ad: n.ad, N: n.N, M: n.Mb, disi: en.oran > 1 && n.ad === en.ad }))} enKotu={en && en.ad} />{en ? <Bilgi l={[['En elverişsiz', en.ad], ['Kullanım', '%' + tr(en.oran * 100, 0)], k.Vr && [`${sm.Ve} / ${sm.Vr}`, `${tr(k.Ve, 0)} / ${tr(k.Vr, 0)} kN`]]} /> : <YukYok />}</>; }
+  else if (el.tip === 'perde') { const en = k.enKotu; ad = 'Eksenel kuvvet ve moment'; ic = <><Etkilesim yuk={yuk} egri={k.egri.b} noktalar={k.noktalar.map(n => ({ ad: n.ad, N: n.N, M: n.Mb, disi: en.oran > 1 && n.ad === en.ad }))} enKotu={en && en.ad} />{en ? <Bilgi l={[['En elverişsiz', en.ad], ['Kullanım', yuzde(tr(en.oran * 100, 0))], k.Vr && [`${sm.Ve} / ${sm.Vr}`, `${tr(k.Ve, 0)} / ${tr(k.Vr, 0)} kN`]]} /> : <YukYok />}</>; }
   else if (el.tip === 'kiris') { ad = 'Moment dayanımı'; const g = el.g, s = (a, Md, r) => ({ ad: a, Md: +Md || 0, Mr: r.Mr }); ic = <><Or satir={[s('Sol mesnet, üst', g.Msol, k.solN), s('Sol mesnet, alt', g.Msolp, k.solP), s('Açıklık, alt', g.Mac, k.acP), s('Sağ mesnet, üst', g.Msag, k.sagN), s('Sağ mesnet, alt', g.Msagp, k.sagP)]} /><Bilgi l={[[`Tasarım kesmesi ${sm.Ve}`, tr(k.Ve, 0) + ' kN'], ['Etkili tabla', tr(k.tablaB, 0) + ' cm']]} /></>; }
   else if (el.tip === 'doseme') { ad = 'Moment dayanımı, 1 m şerit'; const m = k.momentler; ic = <><Or satir={k.satir} birim="kNm/m" /><Bilgi l={[['Çalışma biçimi', m.tek ? 'Tek doğrultuda' : 'İki doğrultuda, m = ' + tr(m.m, 2)], ['Tasarım yükü', tr(m.pd, 1) + ' kN/m²'], m.sinir && ['Kenar durumu', m.sinir]]} /></>; }
   else if (el.tip === 'radye') { if (!k.satir.length && !k.kolon.length) return null; ic = <>{k.satir.length > 0 && <Or satir={k.satir} birim="kNm/m" />}{k.kolon.length > 0 && <><h3>Zımbalama</h3><Oranlar satir={k.kolon.map(c => ({ ad: c.ad, Md: c.V, Mr: c.Vpr, ist: sm.Vp, day: sm.Vpr }))} birim="kN" /><Oranlar satir={k.kolon.map(c => ({ ad: c.ad + ', gerilme', Md: c.tau * 1e3, Mr: c.fctd * 1e3, ist: sm.gV, day: sm.gR }))} birim="kPa" /></>}</>; }

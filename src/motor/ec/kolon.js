@@ -1,4 +1,5 @@
 /* Kolon: EN 1992-1-1 5.8, 6.1, 6.2, 8, 9.5 ve EN 1998-1 5.4.2.3, 5.4.3.2, 5.5.2.2, 5.5.3.2, 5.6 */
+import { ADET } from '../../dil.js';
 import { alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kesitYap, uret } from '../tipler/kolon.js';
 import { etkilesim, cevre, ikiEksenliOran, enBuyukMr, Npmax } from '../kesit.js';
@@ -29,9 +30,9 @@ export function denetle(g, ayar, u, ctx) {
   } else {
     const b1 = E8 + '5.4.3.2.2';
     L.push(enAz(b1, 'Boyuna donatı oranı', ro, 1, '%', { hesap: `ρ = ${o.n}·${tr(alan(cb), 0)} / ${tr(Ac, 0)} = %${tr(ro, 2)}` }), enCok(b1, 'Boyuna donatı oranı', ro, 4, '%'));
-    if (!D) L.push(enAz(b1, 'Her yüzde çubuk sayısı', Math.min(n0(g.nx), n0(g.ny)), 3, 'adet', { not: 'Köşe çubukları arasında en az bir ara çubuk' }));
+    if (!D) L.push(enAz(b1, 'Her yüzde çubuk sayısı', Math.min(n0(g.nx), n0(g.ny)), 3, ADET, { not: 'Köşe çubukları arasında en az bir ara çubuk' }));
   }
-  if (D) L.push(enAz(E2 + '9.5.2', 'Çubuk sayısı', o.n, 4, 'adet'));
+  if (D) L.push(enAz(E2 + '9.5.2', 'Çubuk sayısı', o.n, 4, ADET));
   const alt = altBul(g, ctx, 'kolon'), cek = Nmin < 0 && !Lw ? 1.5 : 1, lb = kenet(cb, ayar) * cek;
   if (g.ekTip !== 'manson') {
     if (!alt) L.push(enCok(E2 + '9.5.2', 'Bindirmeli kesitte donatı oranı', 2 * ro, 8, '%', { not: 'Bütün çubuklar aynı kesitte ekli' }));

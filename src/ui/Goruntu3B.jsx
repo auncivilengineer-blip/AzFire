@@ -1,3 +1,4 @@
+import { YEREL } from '../dil.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { kullan, ui } from './depo.js';
 import { Ikon, Parca, cm } from './parcalar.jsx';
@@ -13,7 +14,7 @@ function olculer(S, M, u, bicim) {
   else { ekle([b.x, b.y, b.z], [b.x + b.dx, b.y, b.z], [0, -k, 0], bicim(b.dx)); ekle([b.x + b.dx, b.y, b.z], [b.x + b.dx, b.y + b.dy, b.z], [k, 0, 0], bicim(b.dy)); ekle([b.x + b.dx, b.y, b.z], [b.x + b.dx, b.y, b.z + b.dz], [k * .7, -k * .7, 0], bicim(b.dz)); }
   S.olcuCiz(l); S.yazilar(yaz);
 }
-const bic = x => (Math.round(x * 10) / 10).toLocaleString('tr-TR');
+const bic = x => (Math.round(x * 10) / 10).toLocaleString(YEREL);
 
 export default function Goruntu3B({ u, anahtar }) {
   const { UI, P } = kullan(), kap = useRef(), S = useRef(), M = useRef(), [hata, setHata] = useState(''), [ip, setIp] = useState(null), [kes, setKes] = useState(1), [gizli, setGizli] = useState(() => new Set()), son = useRef('');

@@ -1,4 +1,5 @@
 /* Kiriş: EN 1992-1-1 6.1, 6.2, 7.4, 8, 9.2 ve EN 1998-1 5.4.1.2.1, 5.4.2.2, 5.4.3.1, 5.5.1.2.1, 5.5.2.1, 5.5.3.1, 5.6 */
+import { ADET } from '../../dil.js';
 import { enBuyukAra, alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
@@ -16,7 +17,7 @@ export function denetle(g, ayar, u) {
   /* Boyuna donatı */
   const ca = n0(g.ca), caps = [g.ca, g.cu, ...(n0(g.nis) + n0(g.nid) ? [g.ci] : []), ...(n0(g.nia) ? [g.cia] : [])].map(n0), fmin = Math.min(...caps), Asl = l => l.reduce((t, c) => t + alan(c.cap), 0), altS = Asl(o.cub.alt), ustS = Asl(o.cub.ust), rT = 0.5 * m.fctm / m.fyk;
   if (H) {
-    L.push(enAz(E8 + '5.5.3.1.3', 'Altta sürekli çubuk, φ ≥ 14', ca >= 14 ? Math.round(n0(g.na)) : 0, 2, 'adet'), enAz(E8 + '5.5.3.1.3', 'Üstte sürekli çubuk, φ ≥ 14', n0(g.cu) >= 14 ? Math.round(n0(g.nu)) : 0, 2, 'adet'));
+    L.push(enAz(E8 + '5.5.3.1.3', 'Altta sürekli çubuk, φ ≥ 14', ca >= 14 ? Math.round(n0(g.na)) : 0, 2, ADET), enAz(E8 + '5.5.3.1.3', 'Üstte sürekli çubuk, φ ≥ 14', n0(g.cu) >= 14 ? Math.round(n0(g.nu)) : 0, 2, ADET));
     L.push(enAz(E8 + '5.5.3.1.3', 'Sürekli üst donatı', ustS, Math.max(K.solN.As, K.sagN.As) / 4, 'mm²', { hesap: 'büyük mesnet üst donatısının 1/4’ü' }));
   }
   for (const [ad, x, mes] of [['Sol mesnet', K.solN, 1], ['Açıklık', K.acP, 0], ['Sağ mesnet', K.sagN, 1]]) {

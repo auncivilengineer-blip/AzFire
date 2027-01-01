@@ -1,4 +1,5 @@
 /* Kesit, boykesit ve plan çizimleri. Boykesit ile plan, 3B'deki aynı çubuk yollarının izdüşümüdür. */
+import { kucuk } from '../dil.js';
 import { useRef, useState, useLayoutEffect } from 'preact/hooks';
 import { kesimBoyu } from '../motor/cekirdek.js';
 import { tr } from '../motor/bicim.js';
@@ -30,7 +31,7 @@ export function Kesit({ k, gen = 420, yuk = 330, olcu = true }) {
     {k.hat && <path fill="none" stroke={renk('boyuna')} stroke-width={st(k.hat.cap)} stroke-linecap="round" stroke-linejoin="round" d={`M${X(-k.hat.x)} ${Y(k.hat.y + (k.hat.gn || 0))}V${Y(k.hat.y)}H${X(k.hat.x)}V${Y(k.hat.y + (k.hat.gn || 0))}`} />}
     {k.ciroz.map((c, i) => { const dik = Math.abs(c.x2 - c.x1) < .01, L = Math.min(8 * c.cap / 10 * o + 2, 22), xa = X(c.x1), ya = Y(c.y1), xb = X(c.x2), yb = Y(c.y2); return <path key={i} fill="none" stroke={renk('ciroz')} stroke-width={st(c.cap)} stroke-linecap="round" stroke-linejoin="round" d={dik ? `M${xa + L * .8} ${ya - L * .8}L${xa} ${ya}L${xb} ${yb}l${L * .8} ${L * .8}` : `M${xa + L * .8} ${ya + L * .8}L${xa} ${ya}L${xb} ${yb}l${-L * .8} ${L * .8}`} />; })}
     {k.etriye.map(etr)}
-    {k.cubuk.map((c, i) => <circle key={i} cx={X(c.x)} cy={Y(c.y)} r={Math.max(2.4, c.cap / 20 * o)} fill={renk(c.rol)} stroke="var(--panel)" stroke-width="1" {...ver(<><b>{say[c.rol + c.cap].n}Ø{c.cap} {ROL[c.rol].toLocaleLowerCase('tr')}</b>Bu kesitte</>)} />)}
+    {k.cubuk.map((c, i) => <circle key={i} cx={X(c.x)} cy={Y(c.y)} r={Math.max(2.4, c.cap / 20 * o)} fill={renk(c.rol)} stroke="var(--panel)" stroke-width="1" {...ver(<><b>{say[c.rol + c.cap].n}Ø{c.cap} {kucuk(ROL[c.rol])}</b>Bu kesitte</>)} />)}
     {olcu && <><Olcu x1={x0} x2={x1} y1={y1 + 14} y2={y1 + 14} t={D ? 'Ø ' + b1(k.b) : b1(k.b)} alt /><Olcu x1={Math.min(x0, X(-W / 2)) - 14} x2={Math.min(x0, X(-W / 2)) - 14} y1={y1} y2={y0} t={b1(k.h)} />{k.tabla && <Olcu x1={X(W / 2) + 0} x2={X(W / 2) + 0} y1={y0 + k.tabla * o} y2={y0} t={b1(k.tabla)} kucuk />}{k.kalin && k.kalin.map(([a, b, c, d, t], i) => <Olcu key={i} x1={X(a)} y1={Y(b)} x2={X(c)} y2={Y(d)} t={b1(t)} kucuk />)}</>}
   </svg>{kutu}</div>;
 }
@@ -61,7 +62,7 @@ export function Boykesit({ u, ayar, poz, gen = 760, enY = 520 }) {
 /* Döşeme, radye, temel: her takımdan bir çubuk yatırılmış çizilir, ötekiler ince */
 export function Plan({ u, ayar, poz, gen = 760, enY = 560, kat }) {
   const p = u.plan, tm = p.temel, x0 = tm && p.cx ? -p.Lx / 2 : 0, y0 = tm && p.cy ? -p.Ly / 2 : 0, ek = tm ? 0 : p.bk / 2, pay = 44, o = Math.min((gen - pay - 20) / (p.Lx + 2 * ek), (enY - pay - 20) / (p.Ly + 2 * ek)), kay = (gen - pay - 20 - (p.Lx + 2 * ek) * o) / 2, X = x => pay + kay + (x - x0 + ek) * o, Y = y => 16 + (p.Ly + ek - (y - y0)) * o, H = (p.Ly + 2 * ek) * o + pay + 16;
-  const l = u.takimlar.filter(t => t.yer.length && (kat === 'alt') === /^alt [xy]/.test(t.ad)).sort((a, b) => (b.rol === 'montaj') - (a.rol === 'montaj')), kutu = [], degen = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const l = u.takimlar.filter(t => t.yer.length && (kat === 'alt') === /^(alt|bottom) [xy]/.test(t.ad)).sort((a, b) => (b.rol === 'montaj') - (a.rol === 'montaj')), kutu = [], degen = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   return <svg width={gen} height={H} viewBox={`0 0 ${gen} ${H}`} class="bk" role="img" aria-label="Donatı planı">
     <g class="bet">{u.govde.filter(b => b.tip !== 'silindir').sort((a, b) => (a.komsu ? 1 : 0) - (b.komsu ? 1 : 0)).map((b, i) => <rect key={i} class={b.komsu ? 'komsu' : ''} x={X(b.x)} y={Y(b.y + b.dy)} width={b.dx * o} height={b.dy * o} />)}</g>
     {l.map((t, ti) => {

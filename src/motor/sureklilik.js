@@ -3,7 +3,7 @@
 import { enAz, enCok, uyari, bilgi, n0, tr } from './bicim.js';
 import { alan } from './malzeme.js';
 
-export const altAlan = (tip, ad) => ({ k: 'alt', ad: `Alttaki ${ad}`, t: 'secim', s: c => [['', 'Seçilmedi'], ...(c ? c.elemanlar.filter(e => e.tip === tip).map(e => [e.id, e.ad]) : [])], kosul: g => g.konum !== 'temel', ip: 'Donatının kattan kata sürekliliği denetlenir' });
+export const altAlan = (tip, ad) => ({ k: 'alt', ad: ad === 'kolon' ? 'Alttaki kolon' : 'Alttaki perde', t: 'secim', s: c => [['', 'Seçilmedi'], ...(c ? c.elemanlar.filter(e => e.tip === tip).map(e => [e.id, e.ad]) : [])], kosul: g => g.konum !== 'temel', ip: 'Donatının kattan kata sürekliliği denetlenir' });
 export const altBul = (g, ctx, tip) => g.konum !== 'temel' && g.alt && ctx ? (ctx.elemanlar || []).find(e => e.id === g.alt && e.tip === tip && e.g !== g) || null : null;
 
 /* Üst çubukları alttakilerle bire bir eşler (cm). olur(d, üst, alt): bu çift geçebilir mi?

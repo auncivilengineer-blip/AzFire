@@ -1,4 +1,5 @@
 /* Temel bağ kirişi: TBDY 2018 16.8.5 */
+import { ADET, EN } from '../../dil.js';
 import { takim, malzeme, alan, n0, tr } from './ortak.js';
 import { kenet } from '../malzeme.js';
 import { gonyeliYol, etriyeYolu, cevir, dagit } from '../yol.js';
@@ -7,7 +8,7 @@ import { enAz, enCok, dayanim, bilgi, eksik } from '../bicim.js';
 export const varsayilan = { b: 30, h: 50, ln: 340, ms: 130, pp: 5, nu: 3, na: 3, cb: 16, ce: 8, s: 15, Nk: 1750, SDS: '', zemin: '' };
 export const alanlar = [
   ['Boyutlar', [{ k: 'b', ad: 'Genişlik', b: 'cm' }, { k: 'h', ad: 'Yükseklik', b: 'cm' }, { k: 'ln', ad: 'Temel yüzleri arası', b: 'cm' }, { k: 'ms', ad: 'Temel içinde boy (kolon yüzüne)', b: 'cm' }, { k: 'pp', ad: 'Net örtü', b: 'cm' }]],
-  ['Donatı', [{ k: 'nu', ad: 'Üst çubuk', b: 'adet' }, { k: 'na', ad: 'Alt çubuk', b: 'adet' }, { k: 'cb', ad: 'Çap', t: 'cap' }, { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 's', ad: 'Etriye aralığı', b: 'cm' }]],
+  ['Donatı', [{ k: 'nu', ad: 'Üst çubuk', b: ADET }, { k: 'na', ad: 'Alt çubuk', b: ADET }, { k: 'cb', ad: 'Çap', t: 'cap' }, { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 's', ad: 'Etriye aralığı', b: 'cm' }]],
   ['Tasarım etkileri', [{ k: 'Nk', ad: 'Bağlanan kolonların en büyük N’i', b: 'kN' }, { k: 'SDS', ad: 'SDS', b: '', yer: 'Deprem sayfasından' }, { k: 'zemin', ad: 'Zemin sınıfı', t: 'secim', s: [['', 'Deprem sayfasından'], ...['ZA', 'ZB', 'ZC', 'ZD', 'ZE', 'ZF'].map(z => [z, z])] }]]
 ];
 export function uret(g, ayar) {
@@ -15,7 +16,7 @@ export function uret(g, ayar) {
   const Y = b / 2 - pp - fe - c / 20, ys = n => Array.from({ length: n }, (_, i) => -Y + 2 * Y * i / (n - 1)), za = pp + fe + c / 20, zu = h - za, a = ln + 2 * uz, X = [1, 0, 0];
   for (const [ad, n, z] of [['üst', nu, zu], ['alt', na, za]]) T.push(takim('boyuna', ad, c, 'DUZ', [a], [[gonyeliYol([-uz, 0, z - c / 20], X, [0, 0, 1], a, 0, 0, c, ayar)]], ys(n).map(y => [0, y, 0, 0])));
   const A = b - 2 * pp, B = h - 2 * pp, e = etriyeYolu(A, B, ce, ayar), d = s => cevir(e, (x, y, z) => [z, s * x, y]), xs = dagit(5, ln - 5, n0(g.s) || 20);
-  T.push(takim('etriye', 'etriye', ce, 'ETR', [A, B], [[d(1)], [d(-1)]], xs.map((x, i) => [x, 0, h / 2, i % 2])));
+  T.push(takim('etriye', EN ? 'stirrup' : 'etriye', ce, 'ETR', [A, B], [[d(1)], [d(-1)]], xs.map((x, i) => [x, 0, h / 2, i % 2])));
   const cub = [...ys(nu).map(x => ({ x, y: zu - h / 2, cap: c, rol: 'boyuna' })), ...ys(na).map(x => ({ x, y: za - h / 2, cap: c, rol: 'boyuna' }))];
   return { takimlar: T, govde: [{ tip: 'kutu', x: 0, y: -b / 2, z: 0, dx: ln, dy: b, dz: h }, { tip: 'kutu', komsu: true, x: -ms, y: -b * 1.5, z: 0, dx: ms, dy: 3 * b, dz: h }, { tip: 'kutu', komsu: true, x: ln, y: -b * 1.5, z: 0, dx: ms, dy: 3 * b, dz: h }], beton: b * h * ln / 1e6, kalip: 2 * h * ln / 1e4, eksen: 'x', boy: ln, bolgeler: [{ ad: 'Etriye', bas: 5, son: ln - 5, s: n0(g.s) }], kesitler: [{ ad: 'Kesit', b, h, cubuk: cub, etriye: [{ a: A, b: B, x: 0, y: 0, cap: ce }], ciroz: [] }], ozet: { uz, lb, n: nu + na } };
 }

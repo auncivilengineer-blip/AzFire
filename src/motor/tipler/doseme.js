@@ -1,5 +1,5 @@
 /* Kirişli plak döşeme: TS 500 11.2 (tek doğrultu), 11.4 (çift doğrultu), 13 */
-import { takim, malzeme, alan, n0, tr } from './ortak.js';
+import { ad1, takim, malzeme, alan, n0, tr } from './ortak.js';
 import { kenet } from '../malzeme.js';
 import { kod } from '../kural.js';
 import { momentKod } from './plakmoment.js';
@@ -59,8 +59,8 @@ export function uret(g, ayar) {
       if (tur === 'surekli') mon.push([yon, bas ? L - bk / 2 - uz : bk / 2, uz, 1, z - c / 10], [yon, bas ? L + bk / 2 : -bk / 2 - uz, uz, 1, z - c / 10]);
     }
   };
-  kenar('sol', g.sol, 'x', 0, Lx, Ly, cux, n0(g.sux), zux); kenar('sağ', g.sag, 'x', 1, Lx, Ly, cux, n0(g.sux), zux);
-  kenar('alt', g.alt, 'y', 0, Ly, Lx, cuy, n0(g.suy), zuy); kenar('üst', g.ust, 'y', 1, Ly, Lx, cuy, n0(g.suy), zuy);
+  kenar(ad1('sol'), g.sol, 'x', 0, Lx, Ly, cux, n0(g.sux), zux); kenar('sağ', g.sag, 'x', 1, Lx, Ly, cux, n0(g.sux), zux);
+  kenar(ad1('alt'), g.alt, 'y', 0, Ly, Lx, cuy, n0(g.suy), zuy); kenar('üst', g.ust, 'y', 1, Ly, Lx, cuy, n0(g.suy), zuy);
   if (g.montaj) for (const yon of ['x', 'y']) {
     // Üst donatıya dik montaj çubukları
     const L = yon === 'x' ? yn : xn, yr = mon.filter(q => q[0] === yon).flatMap(([, b, u, , z]) => { const n = Math.max(1, Math.round(u / 25)); return Array.from({ length: n }, (_, i) => { const t = b + u * (i + 0.6) / n; return yon === 'x' ? [t, 0, z, 0] : [0, t, z, 0]; }); });
@@ -96,7 +96,7 @@ export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), L = [], h = n0(g.h), Lx = n0(g.Lx), Ly = n0(g.Ly), M = momentler(g, ayar, o), K = M.kisa, tek = M.tek, b2 = tek ? 'TS 500 11.2.2' : 'TS 500 11.4.2', b3 = tek ? 'TS 500 11.2.3' : 'TS 500 11.4.5';
   const sr = [sur(g.sol), sur(g.sag), sur(g.alt), sur(g.ust)], ls = o.ls;
   L.push(enAz('TBDY 7.2.5.1', 'Beton sınıfı', m.fck, 25, 'MPa'));
-  L.push(bilgi(tek ? 'TS 500 11.2.1' : 'TS 500 11.4.1', 'Çalışma biçimi', `ℓl/ℓs = ${tr(M.m, 2)}: ${tek ? 'bir' : 'iki'} doğrultuda çalışır, ${M.sinir}`));
+  L.push(bilgi(tek ? 'TS 500 11.2.1' : 'TS 500 11.4.1', 'Çalışma biçimi', `ℓl/ℓs = ${tr(M.m, 2)}: ${tek ? 'bir doğrultuda çalışır' : 'iki doğrultuda çalışır'}, ${M.sinir}`));
   if (tek) { const n = (K === 'x' ? sr.slice(0, 2) : sr.slice(2)).filter(Boolean).length; L.push(enAz(b2, 'Kalınlık', h, Math.max(8, ls / (n ? 30 : 25)), 'cm', { hesap: `max(8; ℓn/${n ? 30 : 25})` })); }
   else { const as = ((sr[0] + sr[1]) * Ly + (sr[2] + sr[3]) * Lx) / (2 * (Lx + Ly)); L.push(enAz(b2, 'Kalınlık', h, Math.max(8, ls / (15 + 20 / M.m) * (1 - as / 4)), 'cm', { hesap: `Denk. 11.1: ℓsn = ${tr(ls, 0)} cm, m = ${tr(M.m, 2)}, αs = ${tr(as, 2)}` })); }
   L.push(enAz(tek ? b2 : 'TS 500 11.4.2', 'Net beton örtüsü', n0(g.pp) * 10, 15, 'mm'));

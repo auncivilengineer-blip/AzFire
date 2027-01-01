@@ -1,4 +1,5 @@
 /* Kâğıda basılanlar: kesim föyü, büküm listesi, etiket, hesap raporu */
+import { DIL, yuzde, kucuk } from '../dil.js';
 import { render } from 'preact';
 import * as A from '../motor/cekirdek.js';
 import { TIP } from '../motor/eleman.js';
@@ -7,6 +8,7 @@ import { SIMGE } from '../motor/sismik.js';
 import { kod, sunekAd } from '../motor/kural.js';
 import { belge } from '../motor/belge.js';
 import { alanlar } from '../motor/alan.js';
+import { yerAd } from '../motor/adlar.js';
 import { betonAd, celikAd, malzAd } from '../motor/malzeme.js';
 import { tr, ozetKisa, ozetYazi } from '../motor/bicim.js';
 import { Durum, DurumSim, Kroki, cm, ton, bugun } from '../ui/parcalar.jsx';
@@ -21,7 +23,7 @@ export async function yazdir(ic, ad) {
   const k = document.getElementById('baski'); render(null, k); k.className = 'olc'; render(ic, k);
   await new Promise(r => setTimeout(r, 160)); await document.fonts?.ready; k.className = '';
   const t = dosyaAd('-' + ad);
-  if (GOMULU) return ver(t + '.html', new Blob([`<!DOCTYPE html><html lang="tr" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${t.replace(/[<&]/g, '')}</title><style>${stiller()}\n#baski{display:block;max-width:182mm;margin:20px auto}</style><body><div id="baski">${k.innerHTML}</div><script>print()<\/script></body></html>`], { type: 'text/html' }));
+  if (GOMULU) return ver(t + '.html', new Blob([`<!DOCTYPE html><html lang="${DIL}" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${t.replace(/[<&]/g, '')}</title><style>${stiller()}\n#baski{display:block;max-width:182mm;margin:20px auto}</style><body><div id="baski">${k.innerHTML}</div><script>print()<\/script></body></html>`], { type: 'text/html' }));
   const e = document.title; document.title = t; window.print(); document.title = e;
 }
 const Ust = ({ D, t, ek }) => <div class="ust1"><div><h1>{t}</h1><p>{[D.ayar.proje, D.ayar.santiye].filter(Boolean).join(', ')}</p></div><div><p>{ek}</p><p>{bugun()}</p>{D.ayar.hazirlayan && <p>{D.ayar.hazirlayan}</p>}</div></div>;
@@ -38,21 +40,21 @@ export const Bukum = ({ D, P, l }) => <div class="kagit rp"><Ust D={D} t="Bükü
 export const Etiket = ({ D, P, l }) => <div class="etks">{l.map(p => { const h = A.pozHesap(p, P.ayar); return <div key={p.id}><div class="e1"><span>{p.poz}</span><span>Ø{p.cap}</span></div><div class="e2"><Kroki p={p} w={118} h={56} olcu /><div><b>{tr(h.adet, 0)}</b> adet<br />L = <b>{cm(h.L)}</b></div></div><div class="e3"><span>{p.not || p.imalat || 'Genel'}</span><span>{(D.ayar.proje || '').slice(0, 24)}</span></div></div>; })}</div>;
 
 /* ---------- Hesap raporu ---------- */
-const DenTablo = ({ l }) => <table class="dt"><thead><tr><th>Madde</th><th>Denetim</th><th class="s">Hesap ve sınır</th><th class="s">Kullanım</th><th>Sonuç</th></tr></thead><tbody>{l.map((x, i) => <tr key={i}><td>{x.madde}</td><td>{x.ad}{[x.metin, x.hesap, x.not].filter(Boolean).map((t, j) => <small key={j}>{t}</small>)}</td><td class="s">{karsilas(x) || ''}</td><td class="s">{x.oran != null && isFinite(x.oran) ? '%' + tr(x.oran * 100, 0) : ''}</td><td><Durum d={x.durum} /></td></tr>)}</tbody></table>;
+const DenTablo = ({ l }) => <table class="dt"><thead><tr><th>Madde</th><th>Denetim</th><th class="s">Hesap ve sınır</th><th class="s">Kullanım</th><th>Sonuç</th></tr></thead><tbody>{l.map((x, i) => <tr key={i}><td>{x.madde}</td><td>{x.ad}{[x.metin, x.hesap, x.not].filter(Boolean).map((t, j) => <small key={j}>{t}</small>)}</td><td class="s">{karsilas(x) || ''}</td><td class="s">{x.oran != null && isFinite(x.oran) ? yuzde(tr(x.oran * 100, 0)) : ''}</td><td><Durum d={x.durum} /></td></tr>)}</tbody></table>;
 function girdiMetni(f, g) {
   const v = g[f.k]; if (f.t === 'cap') return 'Ø' + v; if (f.t === 'anahtar') return v ? 'Evet' : 'Hayır';
   if (f.t === 'secim') return (f.s.find(x => String(x[0]) === String(v)) || ['', '–'])[1];
-  return v === '' || v == null ? (f.yer || '–') : `${typeof v === 'number' ? tr(v, 3) : v}${f.b ? ' ' + f.b : ''}`;
+  return v === '' || v == null ? (yerAd(f.yer) || '–') : `${typeof v === 'number' ? tr(v, 3) : v}${f.b ? ' ' + f.b : ''}`;
 }
 export function ElBolum({ D, P, e, sec }) {
   const h = P.H.get(e.id), T = TIP[e.tip], u = h.u, l = P.pozlar.filter(p => p.el === e.id), x = P.elm.find(y => y.id === e.id), grp = alanlar(e, T.mod, D.ayar, D.elemanlar), al = grp.flatMap(([, f]) => f), yk = al.filter(f => f.t === 'yuk' && (e.g[f.k] || []).length), pozBul = t => l.find(p => p.cap === t.cap && p.sekil === t.sekil && p.a === t.a && p.b === t.b && p.c === t.c)?.poz;
-  return <div class="kagit rp"><Ust D={D} t={`${e.ad}, ${T.ad.toLocaleLowerCase('tr')}`} ek={T.sayimsiz ? '' : `${tr(+e.benzer || 0, 0)} adet`} />
+  return <div class="kagit rp"><Ust D={D} t={`${e.ad}, ${kucuk(T.ad)}`} ek={T.sayimsiz ? '' : `${tr(+e.benzer || 0, 0)} adet`} />
     <div class="ara0"><p>{T.mod.etiket(e.g)}, {malzAd(D.ayar)}, süneklik düzeyi: {sunekAd(D.ayar)}{!T.sayimsiz && x.beton > 0 && `. Biri ${tr(u.beton, 2)} m³ beton, ${tr(x.kg / (+e.benzer || 1), 1)} kg donatı.`}</p><Durum d={h.sonuc.sonuc} rozet yazi={ozetYazi(h.sonuc)} /></div>
     {sec.girdi && <><h3>Girilen değerler</h3><div class="gir gr">{grp.map(([g, l]) => [g, l.filter(f => f.t !== 'yuk')]).filter(x => x[1].length).map(([g, l]) => <section key={g}><h4>{g}</h4><dl>{l.map(f => <div key={f.k}><dt>{f.ad}</dt><dd>{girdiMetni(f, e.g)}</dd></div>)}</dl></section>)}</div>{yk.map(f => <div class="bol" key={f.k}><h3>{f.ad}</h3><table><thead><tr>{f.sutun.map(([k, ad, b]) => <th key={k} class={k === 'ad' ? '' : 's'}>{ad}{b && ` (${b})`}</th>)}</tr></thead><tbody>{e.g[f.k].map((r, i) => <tr key={i}>{f.sutun.map(([k, , , s]) => <td key={k} class={k === 'ad' ? '' : 's'}>{k === 'ad' ? r[k] : k === 'E' ? (r[k] ? 'Evet' : 'Hayır') : s === 'cap' ? 'Ø' + r[k] : s ? (s.find(y => String(y[0]) === String(r[k])) || [])[1] : tr(+r[k], 2)}</td>)}</tr>)}</tbody></table></div>)}</>}
     {h.hata ? <p>{h.hata}</p> : <>
       {sec.cizim && <div class="bol"><h3>Kesit</h3><div class="kesitler">{u.kesitler.map(k => <figure key={k.ad}><Kesit k={k} gen={k.b > k.h * 3 ? 640 : u.kesitler.length > 1 ? 210 : 330} yuk={k.b > k.h * 3 ? 170 : 250} />{u.kesitler.length > 1 && <figcaption>{k.ad}</figcaption>}</figure>)}</div></div>}
       {sec.cizim && e.tip !== 'dugum' && <div class="bol"><h3>Boykesit</h3><Boykesit u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={u.eksen === 'z' ? 400 : 260} /></div>}
-      {sec.cizim && u.plan && ['alt', 'ust'].filter(k => u.takimlar.some(t => t.yer.length && (k === 'alt') === /^alt [xy]/.test(t.ad))).map(k => <div class="bol" key={k}><h3>{k === 'alt' ? 'Alt' : 'Üst'} donatı planı</h3><Plan u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(u.plan.Lx, u.plan.Ly) > 1000 ? 540 : 350} kat={k} /></div>)}
+      {sec.cizim && u.plan && ['alt', 'ust'].filter(k => u.takimlar.some(t => t.yer.length && (k === 'alt') === /^(alt|bottom) [xy]/.test(t.ad))).map(k => <div class="bol" key={k}><h3>{k === 'alt' ? 'Alt' : 'Üst'} donatı planı</h3><Plan u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(u.plan.Lx, u.plan.Ly) > 1000 ? 540 : 350} kat={k} /></div>)}
       {sec.kapasite && <div class="bol"><Kapasite el={e} h={h} ayar={D.ayar} yuk={250} rapor /></div>}
       {sec.denetim && <><h3>Denetimler</h3><DenTablo l={h.liste} /></>}
       {sec.donati && l.length > 0 && <><h3>Donatı</h3><table class="t2"><thead><tr><th>Poz</th><th>Yeri</th><th>Çap</th><th>Şekil (cm)</th><th class="s">Kesim boyu (cm)</th><th class="s">Birinde</th><th class="s">Toplam</th><th class="s">kg</th></tr></thead><tbody>{l.map(p => { const y = A.pozHesap(p, P.ayar); return <tr key={p.id}><td><b>{p.poz}</b></td><td>{p.not.slice(e.ad.length + 1)}</td><td>Ø{p.cap}</td><td><Kroki p={p} w={104} h={42} olcu /></td><td class="s">{cm(y.L)}</td><td class="s">{tr(p.adet, 0)}</td><td class="s">{tr(y.adet, 0)}</td><td class="s">{tr(y.netKg, 1)}</td></tr>; })}</tbody></table></>}</>}

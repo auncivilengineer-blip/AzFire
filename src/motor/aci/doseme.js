@@ -14,7 +14,7 @@ export const vcPlak = (m, As, b, d, kat) => PHI_V * 0.66 * kat * Math.cbrt(As / 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), L = [], h = n0(g.h), bk = n0(g.bk), M = momentler(g, ayar, o), K = M.kisa, U = M.uzun, tek = M.tek, bol = tek ? '7.' : '8.', sr = { x: [g.sol, g.sag], y: [g.alt, g.ust] }, su = y => sr[y].map(v => v !== 'kenar'), nK = su(K).filter(Boolean).length, kf = 0.4 + m.fyk / 700;
   malzemeSat(L, m, ayar, false);
-  L.push(bilgi(A + bol + (tek ? '3' : '10'), 'Çalışma biçimi', `ℓl/ℓs = ${tr(M.m, 2)}: ${tek ? 'bir' : 'iki'} doğrultuda çalışır, ${M.sinir}`));
+  L.push(bilgi(A + bol + (tek ? '3' : '10'), 'Çalışma biçimi', `ℓl/ℓs = ${tr(M.m, 2)}: ${tek ? 'bir doğrultuda çalışır' : 'iki doğrultuda çalışır'}, ${M.sinir}`));
   if (tek) { const b = [20, 24, 28][nK], l = Math.min(o.ls + h, o.ls + bk); L.push(enAz(A + '7.3.1.1', 'Kalınlık', h * 10, l * 10 / b * kf, 'mm', { hesap: `ℓ/${b}${m.fyk === 420 ? '' : `·(0,4 + fy/700 = ${tr(kf, 2)})`}, ℓ = ${tr(l, 0)} cm; sehim hesabı yapılmadan` })); }
   else { const ln = Math.max(o.xn, o.yn), be = ln / o.ls; L.push(enAz(A + '8.3.1.2', 'Kalınlık', h * 10, Math.max(90, ln * 10 * (0.8 + m.fyk / 1400) / (36 + 9 * be)), 'mm', { hesap: `ℓn(0,8 + fy/1400)/(36 + 9β), β = ${tr(be, 2)}, en az 90 mm; çevre kirişleri rijit kabul edildi (αfm > 2)` })); }
   L.push(enAz(A + '20.5.1.3.1', 'Net beton örtüsü', n0(g.pp) * 10, 20, 'mm', { not: 'İç ortam' }));

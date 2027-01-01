@@ -23,7 +23,7 @@ const BELGE = {
     dayanak: [
       ['ACI 318-19', 'Betonarme yapılar için yapı yönetmeliği koşulları', 'Metrik sürümü ACI 318M-19. Formüllerin SI karşılıkları kullanılır.', 'Kesit hesabı, kesme, zımbalama, kenetlenme ve Bölüm 18’deki deprem kuralları.', 'https://www.concrete.org', 'ACI sayfası'],
       ['ASCE/SEI 7-16', 'Yapılar için en küçük tasarım yükleri', 'Ek 1 ile birlikte; zemin katsayıları Tablo 11.4-1 ve 11.4-2’den.', 'Bölüm 11 ve 12: tasarım spektrumu, SDC, eşdeğer yatay kuvvet, öteleme.', 'https://ascehazardtool.org', 'Tehlike aracını aç'],
-      ['ASTM A615, A706', 'Nervürlü donatı çelikleri', 'Grade 420, 500 ve 550.', 'Metrik çubuk çapları (Ø8–Ø32) kullanılır; inç çaplar yoktur.', '', '']
+      ['ASTM A615, A706', 'Nervürlü donatı çelikleri', 'Grade 420, 500 ve 550 tanımlı.', 'Metrik çubuk çapları (Ø8–Ø32) kullanılır; inç çaplar yoktur.', '', '']
     ],
     dis: [COZUM, 'burulma ve yumuşak kat dışındaki planda ve düşeyde düzensizlikler', 'perdede burulma momenti, çapraz donatılı bağ kirişleri', 'ön germe, hafif beton, inç çubuklar ve ABD birimleri', ...ORTAK_DIS],
     on: ['ACI 318 ', 'ASCE 7 '], sekme: [['aci', 'ACI 318', 'ACI'], ['asce', 'ASCE 7', 'ASCE']],

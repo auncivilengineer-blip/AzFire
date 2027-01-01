@@ -1,13 +1,17 @@
 import { SEKIL } from '../cekirdek.js';
+import { EN } from '../../dil.js';
 import { malzeme, alan, kenet } from '../malzeme.js';
 import { n0, tr } from '../bicim.js';
 
 export const m2 = x => x; // okunurluk için
 export { n0, tr };
 
+// Seçenek kodu olarak da geçen tek sözcükler sözlükte çevrilmez; çubuk adı olarak buradan geçer
+const TEK = { boyuna: 'longitudinal', etriye: 'tie', alt: 'bottom', yatay: 'horizontal', sol: 'left' };
+export const ad1 = s => EN && TEK[s] || s;
 // Bir takımdaki çubuk: ad, rol, çap, şekil, dıştan dışa ölçüler (cm), eksen çizgisi varyantları ve yerleri
 export const takim = (rol, ad, cap, sekil, olcu, varyant, yer, ek = {}) =>
-  ({ rol, ad, cap: +cap, sekil, a: yuv(olcu[0]), b: SEKIL[sekil].olcu.length > 1 ? yuv(olcu[1]) : '', c: SEKIL[sekil].olcu.length > 2 ? yuv(olcu[2]) : '', varyant, yer, ...ek });
+  ({ rol, ad: ad1(ad), cap: +cap, sekil, a: yuv(olcu[0]), b: SEKIL[sekil].olcu.length > 1 ? yuv(olcu[1]) : '', c: SEKIL[sekil].olcu.length > 2 ? yuv(olcu[2]) : '', varyant, yer, ...ek });
 const yuv = x => Math.round(x * 10) / 10;
 
 // k ara çubuktan m tanesini eşit dağılımla seçer (0..k-1)

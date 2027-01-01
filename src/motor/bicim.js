@@ -1,9 +1,10 @@
-/* Sayı biçimleri: Türkçe ondalık virgül, gereksiz sıfır yok. */
+/* Sayı biçimleri: ondalık ayırıcı dile göre, gereksiz sıfır yok. */
+import { YEREL } from '../dil.js';
 const nf = new Map();
 export function tr(x, n = 1, sabit = false) {
   if (x == null || !isFinite(x)) return '–';
   const k = n + (sabit ? 's' : '');
-  if (!nf.has(k)) nf.set(k, new Intl.NumberFormat('tr-TR', { maximumFractionDigits: n, minimumFractionDigits: sabit ? n : 0 }));
+  if (!nf.has(k)) nf.set(k, new Intl.NumberFormat(YEREL, { maximumFractionDigits: n, minimumFractionDigits: sabit ? n : 0 }));
   const s = nf.get(k).format(x);
   return s === '-0' ? '0' : s;
 }

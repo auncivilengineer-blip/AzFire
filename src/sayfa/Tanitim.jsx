@@ -1,3 +1,4 @@
+import { ADET, ilkBuyuk } from '../dil.js';
 import { KAYNAK } from '../kaynak.js';
 /* Giriş sayfası. Ekrandaki bütün sayılar ve çizimler örnek projeden, program hangi motoru kullanıyorsa ondan hesaplanır. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -10,17 +11,18 @@ import { DenetimSatir } from '../ui/Denetim.jsx';
 import { CapBolum } from '../ui/PlanCiz.jsx';
 import { Marka } from '../ui/Marka.jsx';
 import { ElBolum } from '../cikti/baski.jsx';
-import { KodSec } from '../ui/KodSec.jsx';
+import { KodSec, DilSec } from '../ui/KodSec.jsx';
 import { kod } from '../motor/kural.js';
 import { belge, maddeler } from '../motor/belge.js';
 import { malzAd } from '../motor/malzeme.js';
 import { ornek } from '../motor/proje.js';
+import { adCevir } from '../motor/adlar.js';
 import { projeHesap, hesapla, acikPozlar, TIP, yeniG } from '../motor/eleman.js';
 import { isPaketi, paketCoz } from '../motor/cekirdek.js';
 import { proDeprem } from '../motor/sismik.js';
 import { tr } from '../motor/bicim.js';
 
-const onbellek = {}, veri = k => { if (onbellek[k]) return onbellek[k]; const D = ornek(k), P = projeHesap(D), el = ad => D.elemanlar.find(e => e.ad === ad); return onbellek[k] = { k, D, P, el, dep: proDeprem(D).x, B: belge(D.ayar) }; };
+const onbellek = {}, veri = k => { if (onbellek[k]) return onbellek[k]; const D = ornek(k), P = projeHesap(D), el = ad => D.elemanlar.find(e => e.ad === adCevir(ad)); return onbellek[k] = { k, D, P, el, dep: proDeprem(D).x, B: belge(D.ayar) }; };
 
 function Hero({ V }) {
   const kap = useRef(), [yok, setYok] = useState(false), S = V.el('S101').g, K = V.el('K101').g, D1 = V.el('D101').g;
@@ -42,12 +44,12 @@ function Hero({ V }) {
 const Kaydir = ({ ad, br, v, onV, min, max, step = 1 }) => <label class="kydr"><span>{ad}<b>{tr(v, 0)}<small>{br}</small></b></span><input type="range" min={min} max={max} step={step} value={v} style={{ '--p': (v - min) / (max - min) }} onInput={e => onV(+e.currentTarget.value)} /></label>;
 function Dene({ V }) {
   const e0 = V.el('S101'), [g, setG] = useState(e0.g), [w, gen] = useGen(420), koy = o => setG(x => ({ ...x, ...o })), h = useMemo(() => hesapla({ ...e0, id: 'd', g }, V.P.ayar, []), [g]);
-  const sira = x => x.durum === 'uygunsuz' ? 10 + (x.oran || 0) : x.durum === 'uyari' ? 5 : x.oran || 0, ks = h.sonuc.uygunsuz, l = (() => { const m = new Map(); for (const x of [...h.liste].filter(x => x.durum !== 'bilgi').sort((a, b) => sira(b) - sira(a))) { const k = x.ad.replace(/, (b|h) y.*$/, ''); if (!m.has(k)) m.set(k, x); } return [...m.values()].slice(0, 7); })(), n = 2 * (g.nx + g.ny) - 4;
+  const sira = x => x.durum === 'uygunsuz' ? 10 + (x.oran || 0) : x.durum === 'uyari' ? 5 : x.oran || 0, ks = h.sonuc.uygunsuz, l = (() => { const m = new Map(); for (const x of [...h.liste].filter(x => x.durum !== 'bilgi').sort((a, b) => sira(b) - sira(a))) { const k = x.ad.replace(/, [bh](-| y).*$/, ''); if (!m.has(k)) m.set(k, x); } return [...m.values()].slice(0, 7); })(), n = 2 * (g.nx + g.ny) - 4;
   return <section class="tb dene" id="dene"><div class="tbi">
     <header><h2>Bir kolonu burada deneyin</h2><p>Kaydırıcıyı oynatın, {h.liste.length} denetim yeniden hesaplanır. Sarılma bölgesi aralığını 15 cm yapınca bozulan maddeler listenin başına gelir.</p></header>
     <div class="dng">
       <div class="dnf"><Kaydir ad="Genişlik b" br="cm" v={g.b} min={30} max={80} step={5} onV={v => koy({ b: v })} /><Kaydir ad="Yükseklik h" br="cm" v={g.h} min={30} max={80} step={5} onV={v => koy({ h: v })} />
-        <Kaydir ad="Bir yüzdeki çubuk" br="adet" v={g.nx} min={3} max={6} onV={v => koy({ nx: v, ny: v, cx: v - 2, cy: v - 2 })} /><div class="kydr"><span>Boyuna çap<b>{n}Ø{g.cb}</b></span><Parca ad="Boyuna çap" v={g.cb} l={[14, 16, 18, 20, 22, 26].map(c => [c, String(c)])} onV={v => koy({ cb: v })} /></div>
+        <Kaydir ad="Bir yüzdeki çubuk" br={ADET} v={g.nx} min={3} max={6} onV={v => koy({ nx: v, ny: v, cx: v - 2, cy: v - 2 })} /><div class="kydr"><span>Boyuna çap<b>{n}Ø{g.cb}</b></span><Parca ad="Boyuna çap" v={g.cb} l={[14, 16, 18, 20, 22, 26].map(c => [c, String(c)])} onV={v => koy({ cb: v })} /></div>
         <Kaydir ad="Sarılma bölgesi aralığı" br="cm" v={g.sc} min={5} max={20} onV={v => koy({ sc: v, sj: v })} /><Kaydir ad="Orta bölge aralığı" br="cm" v={g.so} min={5} max={25} onV={v => koy({ so: v })} />
         <p class="soluk">{malzAd(V.D.ayar)}, en büyük N = {tr(Math.max(...g.yukler.map(y => y.N)), 0)} kN, M = {tr(Math.max(...g.yukler.flatMap(y => [y.Mb, y.Mh])), 0)} kNm.</p></div>
       <div class="dnc" ref={w}>{h.u ? <Kesit k={h.u.kesitler[0]} gen={gen - 44} yuk={430} /> : <p class="soluk">{h.hata}</p>}</div>
@@ -57,7 +59,7 @@ function Dene({ V }) {
 function Tablo({ V }) {
   const l = useMemo(() => ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'dugum'].map(t => { const e = V.D.elemanlar.find(x => x.tip === t), h = e ? V.P.H.get(e.id) : hesapla({ id: 'q', tip: t, ad: 'Q', g: yeniG(t, V.D.ayar) }, V.P.ayar, V.D.elemanlar); return { t, n: h.liste.length, m: maddeler(h.liste, V.D.ayar) }; }), []);
   return <section class="tb" id="elemanlar1"><div class="tbi"><header><h2>Dokuz eleman türü, her satırda madde numarası</h2><p>Denetim satırını açınca hesabın nasıl yapıldığı görünür. İç kuvvetleri kendi çözüm programınızdan girersiniz; kapasite tasarımı isteyen yerlerde kesme, kesit dayanımından bulunur.</p></header>
-    <ul class="tpl">{l.map(x => <li key={x.t}><TipSimge t={x.t} b={56} /><div><h3>{TIP[x.t].ad}</h3><p>{TIP[x.t].ne}</p></div><p class="tpm">{x.m.map(m => <span key={m}>{m}</span>)}</p><b class="tpn">{x.n}<small>denetim</small></b></li>)}</ul></div></section>;
+    <ul class="tpl">{l.map(x => <li key={x.t}><TipSimge t={x.t} b={56} /><div><h3>{TIP[x.t].ad}</h3><p>{TIP[x.t].ne}</p></div><p class="tpm">{x.m.map(m => <span key={m}>{m}</span>)}</p><b class="tpn">{x.n}<small>denetim satırı</small></b></li>)}</ul></div></section>;
 }
 
 function KesimB({ V }) {
@@ -73,7 +75,7 @@ export default function Tanitim() {
   const git1 = id => e => { e.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   const dgm = orn ? <><button class="ana" onClick={bak}>Örnek projeyi aç</button><button onClick={bosla}>Boş projeyle başla</button></> : <><button class="ana" onClick={() => git('genel')}>{D.ayar.proje ? 'Projeye dön' : 'Programı aç'}</button><button onClick={bak}>Örnek projeyi aç</button></>;
   return <div class="tan">
-    <header class="tust"><span class="marka"><Marka />AzFire</span><nav aria-label="Sayfa bölümleri"><a href="#dene" onClick={git1('dene')}>Deneyin</a><a href="#elemanlar1" onClick={git1('elemanlar1')}>Elemanlar</a><a href="#dayanak" onClick={git1('dayanak')}>Dayanaklar</a></nav><button onClick={() => git('genel')}>Programı aç</button></header>
+    <header class="tust"><span class="marka"><Marka />AzFire</span><nav aria-label="Sayfa bölümleri"><a href="#dene" onClick={git1('dene')}>Deneyin</a><a href="#elemanlar1" onClick={git1('elemanlar1')}>Elemanlar</a><a href="#dayanak" onClick={git1('dayanak')}>Dayanaklar</a></nav><DilSec /><button onClick={() => git('genel')}>Programı aç</button></header>
     <main>
       <section class="kahr"><Hero V={V} key={V.k} /><div class="kahy"><h1>Kolonu girin; denetimi, donatısı ve kesim planı çıksın.</h1><p>AzFire betonarme elemanı seçtiğiniz yönetmeliğe göre denetler, donatısını üç boyutlu kurar, metrajını ve en az fireli kesim planını çıkarır.</p><KodSec ince ayar={D.ayar} /><div class="ara1">{dgm}</div><p class="soluk">Tarayıcıda çalışır, üyelik istemez. Projeniz bu cihazda kalır.</p></div></section>
       <Dene V={V} key={'d' + V.k} />
@@ -85,7 +87,7 @@ export default function Tanitim() {
         <header><h2>Rapor hesabı da gösterir</h2><p>Her eleman için girilen değerler, kesit, boykesit, dayanım eğrisi ve denetim satırları A4 sayfaya dizilir. Yazdırın ya da PDF kaydedin.</p><ul class="cik">{[['rapor', 'Hesap raporu', 'A4, seçtiğiniz eleman ve bölümlerle'], ['donati', 'Büküm listesi', 'Poz, şekil, ölçü, adet, kesim boyu'], ['kesim', 'Kesim föyü ve etiket', 'Demirciye satır satır, demete poz etiketi'], ['indir', 'Excel', 'Metraj, hakediş özeti, beton ve kalıp, denetimler, sipariş, plan'], ['indir', 'AutoCAD çizimi (DXF)', 'Boykesit, açılım, enkesit ve poz çizelgesi; gerçek ölçüde, katmanlı']].map(([k, a, b]) => <li key={k}><Ikon ad={k} b={22} /><div><b>{a}</b><small>{b}</small></div></li>)}</ul></header></div></section>
       <section class="tb acik" id="dayanak"><div class="tbi"><header><h2>Dayanaklar</h2><p>{V.B.giris}</p></header>
         <ul class="dyn">{V.B.dayanak.map(([k, ad, d, n, u, t]) => <li key={k}><h3>{k}</h3><div><b>{ad}</b><small>{d}</small></div><p>{n}</p>{u ? <a href={u} target="_blank" rel="noopener">{t}</a> : <span />}</li>)}</ul>
-        <div class="dsl"><h3>Kapsam dışında kalanlar</h3><ul>{V.B.dis.map(x => <li key={x}>{x[0].toLocaleUpperCase('tr') + x.slice(1)}</li>)}</ul></div></div></section>
+        <div class="dsl"><h3>Kapsam dışında kalanlar</h3><ul>{V.B.dis.map(x => <li key={x}>{ilkBuyuk(x)}</li>)}</ul></div></div></section>
       <section class="tb son"><div class="tbi"><h2>Örnek projeyle başlayın</h2><p>Temelden zemin kata {V.D.elemanlar.length} elemanı hazır bir konut; değiştirip kendi projenize çevirebilirsiniz.</p><div class="ara1">{dgm}</div></div></section>
     </main>
     <footer class="talt"><span class="marka"><Marka />AzFire</span><p>AzFire yerel eleman denetimi yapar. Sonuçları denetlemek ve imzalamak proje müellifinin işidir. Açık kaynak, MIT lisansı: <a href={KAYNAK} target="_blank" rel="noopener">GitHub</a></p></footer>

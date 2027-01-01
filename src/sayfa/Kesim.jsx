@@ -1,3 +1,4 @@
+import { yuzde } from '../dil.js';
 import { useState } from 'preact/hooks';
 import { kullan, ui, degistir, proje, git } from '../ui/depo.js';
 import { usePlan, planAcik } from '../ui/plan.js';
@@ -22,7 +23,7 @@ export default function Kesim() {
       {im.length > 0 && <section class="panel"><header class="ara0"><h2>Plana girecek imalatlar</h2></header><div class="sec1">{kaldi.map(([i, n]) => <label class="acma" key={i}><input type="checkbox" checked={!h.has(i) && n > 0} disabled={!n} onChange={e => ui({ haric: e.currentTarget.checked ? UI.haric.filter(x => x !== i) : [...UI.haric, i] })} /><span>{i}{!n && <small>Hepsi kesildi</small>}</span></label>)}</div></section>}
       {!plan.toplam ? <section class="panel bosluk"><h2>Kesilecek donatı yok</h2><p>{P.pozlar.length ? 'Listedeki pozların hepsi kesilmiş ya da planın dışında bırakılmış.' : 'Eleman ekleyin ya da donatı listesini Excel’den alın, plan kendiliğinden çıkar.'}</p><button onClick={() => git(P.pozlar.length ? 'donati' : 'elemanlar')}>{P.pozlar.length ? 'Donatı listesine git' : 'Elemanlara git'}</button></section> : <>
         {!plan.bitti && <div role="status"><p>Kesim planı hesaplanıyor, {plan.toplam} çaptan {s.length} tanesi hazır.</p><div class="ilr"><b style={{ width: s.length / plan.toplam * 100 + '%' }} /></div></div>}
-        {plan.bitti && <Top l={[['Sipariş', ton(o.yeniKg), 'ton', `${tr(o.yeni, 0)} çubuk${o.kangal ? ` ve ${ton(o.kangal)} ton kangal` : ''}`], ['Hurda', '%' + tr(o.yuzde, 1), '', `${tr(o.hurda, 0)} kg`], ['Stoğa dönecek', tr(o.donen, 0), 'kg', `${tr(+D.ayar.esik, 0)} cm ve üstü parçalar`], o.artik > 0 && ['Stoktan kullanılan', tr(o.artik, 0), 'kg', 'Bu kadar az demir alınır'], ['Birlikte kesmenin farkı', tr(Math.max(0, o.kazanc), 0), 'kg', `Her poz kendi çubuğundan kesilseydi ${ton(o.pozPozKg)} ton gerekirdi`]]} />}
+        {plan.bitti && <Top l={[['Sipariş', ton(o.yeniKg), 'ton', `${tr(o.yeni, 0)} çubuk${o.kangal ? ` ve ${ton(o.kangal)} ton kangal` : ''}`], ['Hurda', yuzde(tr(o.yuzde, 1)), '', `${tr(o.hurda, 0)} kg`], ['Stoğa dönecek', tr(o.donen, 0), 'kg', `${tr(+D.ayar.esik, 0)} cm ve üstü parçalar`], o.artik > 0 && ['Stoktan kullanılan', tr(o.artik, 0), 'kg', 'Bu kadar az demir alınır'], ['Birlikte kesmenin farkı', tr(Math.max(0, o.kazanc), 0), 'kg', `Her poz kendi çubuğundan kesilseydi ${ton(o.pozPozKg)} ton gerekirdi`]]} />}
         <div class="lejt"><span><i class="kare" style="background:color-mix(in oklab, var(--r-boyuna) 45%, var(--panel))" />Kesilen parça, cm</span><span><i class="kare pr ps" />Stoğa dönen artık</span><span><i class="kare" style="background:var(--murekkep)" />Hurda</span></div>
         {s.map(x => <CapBolum key={x.cap} r={x} ver={ver} gen={w - 110} />)}</>}
     </div>{kutu}</>;

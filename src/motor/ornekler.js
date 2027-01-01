@@ -14,7 +14,7 @@ const TF = 9.80665; // 1 tf, kN
 const ayar = (beton, celik) => ({ ...VARSAYILAN, dts: '1', SDS: 1.27, zemin: 'ZC', beton, celik });
 const el = (tip, g, id = 'x') => ({ id, tip, ad: TIP[tip].on, benzer: 1, g: { ...yeniG(tip), ...g } });
 const hes = (tip, g, a) => { const e = el(tip, g); return { g: e.g, ...hesapla(e, a, [e]) }; };
-const bul = (r, re) => r.liste.find(x => re.test(x.ad)) || {};
+const bul = (r, a) => r.liste.find(x => typeof a === 'string' ? x.ad === a : a.test(x.ad)) || {};
 const PROTA = 'https://cdn.protayazilim.com/documents/whitepaper/', IDE = 'https://help.idecad.com.tr/ideCAD/';
 
 export const ORNEKLER = [
@@ -44,22 +44,22 @@ export const ORNEKLER = [
     id: 'kolon-idecad', ad: 'Kolon S1102, 80 × 80, 20Ø22', kaynak: 'ideCAD yardım', url: IDE + 'oernek-kolon-tasarimi',
     girdi: 'C35, B420C, Ø12/10 dört kollu', hesap() {
       const a = ayar('C35', 'B420C'), r = hes('kolon', { b: 80, h: 80, H: 300, hk: 50, pp: 2, nx: 6, ny: 6, cb: 22, ce: 12, cx: 2, cy: 2, sc: 10, so: 10, sj: 10, Ndm: 1031.67, VDb: 130.736, VDh: 98.157, yukler: [{ ad: 'En küçük N', N: 488.165, Mb: 127.385, Mh: 63.501, Vb: 0, Vh: 0, E: true }, { ad: 'En büyük N', N: 1031.67, Mb: 153.62, Mh: 6.72, Vb: 63.939, Vh: 68.614, E: true }] }, a);
-      const M = N => mrKolon(r.g, a, r.u, 'h', N), d = 'Kaynak d yerine kesit yüksekliği 80 cm’yi alıyor; AzFire d = 75,7 cm kullanıyor', sg = bul(r, /^Sargı donatısı/);
-      return [['Mr, N = 488 kN', 'kNm', M(488.165), 1146.473], ['Mp = 1,4Mr, N = 1128 kN', 'kNm', 1.4 * M(1127.63), 1845.169], ['Eksenel sınır 0,9·fcd·Ac', 'kN', bul(r, /Eksenel kuvvet sınırı/).sinir, 13440], ['Sargı donatısı gereği', 'mm²', sg.sinir, 450, 'Kaynak, Nd ≤ 0,20Acfck iken izin verilen 2/3 indirimini kullanmamış'], ['Etriyenin kesme payı Vw', 'kN', r.kapasite.kesme[0].Vr, 1320, d], ['Gövde ezilme sınırı', 'kN', bul(r, /Gövde ezilmesi/).sinir, 3218, d]];
+      const M = N => mrKolon(r.g, a, r.u, 'h', N), d = 'Kaynak d yerine kesit yüksekliği 80 cm’yi alıyor; AzFire d = 75,7 cm kullanıyor', sg = bul(r, /Ash/);
+      return [['Mr, N = 488 kN', 'kNm', M(488.165), 1146.473], ['Mp = 1,4Mr, N = 1128 kN', 'kNm', 1.4 * M(1127.63), 1845.169], ['Eksenel sınır 0,9·fcd·Ac', 'kN', bul(r, 'Eksenel kuvvet sınırı').sinir, 13440], ['Sargı donatısı gereği', 'mm²', sg.sinir, 450, 'Kaynak, Nd ≤ 0,20Acfck iken izin verilen 2/3 indirimini kullanmamış'], ['Etriyenin kesme payı Vw', 'kN', r.kapasite.kesme[0].Vr, 1320, d], ['Gövde ezilme sınırı', 'kN', bul(r, /√fck/).sinir, 3218, d]];
     }
   },
   {
     id: 'kiris1-idecad', ad: 'Kiriş 25 × 50, üstte 3Ø14, altta 2Ø14', kaynak: 'ideCAD yardım', url: IDE + 'oernek-hesap-1',
     girdi: 'C25, S420, ℓn = 3,6 m, Ø8/10', hesap() {
       const a = ayar('C25', 'S420'), r = hes('kiris', { bw: 25, h: 50, ln: 360, ms: 40, md: 40, sol: 'orta', sag: 'orta', pp: 2.5, tabla: 'yok', na: 2, ca: 14, nia: 0, nu: 3, cu: 14, nis: 0, nid: 0, ng: 0, ce: 8, kol: '2', sc: 10, so: 10, Vd: 1, VD: '', pd: 2 * 3.27 * TF / 3.6 }, a), k = kirisKap(r.g, a, r.u);
-      return [['Mr, alt donatı', 'kNm', k.solP.Mr, 5.09 * TF], ['Mr, üst donatı', 'kNm', k.solN.Mr, 7.51 * TF], ['Kapasite kesmesi Ve', 'kN', r.kapasite.Ve, 8.17 * TF], ['Kesme dayanımı Vr', 'kN', bul(r, /Kesme, sarılma/).sinir, 168.893], ['0,85·bw·d·√fck', 'kN', bul(r, /0,85/).sinir, 488.75], ['0,22·fcd·bw·d', 'kN', bul(r, /0,22/).sinir, 421.75]];
+      return [['Mr, alt donatı', 'kNm', k.solP.Mr, 5.09 * TF], ['Mr, üst donatı', 'kNm', k.solN.Mr, 7.51 * TF], ['Kapasite kesmesi Ve', 'kN', r.kapasite.Ve, 8.17 * TF], ['Kesme dayanımı Vr', 'kN', bul(r, 'Kesme, sarılma bölgesi').sinir, 168.893], ['0,85·bw·d·√fck', 'kN', bul(r, /√fck$/).sinir, 488.75], ['0,22·fcd·bw·d', 'kN', bul(r, /fcd·bw·d$/).sinir, 421.75]];
     }
   },
   {
     id: 'kiris2-idecad', ad: 'Kiriş 30 × 50, karma çaplı mesnet donatısı', kaynak: 'ideCAD yardım', url: IDE + 'oernek-hesap-2',
     girdi: 'C35, B420C; solda üst 3Ø14 + 3Ø16, alt 5Ø14; sağda üst 3Ø14 + 4Ø16', hesap() {
       const a = ayar('C35', 'B420C'), r = hes('kiris', { bw: 30, h: 50, ln: 350, sol: 'orta', sag: 'orta', pp: 3, tabla: 'yok', na: 5, ca: 14, nia: 0, nu: 3, cu: 14, nis: 3, nid: 4, ci: 16, ng: 0, ce: 8, kol: '2', sc: 9, so: 20, pd: 30 }, a), k = kirisKap(r.g, a, r.u);
-      return [['Mr, sol mesnet üst', 'kNm', k.solN.Mr, 16.53 * TF], ['Mr, sağ mesnet üst', 'kNm', k.sagN.Mr, 19.32 * TF], ['Mr, sol mesnet alt', 'kNm', k.solP.Mr, 12.252 * TF, 'AzFire altıncı üst çubuğu ikinci sıraya koyuyor; bu çubuk da çekmeye katılıyor'], ['Kesme dayanımı Vr', 'kN', bul(r, /Kesme, sarılma/).sinir, 18.26 * TF]];
+      return [['Mr, sol mesnet üst', 'kNm', k.solN.Mr, 16.53 * TF], ['Mr, sağ mesnet üst', 'kNm', k.sagN.Mr, 19.32 * TF], ['Mr, sol mesnet alt', 'kNm', k.solP.Mr, 12.252 * TF, 'AzFire altıncı üst çubuğu ikinci sıraya koyuyor; bu çubuk da çekmeye katılıyor'], ['Kesme dayanımı Vr', 'kN', bul(r, 'Kesme, sarılma bölgesi').sinir, 18.26 * TF]];
     }
   },
   {
@@ -75,7 +75,7 @@ export const ORNEKLER = [
     id: 'perde-idecad', ad: 'Perde kolları, 40 cm kalınlık', kaynak: 'ideCAD yardım', url: IDE + 'oernek-perde-tasarimi',
     girdi: 'C35, B420C; ℓw = 340 cm bağ kirişli, ℓw = 840 cm', hesap() {
       const a = ayar('C35', 'B420C'), p = (Lw, bagK) => hes('perde', { Lw, bw: 40, H: 300, Hw: 3000, lu: 70, nu: 12, cu: 16, ce: 10, se: 10, cy: 12, sy: 15, cd: 12, sd: 15, bagK, yukler: [{ ad: 'E', N: 3000, M: 3000, V: 1000, E: true }] }, a), k = p(340, true), u = p(840, false);
-      return [['Kesme dayanımı Vr, 340 cm', 'kN', k.kapasite.Vr, 3065.5], ['Üst sınır 0,65·Ach·√fck, 340 cm', 'kN', bul(k, /ezilme/).sinir, 5229.81], ['Üst sınır 0,85·Ach·√fck, 840 cm', 'kN', bul(u, /ezilme/).sinir, 16896.32]];
+      return [['Kesme dayanımı Vr, 340 cm', 'kN', k.kapasite.Vr, 3065.5], ['Üst sınır 0,65·Ach·√fck, 340 cm', 'kN', bul(k, /√fck$/).sinir, 5229.81], ['Üst sınır 0,85·Ach·√fck, 840 cm', 'kN', bul(u, /√fck$/).sinir, 16896.32]];
     }
   },
   {

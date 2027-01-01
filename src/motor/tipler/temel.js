@@ -22,7 +22,7 @@ export const alanlar = [
     { k: 'cax', ad: 'Alt x çap', t: 'cap' }, { k: 'sax', ad: 'Alt x aralık', b: 'cm' }, { k: 'cay', ad: 'Alt y çap', t: 'cap' }, { k: 'say', ad: 'Alt y aralık', b: 'cm' },
     { k: 'gon', ad: 'Uç gönyesi', b: 'cm', ip: '0: düz çubuk' }, { k: 'ustVar', ad: 'Üst ızgara', t: 'anahtar' }, { k: 'cu', ad: 'Üst çap', t: 'cap', kosul: g => g.ustVar }, { k: 'su', ad: 'Üst aralık', b: 'cm', kosul: g => g.ustVar }
   ]],
-  ['Zemin', [
+  ['Zemin bilgileri', [
     { k: 'qt', ad: 'Tasarım dayanımı qt', b: 'kPa', ip: 'Zemin raporundaki qk / 1,4 (Tablo 16.2)' }, { k: 'Df', ad: 'Temel derinliği', b: 'cm' }, { k: 'gz', ad: 'Dolgu birim ağırlığı', b: 'kN/m³' }, { k: 'tan', ad: 'tan δ', b: '', ip: 'Yerinde dökme betonda en çok 0,6 (Tablo 16.3)' }
   ]],
   ['Tasarım etkileri', [{ k: 'yukler', t: 'yuk', ad: 'Yük birleşimleri (kolon altında)', sutun: [['ad', 'Birleşim'], ['N', 'N', 'kN'], ['Mx', 'M (x yönü)', 'kNm'], ['My', 'M (y yönü)', 'kNm'], ['Vx', 'Vx', 'kN'], ['Vy', 'Vy', 'kN'], ['kg', 'G katsayısı', '']] }]]

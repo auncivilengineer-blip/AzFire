@@ -1,4 +1,5 @@
 /* Kiriş: TBDY 2018 7.4 (yüksek), 7.8 (sınırlı), TS 500 7.3, 8.1, 13.2 */
+import { ADET, EN } from '../../dil.js';
 import { takim, enBuyukAra, vcr, vw, malzeme, alan, kenet, n0, tr, yuvUst } from './ortak.js';
 import { bindirme } from '../malzeme.js';
 import { kirisSarilma, kod } from '../kural.js';
@@ -25,19 +26,19 @@ export const alanlar = [
     { k: 'an', ad: 'Komşu kirişe net uzaklık', b: 'cm', kosul: g => g.tabla !== 'yok' }
   ]],
   ['Alt donatı', [
-    { k: 'na', ad: 'Sürekli', b: 'adet' }, { k: 'ca', ad: 'Çap', t: 'cap', en: 12 },
-    { k: 'nia', ad: 'Açıklık ilavesi', b: 'adet' }, { k: 'cia', ad: 'İlave çapı', t: 'cap', en: 12 }
+    { k: 'na', ad: 'Sürekli', b: ADET }, { k: 'ca', ad: 'Çap', t: 'cap', en: 12 },
+    { k: 'nia', ad: 'Açıklık ilavesi', b: ADET }, { k: 'cia', ad: 'İlave çapı', t: 'cap', en: 12 }
   ]],
   ['Üst donatı', [
-    { k: 'nu', ad: 'Sürekli (montaj)', b: 'adet' }, { k: 'cu', ad: 'Çap', t: 'cap', en: 12 },
-    { k: 'nis', ad: 'Sol mesnet ilavesi', b: 'adet' }, { k: 'nid', ad: 'Sağ mesnet ilavesi', b: 'adet' }, { k: 'ci', ad: 'İlave çapı', t: 'cap', en: 12 },
+    { k: 'nu', ad: 'Sürekli (montaj)', b: ADET }, { k: 'cu', ad: 'Çap', t: 'cap', en: 12 },
+    { k: 'nis', ad: 'Sol mesnet ilavesi', b: ADET }, { k: 'nid', ad: 'Sağ mesnet ilavesi', b: ADET }, { k: 'ci', ad: 'İlave çapı', t: 'cap', en: 12 },
     { k: 'ui', ad: 'İlavenin açıklıktaki boyu', b: 'cm', yer: 'otomatik', ip: 'Boşsa ℓn/4 ve ℓb’den büyüğü' },
     { k: 'ekyok', ad: 'Sürekli çubuk komşudan eksiz geçiyor', t: 'anahtar', kosul: ORTA, ip: 'Çubuk komşu kirişte sayılır; kısa açıklıklarda ek yeri kalmaz' },
     { k: 'usSol', ad: 'Sürekli çubuğun sola uzanması', b: 'cm', yer: 'bu kirişte eklenir', kosul: g => g.sol === 'orta' && !(g.ekyok && ORTA(g)), ip: 'Sol mesnet yüzünden; eksi değer çubuğu kirişin içinde başlatır' },
     { k: 'usSag', ad: 'Sürekli çubuğun sağa uzanması', b: 'cm', yer: 'komşuda eklenir', kosul: g => g.sag === 'orta' && !(g.ekyok && ORTA(g)), ip: 'Sağ mesnet yüzünden; eksi değer çubuğu kirişin içinde bitirir' }
   ]],
   ['Gövde ve enine donatı', [
-    { k: 'ng', ad: 'Gövde donatısı, iki yüz toplamı', b: 'adet' }, { k: 'cg', ad: 'Gövde çapı', t: 'cap', en: 10 },
+    { k: 'ng', ad: 'Gövde donatısı, iki yüz toplamı', b: ADET }, { k: 'cg', ad: 'Gövde çapı', t: 'cap', en: 10 },
     { k: 'ce', ad: 'Etriye çapı', t: 'cap', ince: true }, { k: 'kol', ad: 'Etriye kolu', t: 'secim', s: [['2', '2 kollu'], ['3', '2 kollu + çiroz'], ['4', '4 kollu']] },
     { k: 'sc', ad: 'Sarılma bölgesi aralığı', b: 'cm' }, { k: 'so', ad: 'Orta bölge aralığı', b: 'cm' }
   ]],
@@ -147,7 +148,7 @@ export function uret(g, ayar) {
   const bol = ln - 2 * ls > 1 ? [{ ad: 'Sol sarılma bölgesi', bas: 5, son: ls, s: sc }, { ad: 'Orta bölge', bas: ls, son: ln - ls, s: so }, { ad: 'Sağ sarılma bölgesi', bas: ln - ls, son: ln - 5, s: sc }] : [{ ad: 'Sarılma bölgesi', bas: 5, son: ln - 5, s: sc }];
   const xs = bolgeDagit(bol), dikey = (yol, s) => cevir(yol, (x, y, z) => [z, s * x, y]);
   const e = etriyeYolu(A, B, ce, ayar), yer = xs.map((x, i) => [x, 0, h / 2, i % 2]);
-  T.push(takim('etriye', kol === 4 ? 'dış etriye' : 'etriye', ce, 'ETR', [A, B], [[dikey(e, 1)], [dikey(e, -1)]], yer));
+  T.push(takim('etriye', kol === 4 ? 'dış etriye' : EN ? 'stirrup' : 'etriye', ce, 'ETR', [A, B], [[dikey(e, 1)], [dikey(e, -1)]], yer));
   let kolY = [];
   if (kol === 4) {
     const a2 = Math.round(A / 3 + 2 * fe), i2 = etriyeYolu(a2, B, ce, ayar); kolY = [-a2 / 2 + fe / 2, a2 / 2 - fe / 2];
@@ -232,7 +233,7 @@ export function denetle(g, ayar, u) {
   }
   /* Boyuna donatı */
   const caps = [g.ca, g.cu, ...(n0(g.nis) + n0(g.nid) ? [g.ci] : []), ...(n0(g.nia) ? [g.cia] : [])].map(n0), fmin = Math.min(...caps), b2 = md('7.4.2.2', '7.8.2');
-  L.push(enAz(b2, 'Boyuna donatı çapı', fmin, 12, 'mm'), enAz(b2, 'Altta sürekli çubuk', Math.round(n0(g.na)), 2, 'adet'), enAz(b2, 'Üstte sürekli çubuk', Math.round(n0(g.nu)), 2, 'adet'));
+  L.push(enAz(b2, 'Boyuna donatı çapı', fmin, 12, 'mm'), enAz(b2, 'Altta sürekli çubuk', Math.round(n0(g.na)), 2, ADET), enAz(b2, 'Üstte sürekli çubuk', Math.round(n0(g.nu)), 2, ADET));
   const rmin = 0.8 * m.fctd / m.fyd, rb = 0.85 * m.k1 * m.fcd / m.fyd * 600 / (600 + m.fyd), ro = (x, A) => A / (bw * 10 * x.d);
   const dtsYuk = !/^[34]/.test(String(ayar.dts || '1')), oranMin = dtsYuk ? 0.5 : 0.3;
   for (const [ad, x, y] of [['Sol mesnet', K.solN, md('7.4.2.1', '7.8.2')], ['Açıklık', K.acP, 'TS 500 7.3'], ['Sağ mesnet', K.sagN, md('7.4.2.1', '7.8.2')]]) {

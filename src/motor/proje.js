@@ -4,6 +4,7 @@ import { CAPLAR, birim, betonlar, celikler } from './malzeme.js';
 import { kod, KOD_AYAR, SUNEKLIK, ILK_SUNEKLIK } from './kural.js';
 import { varsayilan as varsayilanDeprem, denetleVeri } from './sismik.js';
 import { TIP, yeniG } from './eleman.js';
+import { adCevir } from './adlar.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
 export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
@@ -102,7 +103,7 @@ export function partiGeriAl(D0) {
 
 /* Örnek proje: sayılar uydurmadır, denetimler gerçektir */
 export function ornek(y = 'tr') {
-  const D = bos(y), ekle = (tip, ad, imalat, benzer, ek = {}) => { const id = 'e' + D.sayac.el++; D.elemanlar.push({ id, tip, ad, imalat, benzer, g: { ...yeniG(tip, D.ayar), ...ek } }); return id; };
+  const D = bos(y), ekle = (tip, ad, imalat, benzer, ek = {}) => { const id = 'e' + D.sayac.el++; D.elemanlar.push({ id, tip, ad: adCevir(ad), imalat, benzer, g: { ...yeniG(tip, D.ayar), ...ek } }); return id; };
   D.ayar.proje = 'Örnek konut, B blok'; D.ayar.santiye = 'Temel ve zemin kat';
   const u = [3.4, 7.6, 12.1, 16.4, 20.3, 23.6], u2 = [3, 6.7, 10.7, 14.5, 18, 21]; D.deprem.katlar.forEach((k, i) => { k.d = u[i]; k.d2 = u2[i]; });
   ekle('temel', 'T1', 'Temeller', 12); ekle('bagkirisi', 'BK1', 'Temeller', 17);

@@ -1,4 +1,5 @@
 /* Kolon: ACI 318-19 Bölüm 10, 18.3, 18.4.3, 18.7, 22.4, 22.5, 25 */
+import { ADET } from '../../dil.js';
 import { alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kesitYap, uret } from '../tipler/kolon.js';
 import { etkilesim, cevre, ikiEksenliOran, enBuyukMr, Npmax, phiAci } from '../kesit.js';
@@ -24,7 +25,7 @@ export function denetle(g, ayar, u, ctx) {
   /* Boyuna donatı */
   const b1 = A + (S ? '18.7.4.1' : '10.6.1.1');
   L.push(enAz(b1, 'Boyuna donatı oranı', ro, 1, '%', { hesap: `ρ = ${o.n}·${tr(alan(cb), 0)} / ${tr(Ag, 0)} = %${tr(ro, 2)}` }), enCok(b1, 'Boyuna donatı oranı', ro, S ? 6 : 8, '%'));
-  if (D) L.push(enAz(A + (S ? '18.7.4.2' : '10.7.3.1'), 'Çubuk sayısı', o.n, S ? 6 : 4, 'adet'));
+  if (D) L.push(enAz(A + (S ? '18.7.4.2' : '10.7.3.1'), 'Çubuk sayısı', o.n, S ? 6 : 4, ADET));
   const alt = altBul(g, ctx, 'kolon'), ld = kenet(cb, ayar) * 10;
   // Sarılma bölgesi aralığı (bindirme boyunca da gerekir)
   const X = o.b / 2 - pp - fe - cb / 20, Yy = o.h / 2 - pp - fe - cb / 20, T = D ? null : kesitTut({ X, Y: Yy, nx: Math.max(2, n0(g.nx)), ny: Math.max(2, n0(g.ny)), kolX: o.kolX, kolY: o.kolY, cap: cb });

@@ -11,6 +11,7 @@ import { TipSimge } from '../ui/TipSimge.jsx';
 import { dxfVer } from '../ui/dxfVer.js';
 import { KuvvetAl } from '../ui/KuvvetAl.jsx';
 import { alanlar } from '../motor/alan.js';
+import { yerAd } from '../motor/adlar.js';
 import { malzAd } from '../motor/malzeme.js';
 
 const SIRA = ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'dugum'];
@@ -35,7 +36,7 @@ function Girdi({ el, f }) {
   if (f.t === 'yuk') return <Yuk el={el} f={f} />;
   if (f.t === 'anahtar') return <Acma tam v={v} onV={koy} ad={f.ad} ip={f.ip} />;
   const s = f.s, uzun = f.t === 'secim' && (f.uzun || s.some(x => x[1].length > 13));
-  return <Alan ad={f.ad} br={f.b} ip={f.ip} tam={uzun}>{f.t === 'cap' ? <CapSec v={v} onV={koy} en={f.en} ince={f.ince} /> : f.t === 'secim' ? <Secim v={v} l={s} onV={koy} /> : <Sayi v={v} yer={f.yer || ''} onV={koy} />}</Alan>;
+  return <Alan ad={f.ad} br={f.b} ip={f.ip} tam={uzun}>{f.t === 'cap' ? <CapSec v={v} onV={koy} en={f.en} ince={f.ince} /> : f.t === 'secim' ? <Secim v={v} l={s} onV={koy} /> : <Sayi v={v} yer={yerAd(f.yer) || ''} onV={koy} />}</Alan>;
 }
 function Form({ el, D }) {
   const T = TIP[el.tip], im = [...new Set([...D.elemanlar.map(e => e.imalat), ...D.pozlar.map(p => p.imalat), T.imalat].filter(Boolean))];
@@ -52,7 +53,7 @@ function Cizimler({ u, sekme, P, el }) {
   return <div ref={r} class="czk">
     {sekme === 'kesit' && <div class={'kesitler' + (genis ? ' alt' : '')}>{k.map(x => <figure key={x.ad}><Kesit k={x} gen={genis ? w : g} yuk={genis ? 250 : 420} />{k.length > 1 && <figcaption>{x.ad}</figcaption>}</figure>)}</div>}
     {sekme === 'boy' && <Boykesit u={u} ayar={P.ayar} poz={pz} gen={w} enY={u.eksen === 'z' ? 620 : 420} />}
-    {sekme === 'plan' && <><div class="ara1"><Parca ad="Donatı katı" v={kat} l={[['alt', 'Alt donatı'], ['ust', 'Üst donatı']]} onV={setKat} /></div>{u.takimlar.some(t => (kat === 'alt') === /^alt [xy]$/.test(t.ad)) ? <Plan u={u} ayar={P.ayar} poz={pz} gen={w} kat={kat} /> : <p class="soluk">Bu elemanda {kat === 'alt' ? 'alt' : 'üst'} donatı yok.</p>}</>}
+    {sekme === 'plan' && <><div class="ara1"><Parca ad="Donatı katı" v={kat} l={[['alt', 'Alt donatı'], ['ust', 'Üst donatı']]} onV={setKat} /></div>{u.takimlar.some(t => (kat === 'alt') === /^(alt|bottom) [xy]$/.test(t.ad)) ? <Plan u={u} ayar={P.ayar} poz={pz} gen={w} kat={kat} /> : <p class="soluk">Bu elemanda {kat === 'alt' ? 'alt' : 'üst'} donatı yok.</p>}</>}
   </div>;
 }
 export function ElDonati({ P, id }) {
@@ -70,7 +71,7 @@ export default function Elemanlar() {
     <nav class="ell" aria-label="Elemanlar" ref={lr}><button class="ana" onClick={() => setEkle(true)}><Ikon ad="ekle" b={18} />Eleman ekle</button><button onClick={() => setKv(true)}><Ikon ad="ac" b={18} />Kuvvet tablosu al</button>
       {gr.map(([t, l]) => <div key={t}><h3>{TIP[t].ad}</h3>{l.map(e => { const x = P.H.get(e.id); return <button key={e.id} class="elb" aria-current={e.id === sec.id} onClick={() => ui({ el: e.id })}><span class={'durum ' + x.sonuc.sonuc}><DurumSim d={x.sonuc.sonuc} /></span><span><b>{e.ad}</b><small>{TIP[t].mod.etiket(e.g)}</small></span>{!TIP[t].sayimsiz && e.benzer !== 1 && <em>×{tr(+e.benzer || 0, 0)}</em>}</button>; })}</div>)}</nav>
     <div class="elo">
-      <header class="elh"><div><h1>{sec.ad}</h1><p class="soluk">{TIP[sec.tip].ad}, {TIP[sec.tip].mod.etiket(sec.g)}, {malzAd(D.ayar)}</p></div><div class="ara1">{u && !TIP[sec.tip].sayimsiz && <button class="yalin" title="AutoCAD çizimi olarak indir" onClick={() => dxfVer(sec)}><Ikon ad="indir" b={18} />DXF</button>}<button class="yalin" onClick={() => elKopya(sec.id)}><Ikon ad="kopya" b={18} />Çoğalt</button><button class="yalin" onClick={async () => { if (await sor(sec.ad + ' silinsin mi?', 'Eleman ve donatısı listeden çıkar. Geri al düğmesiyle dönebilirsiniz.', 'Sil')) { elSil(sec.id); bildir(sec.ad + ' silindi.'); } }}><Ikon ad="sil" b={18} />Sil</button></div></header>
+      <header class="elh"><div><h1>{sec.ad}</h1><p class="soluk">{TIP[sec.tip].ad}, {TIP[sec.tip].mod.etiket(sec.g)}, {malzAd(D.ayar)}</p></div><div class="ara1">{u && !TIP[sec.tip].sayimsiz && <button class="yalin" title="AutoCAD çizimi olarak indir" onClick={() => dxfVer(sec)}><Ikon ad="indir" b={18} />DXF</button>}<button class="yalin" onClick={() => elKopya(sec.id)}><Ikon ad="kopya" b={18} />Çoğalt</button><button class="yalin" onClick={async () => { if (await sor(`${sec.ad} silinsin mi?`, 'Eleman ve donatısı listeden çıkar. Geri al düğmesiyle dönebilirsiniz.', 'Sil')) { elSil(sec.id); bildir(sec.ad + ' silindi.'); } }}><Ikon ad="sil" b={18} />Sil</button></div></header>
       <section class="panel cizim"><div class="ara0"><Parca ad="Görünüş" v={sk} l={sekmeler} onV={v => ui({ sekme: v })} /><Durum d={h.sonuc.sonuc} rozet yazi={h.sonuc.uygunsuz || h.sonuc.eksik ? ozetYazi(h.sonuc) : 'Denetim uygun'} /></div>
         {!u ? <p class="g3hata">{h.hata}</p> : sk === '3b' ? <Goruntu3B u={u} anahtar={sec.id} /> : <Cizimler u={u} sekme={sk} P={P} el={sec} />}</section>
       {!h.hata && <div class="ikk"><DenetimListe h={h} /><div class="yig"><Kapasite el={sec} h={h} ayar={D.ayar} key={sec.id} /><ElDonati P={P} id={sec.id} /></div></div>}
