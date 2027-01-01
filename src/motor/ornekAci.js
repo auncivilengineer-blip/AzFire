@@ -6,6 +6,8 @@ import { A, soHx, sargiOran, PHI_V } from './aci/ortak.js';
 import { alfaC, omegaV } from './aci/perde.js';
 import { yeniG, hesapla } from './eleman.js';
 import { KOD_AYAR } from './kural.js';
+import { birlesimListe } from './birlesim.js';
+import { sehimHesap } from './sehim.js';
 
 const IN = 25.4, KIP = 4.4482216, KFT = 1.3558179, PSI = 0.006894757, SP = 'https://structurepoint.org/publication/pdf/';
 const ayar = (fc, fy, suneklik = 'yuksek') => ({ agrega: 22, yonetmelik: 'aci', ...KOD_AYAR.aci, suneklik, ozelMalzeme: { fck: fc * PSI, fyk: fy * PSI } });
@@ -73,6 +75,23 @@ export const ORNEK_ACI = [
       return [['Kolon yüzünde moment Mu', 'kip-ft', b('13.2.7.1').deger / KFT, 954], ['Zımbalama gerilmesi vu', 'psi', zi.deger / PSI, 156], ['Zımbalama dayanımı φvc', 'psi', zi.sinir / PSI, 164.3], ['Kesme kuvveti Vu, tek yön', 'kip', b('22.5.5.1').deger / KIP, 204], ['Kolon altında ezilme φBn', 'kip', b('22.8.3.2').sinir / KIP, 1070], ['En az donatı oranı', '%', b('8.6.1.1').sinir, 0.18],
         ['Kenetlenme boyu ℓd', 'inç', b('13.2.8').sinir / 2.54, 54.8, 'ACI 318M katsayısı 1,7 yuvarlatılmıştır; inç yazımından %2,4 kısa çıkar'],
         ['Kesme dayanımı φVc, tek yön', 'kip', b('22.5.5.1').sinir / KIP, 308, 'Kaynak ACI 318-14 kullanıyor. ACI 318-19 etriyesiz kesitin dayanımını donatı oranına bağlayıp düşürdü; bu temel yeni baskıda daha kalın olmalı']];
+    }
+  },
+  {
+    id: 'aci-burulma', kod: 'aci', ad: 'Konsol kiriş 14 × 24 inç, denge burulması', kaynak: 'StructurePoint, ACI 318-14', url: SP + 'DE-Equilibrium-Torsion-ACI-14-spBeam-v1000.pdf',
+    girdi: 'f’c = 4.000 psi, fy = 60.000 psi, No. 4 etriye, d = 21,5 inç; PD = PL = 20 kip, Tu = 28 kip-ft, Vu = 57,14 kip', hesap() {
+      const a = ayar(4000, 60000, 'normal'), c = x => x * 2.54, pu = Math.max(...birlesimListe(a, ['G', 'Q']).map(b => 20 * (b.k.G || 0) + 20 * (b.k.Q || 0)));
+      const e = { id: 'x', tip: 'kiris', ad: 'x', benzer: 1, g: { ...yeniG('kiris', a), bw: c(14), h: c(24), ln: 400, tabla: 'yok', pp: c(1.5), na: 2, ca: 25.4, nia: 0, nu: 4, cu: 25.4, nis: 0, nid: 0, ng: 2, cg: 12, ce: 12.7, kol: '2', sc: c(5), so: c(5), Vd: 57.14 * KIP, Td: 28 * KFT, bur: 'denge' } };
+      const l = hesapla(e, a, [e]).liste, b = no => l.find(x => x.madde === A + no) || {}, m = malzeme(a), G = 336 ** 2 / 76 * IN ** 3, k = b('22.7.7.1'), et = b('9.5.4.3'), al = l.find(x => x.ad === 'Burulma boyuna donatısı, gövde') || {};
+      return [['Pu = 1,2D + 1,6L', 'kip', pu, 56], ['Eşik burulması φTth', 'kip-ft', 0.75 * 0.083 * m.kfc * G / 1e6 / KFT, 5.87], ['Çatlama burulması φTcr', 'kip-ft', 0.75 * 0.33 * m.kfc * G / 1e6 / KFT, 23.49], ['Kesme + burulma gerilmesi', 'psi', k.deger / PSI, 325.6], ['Kesit sınırı', 'psi', k.sinir / PSI, 474.3], ['Etriye, Av/s + 2At/s', 'inç²/inç', 2 * et.sinir / IN, 0.0704], ['En az etriye (Av + 2At)/s', 'inç²/inç', b('9.6.4.2').sinir / IN, 0.0117], ['Etriye aralığı sınırı ph/8', 'inç', b('9.7.6.3.3').sinir / IN, 7.75], ['Boyuna donatı Aℓ', 'inç²', al.sinir / (20.5 / 2 / 31) / IN ** 2, 1.265]];
+    }
+  },
+  {
+    id: 'aci-sehim', kod: 'aci', ad: 'Sehim: basit mesnetli iki kiriş', kaynak: 'T. B. Quimby (UAA) ve Mustansiriyah Üniversitesi, ACI 318-19', url: 'https://www.bgstructuralengineering.com/UAA_CE433/Lecture16/2026_ImmDeflInRCBeams.pdf',
+    girdi: '18 × 36 inç, 50 ft, As = 11,06 inç², D = 0,8, L = 1,6 kip/ft; ikinci kiriş 40 × 80 cm, 8 m, As = 3.928 mm², D = 40, L = 30 kN/m, yarısı kalıcı', hesap() {
+      const kir = (fc, fy, kes, L, D, Q, kq, ro2) => sehimHesap({ ...ayar(fc, fy, 'normal') }, { L, kq, m: kes, uc: [], ro2, etki: (g, q) => ({ M: (D * g + Q * q) * L * L / 8e6, Mu: [] }), sehimI: (EI, g, q) => 5 * (D * g + Q * q) * L ** 4 / 384 / EI }), w = KIP * 1e3 / 304.8;
+      const r = kir(4000, 60000, { b: 18 * IN, h: 36 * IN, d: 32.5 * IN, As: 11.06 * IN * IN }, 600 * IN, 0.8 * w, 1.6 * w, 0.5, 0), s = kir(24 / PSI, 420 / PSI, { b: 400, h: 800, d: 720, As: 3928 }, 8000, 40, 30, 0.5, 0.00153);
+      return [['Brüt Ig', 'inç⁴', r.Ic / IN ** 4, 69984], ['Çatlama momenti Mcr', 'kip-ft', r.Mcr / KFT, 153.7], ['Çatlamış Icr', 'inç⁴', r.Icr / IN ** 4, 46700], ['Etkili Ie, D + L', 'inç⁴', r.Ie / IN ** 4, 46990], ['Ani sehim, D', 'inç', r.dG / IN, 0.631], ['Ani sehim, D + L', 'inç', r.dT / IN, 1.992], ['Ani sehim, L', 'inç', r.dQ / IN, 1.361], ['İkinci kiriş, ani sehim D + L', 'mm', s.dT, 17], ['İkinci kiriş, sünmeyle artan sehim', 'mm', s.son, 28.5]];
     }
   }
 ];

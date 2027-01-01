@@ -7,6 +7,8 @@ import { zimbaEc, cevreEc } from './ec/zimba.js';
 import { hesap as deprem } from './ec/deprem.js';
 import { varsayilan } from './sismik.js';
 import { KOD_AYAR } from './kural.js';
+import { yeniG, hesapla } from './eleman.js';
+import { sehimHesap } from './sehim.js';
 
 const EC2 = 'https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf', EC8 = 'https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf', K2 = 'JRC raporu EUR 26566, Eurocode 2', K8 = 'JRC raporu EUR 25204, Eurocode 8';
 const mal = () => malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C25', celik: 'B500C' }), al = d => Math.PI * d * d / 4;
@@ -70,6 +72,21 @@ export const ORNEK_EC = [
     girdi: 'C25/30, kolon 50 × 50, d = 164 mm, VEd = 705 kN, β = 1,15, ρℓ = %0,83', hesap() {
       const m = mal(), r = zimbaEc(m, { c1: 500, c2: 500, d: 164, N: 705, ro: 0.0083, bMin: 1.15 });
       return [['Denetim çevresi u1', 'mm', r.en.u, 4061], ['vEd, u1 çevresinde', 'MPa', r.en.v, 1.22], ['vRd,c', 'MPa', r.en.r, 0.66], ['vmin', 'MPa', vmin(m, 164), 0.49], ['vEd, kolon yüzünde', 'MPa', r.v0, 2.47], ['vRd,max', 'MPa', r.vMax, 3.6]];
+    }
+  },
+  {
+    id: 'ec2-burulma', kod: 'ec', ad: 'Kiriş 30 × 50, yalın burulma', kaynak: 'ACI 445.1R-12, Örnek 1, EC2 çözümü', url: 'https://www.concrete.org/Portals/0/Files/PDF/4451R12ed.pdf',
+    girdi: 'C20/25, fyk = 420 MPa, TEd = 30 kNm, θ = 35°, çubuk merkezi 50 mm içeride', hesap() {
+      const a = { yonetmelik: 'ec', ...KOD_AYAR.ec, suneklik: 'normal', beton: 'C20', ozelMalzeme: { fyk: 420, sinif: 'C' } }, e = { id: 'x', tip: 'kiris', ad: 'x', benzer: 1, g: { ...yeniG('kiris', a), bw: 30, h: 50, ln: 500, tabla: 'yok', pp: 3.5, na: 3, ca: 14, nia: 0, nu: 3, cu: 14, nis: 0, nid: 0, ng: 2, cg: 14, ce: 8, kol: '2', sc: 14, so: 14, Vd: 0.001, Td: 30, bur: 'denge' } };
+      const l = hesapla(e, a, [e]).liste, b = x => l.find(y => y.ad.startsWith(x)) || {};
+      return [['Basınç çubuğu TRd,max', 'kNm', 30 / b('Beton basınç çubuğu').deger, 55.2], ['Etriye Asw/s, bir kol', 'mm²/mm', b('Etriyenin bir kolu').sinir, 0.359], ['Boyuna donatı ΣAsℓ', 'mm²', b('Burulma boyuna donatısı, gövde').sinir * 1200 / 400, 880], ['Etriye aralığı sınırı', 'mm', b('Burulmada etriye aralığı').sinir, 200]];
+    }
+  },
+  {
+    id: 'ec2-sehim', kod: 'ec', ad: 'Sehim: 22,5 × 45 kiriş, sünme ve rötre', kaynak: 'FPP Engineering, EN 1992-1-1 7.4.3', url: 'https://knowledge.fppengineering.com/deflection-of-rc-beam-using-calculation-method-worked-example/',
+    girdi: 'C30/37, L = 5 m, d = 407 mm, As = 599,8 mm², g = 10,42, q = 6,25 kN/m, ψ2 = 0,3, φ = 1,717, εcs = 0,252 ‰', hesap() {
+      const r = sehimHesap({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C' }, { L: 5000, kq: 0.3, kr: 0.125, ro2: 0, fi: 1.7167, ecs: 0.2517, uc: [], m: { b: 225, h: 450, d: 407, As: 599.8 }, etki: (g, q) => ({ M: (10.42 * g + 6.25 * q) * 25 / 8, Mu: [] }), sehimI: (EI, g, q) => 5 * (10.42 * g + 6.25 * q) * 5000 ** 4 / 384 / EI });
+      return [['Hizmet momenti', 'kNm', r.M, 38.42], ['Etkili elastisite modülü Ec,eff', 'GPa', r.Ee / 1e3, 12.09], ['Çatlama momenti', 'kNm', r.Mcr, 22], ['Çatlamış kesit, I', 'cm⁴', r.Icr / 1e4, 90860], ['Dağılım katsayısı ζ', '', r.z, 0.836], ['Uzun süreli sehim', 'mm', r.dT, 10.04, 'Kaynak rötre eğriliğine 0,104 katsayısını uyguluyor; sabit eğrilikte doğrusu 1/8. AzFire çatlamamış kesitte donatıyı da sayıyor']];
     }
   }
 ];

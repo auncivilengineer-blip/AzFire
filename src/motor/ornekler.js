@@ -9,6 +9,7 @@ import { mrKolon } from './tipler/kolon.js';
 import { kapasite as kirisKap } from './tipler/kiris.js';
 import { depremYon } from './deprem.js';
 import { binaVeri } from './bina.js';
+import { sehimHesap } from './sehim.js';
 import { ORNEK_ACI } from './ornekAci.js';
 import { ORNEK_EC } from './ornekEc.js';
 
@@ -114,6 +115,30 @@ export const ORNEKLER = [
     girdi: 'C35, B420C, d = 133,5 cm', hesap() {
       const r = hes('radye', { h: 140, pp: 5.2, ax: 26, asx: 20, ay: 26, asy: 20, Max: 1270, May: 0, Mux: 0, Muy: 0, Vd: '', bolge: [], kolonlar: [] }, ayar('C35', 'B420C'));
       return [['Moment dayanımı', 'kNm/m', r.kapasite.satir[0].Mr, 1270.75]];
+    }
+  },
+  {
+    id: 'burulma-darilmaz', ad: 'Kiriş 40 × 50, kesme ve burulma', kaynak: 'K. Darılmaz, Betonarme (İTÜ)', url: 'https://web.itu.edu.tr/~darilmazk/file/BetonarmeKitapOrnekSayfalar.pdf',
+    girdi: 'C30, S420, d = 46 cm, Vd = 152,4 kN, Td = 36 kNm, denge burulması', hesap() {
+      const r = hes('kiris', { bw: 40, h: 50, ln: 500, pp: 2.5, tabla: 'yok', na: 3, ca: 14, nia: 0, nu: 3, cu: 14, nis: 0, nid: 0, ng: 1, ce: 8, kol: '2', sc: 10, so: 10, Vd: 152.4, Td: 36, bur: 'denge' }, { ...ayar('C30', 'S420'), suneklik: 'sinirli' }), b = a => bul(r, a), ez = b('Kesme + burulma, gövde ezilmesi'), yuv = 'Kaynak fctd değerini 1,25 MPa’ya yuvarlıyor; AzFire 1,28 alıyor';
+      return [['Gövde ezilmesi Td/S + Vd/(bw·d)', 'MPa', ez.deger, 2.18], ['Sınır 0,22·fcd', 'MPa', ez.sinir, 4.4], ['Etriyenin bir kolu Ao/s', 'mm²/mm', r.liste.find(x => x.madde === 'TS 500 8.2.4').sinir, 0.465, yuv], ['En az etriye Ao/s', 'mm²/mm', b('En az etriye, bir kol').sinir, 0.363, yuv], ['Etriye aralığı sınırı', 'mm', b('Burulmada etriye aralığı').sinir, 185]];
+    }
+  },
+  {
+    id: 'sehim-topcu', ad: 'Sehim: konsol ve tablalı kiriş', kaynak: 'A. Topçu, Betonarme II (ESOGÜ)', url: 'https://atopcu.osmanmuratkaya.com/index_dosyalar/Dersler/Betonarme2/Sunular/Betonarme_2_10.pdf',
+    girdi: 'C30; konsol 30 × 60, L = 2,5 m; tablalı kiriş 30 × 70, L = 7 m; g = 20, q = 7 kN/m, G = 10 kN', hesap() {
+      const a = ayar('C30', 'B420C'), o = { kq: 2 / 7, uc: [] }, L1 = 2500, L2 = 7000;
+      const k = sehimHesap(a, { ...o, L: L1, m: { b: 300, h: 600, d: 560, As: 942, d2: 40, As2: 462 }, ro2: 462 / (300 * 560), etki: (g, q) => ({ M: (20 * g + 7 * q) * 3.125 + 25 * g, Mu: [] }), sehimI: (EI, g, q) => ((20 * g + 7 * q) * L1 ** 4 / 8 + 1e4 * g * L1 ** 3 / 3) / EI });
+      const t = sehimHesap(a, { ...o, L: L2, m: { b: 1000, bw: 300, hf: 120, h: 700, d: 660, As: 1257, d2: 40, As2: 462 }, ro2: 462 / (300 * 660), etki: (g, q) => ({ M: (20 * g + 7 * q) * 49 / 8 + 17.5 * g, Mu: [] }), sehimI: (EI, g, q) => (5 * (20 * g + 7 * q) * L2 ** 4 / 384 + 1e4 * g * L2 ** 3 / 48) / EI });
+      return [['Konsol, çatlamış Icr', 'cm⁴', k.Icr / 1e4, 133000], ['Konsol, etkili Ief', 'cm⁴', k.Ie / 1e4, 195000], ['Konsol, ani sehim', 'mm', k.dT, 2.9, 'Kaynak fctd değerini 1,3 MPa’ya yuvarlıyor; AzFire 1,28 alıyor'], ['Konsol, 5 yıl sonra toplam', 'mm', k.dT + k.lam * k.dS, 7.3, 'Kaynak kalıcı yükte de toplam yükün Ief değerini kullanıyor; AzFire kalıcı yükün kendi Ief değerini alıyor'],
+        ['Tablalı kiriş, Ic', 'cm⁴', t.Ic / 1e4, 1372200], ['Tablalı kiriş, çatlama momenti', 'kNm', t.Mcr, 103], ['Tablalı kiriş, Icr', 'cm⁴', t.Icr / 1e4, 280000], ['Tablalı kiriş, etkili Ief', 'cm⁴', t.Ie / 1e4, 475000], ['Tablalı kiriş, ani sehim', 'mm', t.dT, 6, 'Kaynak fctd değerini 1,3 MPa’ya yuvarlıyor; AzFire 1,28 alıyor']];
+    }
+  },
+  {
+    id: 'sehim-prota', ad: 'Sehim: sürekli kirişte etkili eylemsizlik', kaynak: 'Prota sehim kılavuzu', url: PROTA + 'protastructure-tasarim-kilavuzu-ts500e-gore-betonarme-kiris-sehim-hesabi.pdf',
+    girdi: 'C25, 25 × 50, tabla 100,8 × 12, d = 47 cm; açıklıkta 4,62 cm², mesnetler çatlamamış; momentler tf·m', hesap() {
+      const w = { b: 250, bw: 250, h: 500, d: 470, As: 804 }, r = sehimHesap(ayar('C25', 'B420C'), { kq: 0, L: 7250, m: { b: 1008, bw: 250, hf: 120, h: 500, d: 470, As: 462 }, uc: [w, w].map(x => ({ ...x, b: 1008, hf: 120 })), ro2: 0.005387, etki: (g, q) => ({ M: (3.95 * g + 1.28 * q) * TF, Mu: [0, 0] }), sehimI: EI => 1e14 / EI });
+      return [['Brüt eylemsizlik momenti Ic', 'm⁴', r.Ic / 1e12, 0.004613], ['Çatlama momenti, açıklık', 'tf·m', r.Mcr / TF, 4.08], ['Çatlamış kesit Icr', 'm⁴', r.Icr / 1e12, 0.000582], ['Ortalama etkili Ief', 'm⁴', r.Ie / 1e12, 0.003554], ['Sünme çarpanı λ', '', r.lam, 1.5756]];
     }
   }
 ];

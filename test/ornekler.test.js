@@ -17,7 +17,7 @@ for (const o of ornekHesap()) test(`${o.kaynak}: ${o.ad}`, () => {
   for (const s of o.satir) { assert.ok(isFinite(s.az), s.ad); if (!s.not) yakin(s.az, s.ref, 0.02, s.ad); }
 });
 test('yayımlanmış örnekler: üç yönetmelik de var, kimlikler tek, nedeni yazılı fark gerçekten fark', () => {
-  const l = ornekHesap(); assert.equal(new Set(l.map(o => o.id)).size, l.length); assert.deepEqual(['tr', 'aci', 'ec'].map(k => l.filter(o => o.kod === k).length), [13, 6, 7]);
+  const l = ornekHesap(); assert.equal(new Set(l.map(o => o.id)).size, l.length); assert.deepEqual(['tr', 'aci', 'ec'].map(k => l.filter(o => o.kod === k).length), [16, 8, 9]);
   for (const o of l) for (const s of o.satir) if (s.not) assert.ok(s.not.length > 20 && Math.abs(s.fark) > 0.5, s.ad);
 });
 test('Prota temeli: kılavuzun yaklaşımı elle uygulanınca kılavuzun momentleri çıkar', () => {
@@ -66,8 +66,8 @@ test('dosyadan açılan projede birleşim, kolon ve kirişlerini korur', () => {
 
 test('örnek bina: bütün denetimler sağlanır, dosyaya yazılıp okununca sonuç aynı kalır', () => {
   const D = bina(), H = projeHesap(D); assert.equal(D.elemanlar.length, binaVeri.elemanlar.length); assert.equal(H.den.uygunsuz, 0); assert.equal(H.den.eksik, 0); assert.ok(H.den.uygun > 2500);
-  // Açık kalan uyarılar yalnız sehim (TS 500 13.2); elle hesapta kalıcı sehim ≈ 2 mm, sınır ℓ/360 ≈ 14 mm
-  const uy = D.elemanlar.flatMap(e => H.H.get(e.id).liste.filter(x => x.durum === 'uyari')); assert.equal(uy.length, 9); assert.ok(uy.every(x => x.ad === 'Sehim'));
+  // Sehim hesabının (TS 500 13.2) yükleri de girili: açık uyarı kalmaz
+  const uy = D.elemanlar.flatMap(e => H.H.get(e.id).liste.filter(x => x.durum === 'uyari')); assert.equal(uy.length, 0);
   assert.ok(!depremYon(D.deprem).liste.some(x => x.durum === 'uygunsuz' || x.durum === 'uyari'));
   yakin(H.metraj.netKg, H.elm.reduce((t, e) => t + e.kg, 0), 1e-9); const H2 = projeHesap(yukle(JSON.stringify(D))); assert.deepEqual(H2.den, H.den); yakin(H2.metraj.netKg, H.metraj.netKg, 1e-12);
 });

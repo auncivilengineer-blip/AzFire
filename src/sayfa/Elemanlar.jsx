@@ -10,6 +10,8 @@ import { DenetimListe, Kapasite } from '../ui/Denetim.jsx';
 import { TipSimge } from '../ui/TipSimge.jsx';
 import { dxfVer } from '../ui/dxfVer.js';
 import { KuvvetAl } from '../ui/KuvvetAl.jsx';
+import { Birlestir } from '../ui/Birlestir.jsx';
+import { KUVVET_TIP } from '../motor/kuvvet.js';
 import { alanlar } from '../motor/alan.js';
 import { yerAd } from '../motor/adlar.js';
 import { malzAd } from '../motor/malzeme.js';
@@ -39,12 +41,12 @@ function Girdi({ el, f }) {
   return <Alan ad={f.ad} br={f.b} ip={f.ip} tam={uzun}>{f.t === 'cap' ? <CapSec v={v} onV={koy} en={f.en} ince={f.ince} /> : f.t === 'secim' ? <Secim v={v} l={s} onV={koy} /> : <Sayi v={v} yer={yerAd(f.yer) || ''} onV={koy} />}</Alan>;
 }
 function Form({ el, D }) {
-  const T = TIP[el.tip], im = [...new Set([...D.elemanlar.map(e => e.imalat), ...D.pozlar.map(p => p.imalat), T.imalat].filter(Boolean))];
+  const [bir, setBir] = useState(false), T = TIP[el.tip], im = [...new Set([...D.elemanlar.map(e => e.imalat), ...D.pozlar.map(p => p.imalat), T.imalat].filter(Boolean))];
   return <aside class="frm" aria-label="Eleman bilgileri">
     <fieldset><legend>Eleman</legend><div class="ikili"><Alan ad="Adı"><input value={el.ad} maxLength="40" onInput={e => elDegis(el.id, { ad: e.currentTarget.value })} /></Alan>
       {!T.sayimsiz && <Alan ad="Kaç tane var"><Sayi v={el.benzer} min={0} onV={v => elDegis(el.id, { benzer: v })} /></Alan>}
       {!T.sayimsiz && <Alan tam ad="İmalat grubu"><input value={el.imalat} list="imalatlar" maxLength="80" onInput={e => elDegis(el.id, { imalat: e.currentTarget.value })} /><datalist id="imalatlar">{im.map(x => <option key={x} value={x} />)}</datalist></Alan>}</div></fieldset>
-    {alanlar(el, T.mod, D.ayar, D.elemanlar).map(([ad, l]) => <fieldset key={ad}><legend>{ad}</legend><div class="ikili">{l.map(f => <Girdi key={f.k} el={el} f={f} />)}</div></fieldset>)}
+    {alanlar(el, T.mod, D.ayar, D.elemanlar).map(([ad, l]) => <fieldset key={ad}><legend>{ad}</legend><div class="ikili">{l.map(f => <Girdi key={f.k} el={el} f={f} />)}{ad === 'Tasarım etkileri' && el.tip in KUVVET_TIP && <button class="tam" onClick={() => setBir(true)}>Yalın yüklerden birleştir</button>}</div></fieldset>)}{bir && <Birlestir el={el} kapat={() => setBir(false)} />}
   </aside>;
 }
 function Cizimler({ u, sekme, P, el }) {

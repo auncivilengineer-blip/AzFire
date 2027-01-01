@@ -4,6 +4,7 @@ import { asM, mrPlak } from '../tipler/plak.js';
 import { momentler } from '../tipler/doseme.js';
 import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, bilgi, uyari } from '../bicim.js';
+import { dosemeSehim } from '../sehim.js';
 import { A, PHI_V, lamS, ldh, catlakAra, malzemeSat, sikSat } from './ortak.js';
 
 /* Birim şerit: φMn ve çekme donatısı birim uzaması */
@@ -15,8 +16,10 @@ export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), L = [], h = n0(g.h), bk = n0(g.bk), M = momentler(g, ayar, o), K = M.kisa, U = M.uzun, tek = M.tek, bol = tek ? '7.' : '8.', sr = { x: [g.sol, g.sag], y: [g.alt, g.ust] }, su = y => sr[y].map(v => v !== 'kenar'), nK = su(K).filter(Boolean).length, kf = 0.4 + m.fyk / 700;
   malzemeSat(L, m, ayar, false);
   L.push(bilgi(A + bol + (tek ? '3' : '10'), 'Çalışma biçimi', `ℓl/ℓs = ${tr(M.m, 2)}: ${tek ? 'bir doğrultuda çalışır' : 'iki doğrultuda çalışır'}, ${M.sinir}`));
-  if (tek) { const b = [20, 24, 28][nK], l = Math.min(o.ls + h, o.ls + bk); L.push(enAz(A + '7.3.1.1', 'Kalınlık', h * 10, l * 10 / b * kf, 'mm', { hesap: `ℓ/${b}${m.fyk === 420 ? '' : `·(0,4 + fy/700 = ${tr(kf, 2)})`}, ℓ = ${tr(l, 0)} cm; sehim hesabı yapılmadan` })); }
-  else { const ln = Math.max(o.xn, o.yn), be = ln / o.ls; L.push(enAz(A + '8.3.1.2', 'Kalınlık', h * 10, Math.max(90, ln * 10 * (0.8 + m.fyk / 1400) / (36 + 9 * be)), 'mm', { hesap: `ℓn(0,8 + fy/1400)/(36 + 9β), β = ${tr(be, 2)}, en az 90 mm; çevre kirişleri rijit kabul edildi (αfm > 2)` })); }
+  /* İnce döşeme 24.2’ye göre hesaplanan sehimle kabul edilir (7.3.2.1, 8.3.2.1) */
+  let hesapla = tek && !!g.kirik; const kal = x => { if (x.durum === 'uygun') L.push(x); else { hesapla = true; L.push(bilgi(x.madde, 'Kalınlık', `h = ${tr(x.deger, 0)} mm < ${tr(x.sinir, 0)} mm; sehim hesaplandı`, { hesap: x.hesap })); } };
+  if (tek) { const b = [20, 24, 28][nK], l = Math.min(o.ls + h, o.ls + bk); kal(enAz(A + '7.3.1.1', 'Kalınlık', h * 10, l * 10 / b * kf, 'mm', { hesap: `ℓ/${b}${m.fyk === 420 ? '' : `·(0,4 + fy/700 = ${tr(kf, 2)})`}, ℓ = ${tr(l, 0)} cm; sehim hesabı yapılmadan` })); }
+  else { const ln = Math.max(o.xn, o.yn), be = ln / o.ls; kal(enAz(A + '8.3.1.2', 'Kalınlık', h * 10, Math.max(90, ln * 10 * (0.8 + m.fyk / 1400) / (36 + 9 * be)), 'mm', { hesap: `ℓn(0,8 + fy/1400)/(36 + 9β), β = ${tr(be, 2)}, en az 90 mm; çevre kirişleri rijit kabul edildi (αfm > 2)` })); }
   L.push(enAz(A + '20.5.1.3.1', 'Net beton örtüsü', n0(g.pp) * 10, 20, 'mm', { not: 'İç ortam' }));
   const D = { x: { A: asM(n0(g.cax), n0(g.sax)), d: o.dax, s: n0(g.sax), U: asM(n0(g.cux), n0(g.sux)), du: o.dux, su: n0(g.sux) }, y: { A: asM(n0(g.cay), n0(g.say)), d: o.day, s: n0(g.say), U: asM(n0(g.cuy), n0(g.suy)), du: o.duy, su: n0(g.suy) } }, mn = 0.0018 * h * 1e4, ca = catlakAra(m, n0(g.pp) * 10);
   const sk = tek ? Math.min(30 * h, 450, ca) : Math.min(20 * h, 450, ca), yz = tek ? 'min(3h; 450; 24.3.2 çatlak sınırı) mm' : 'min(2h; 450; 24.3.2 çatlak sınırı) mm', md = A + bol + '6.1.1', ms = A + (tek ? '7.7.2.3' : '8.7.2.2');
@@ -39,6 +42,7 @@ export function denetle(g, ayar, u) {
   if (!tek && kose) L.push(uyari(A + '8.7.3', 'Dış köşe donatısı', `Kiriş rijitse (αf > 1) dış köşede, ${tr(Math.max(o.xn, o.yn) / 5, 0)} cm boyunca altta ve üstte açıklık donatısı kadar köşe donatısı konur; çizime eklenmedi`));
   L.push(bilgi(A + bol + '7', 'Üst donatının boyu', `Mesnet yüzünden ${tr(o.uz, 0)} cm (yaklaşık 0,3ℓn). Açıklıklar ya da yükler çok farklıysa moment sıfır noktasına göre uzatın`));
   if (tek && M.Q > 3 * M.G) L.push(uyari(A + '6.5.1', 'Katsayı yöntemi', 'Hareketli yük kalıcı yükün 3 katını aşıyor; yaklaşık katsayılar geçerli değil'));
+  if (hesapla) L.push(...dosemeSehim(g, ayar, o, M, D, [...su('x'), ...su('y')]).satir);
   L.push(bilgi(A + (tek ? '6.5' : '8.2.1'), 'Moment katsayıları', tek ? 'ACI 318 6.5.2 katsayıları: komşu açıklıklar %20’den çok farklı olmamalı' : 'Akma çizgisi katsayıları (BS 8110-1, 3.5.3.4) kullanıldı. Plak dört kenarda rijit kirişe oturmalı'));
   L.push(bilgi(A + '18.12', 'Deprem yükü aktarımı', 'Düzlem içi aktarma bu ekranda hesaplanmaz; boşluklu döşemede ayrıca gösterilmeli'));
   return { liste: L, kapasite: P };

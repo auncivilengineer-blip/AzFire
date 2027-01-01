@@ -5,6 +5,7 @@ import { kod, KOD_AYAR, SUNEKLIK, ILK_SUNEKLIK } from './kural.js';
 import { varsayilan as varsayilanDeprem, denetleVeri } from './sismik.js';
 import { TIP, yeniG } from './eleman.js';
 import { adCevir } from './adlar.js';
+import { YUKTUR } from './birlesim.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
 export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
@@ -18,7 +19,7 @@ function uydur(vars, gelen) {
   for (const k in vars) {
     const v = vars[k], x = gelen ? gelen[k] : undefined;
     if (x === undefined || x === null) { o[k] = kopya(v); continue; }
-    if (Array.isArray(v)) o[k] = dizi(x).filter(y => y && typeof y === 'object').slice(0, 200).map(y => v.length ? uydur(v[0], y) : {});
+    if (Array.isArray(v)) o[k] = dizi(x).filter(y => y && typeof y === 'object').slice(0, 600).map(y => v.length ? uydur(v[0], y) : {});
     else if (v && typeof v === 'object') o[k] = Object.fromEntries(Object.entries(typeof x === 'object' ? x : {}).filter(([, z]) => ['number', 'string', 'boolean'].includes(typeof z)).slice(0, 60).map(([a, z]) => [a, typeof z === 'string' ? sayiMi(z) : z]));
     else if (typeof v === 'boolean') o[k] = x === true || x === 'true';
     else if (typeof v === 'number') o[k] = sayiMi(x);
@@ -26,6 +27,7 @@ function uydur(vars, gelen) {
   }
   return o;
 }
+const yalinOku = y => ({ ad: metin(y.ad, 60), tur: YUKTUR.some(t => t[0] === y.tur) ? y.tur : '', ...Object.fromEntries(Object.entries(y).filter(([k]) => /^(N|M[a-zA-Z]*|V[a-z]?|T)$/.test(k)).slice(0, 12).map(([k, v]) => [k, sayiMi(v)])) });
 const secili = (v, l, y) => l.includes(v) ? v : y;
 
 export function yukle(girdi) {
@@ -41,7 +43,7 @@ export function yukle(girdi) {
   for (const e of dizi(j.elemanlar)) {
     if (!e || !Object.hasOwn(TIP, e.tip)) continue;
     let id = /^e\d+$/.test(e.id) && !gor.has(e.id) ? e.id : ''; if (!id) { let n = 1; while (gor.has('e' + n) || dizi(j.elemanlar).some(x => x && x.id === 'e' + n)) n++; id = 'e' + n; } gor.add(id); if (!yeni.has(String(e.id))) yeni.set(String(e.id), id);
-    D.elemanlar.push({ id, tip: e.tip, ad: metin(e.ad, 40) || TIP[e.tip].on, imalat: metin(e.imalat, 80), benzer: sayiMi(e.benzer) === '' ? 1 : +e.benzer, g: uydur(TIP[e.tip].mod.varsayilan, { ...TIP[e.tip].mod.sonradan, ...e.g }) });
+    D.elemanlar.push({ id, tip: e.tip, ad: metin(e.ad, 40) || TIP[e.tip].on, imalat: metin(e.imalat, 80), benzer: sayiMi(e.benzer) === '' ? 1 : +e.benzer, g: uydur(TIP[e.tip].mod.varsayilan, { ...TIP[e.tip].mod.sonradan, ...e.g }), ...(dizi(e.yalin).length && { yalin: dizi(e.yalin).filter(y => y && typeof y === 'object').slice(0, 60).map(yalinOku) }) });
   }
   for (const e of D.elemanlar) for (const k of TIP[e.tip].mod.bagli || []) e.g[k] = yeni.get(String(e.g[k])) || '';
   const say = new Set();

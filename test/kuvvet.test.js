@@ -12,7 +12,7 @@ const ETABS = ['Story\tColumn\tUnique Name\tOutput Case\tCase Type\tStep Type\tS
   'Story2\tC1\t13\tG+Q+Ex\tCombination\tMax\t0\t-1000\t60\t10\t0\t20\t90'].join('\n');
 
 test('ETABS kolon tablosu: sütunlar, birim satırı, basınç işareti ve yükleme türü', () => {
-  const r = oku(ETABS); assert.deepEqual(r.o.harita.filter(Boolean), ['kat', 'el', 'no', 'ad', 'tur', 'adim', 'kon', 'N', 'Va', 'Vb', 'Mb', 'Ma']);
+  const r = oku(ETABS); assert.deepEqual(r.o.harita.filter(Boolean), ['kat', 'el', 'no', 'ad', 'tur', 'adim', 'kon', 'N', 'Va', 'Vb', 'T', 'Mb', 'Ma']);
   assert.equal(r.o.basinc, -1); assert.equal(r.o.F, 'kN'); assert.equal(r.o.M, 'kNm'); assert.equal(r.satir.length, 5); assert.equal(r.atlanan.length, 0);
   assert.deepEqual(K.birlesimler(r.satir).map(b => [b.ad, b.al, b.E]), [['Dead', false, false], ['G+Q+Ex', true, true]]);
   const el = [{ id: 'e1', tip: 'kolon', ad: 'Story1-C1' }, { id: 'e2', tip: 'kolon', ad: 'C1' }, { id: 'e3', tip: 'kolon', ad: '13' }, { id: 'e4', tip: 'doseme', ad: 'C1' }];
@@ -23,7 +23,7 @@ test('ETABS kolon tablosu: sütunlar, birim satırı, basınç işareti ve yükl
 });
 test('kiriş: kesitlerden mesnet ve açıklık zarfı, moment işareti kendiliğinden', () => {
   const t = s => ['Frame;Station;OutputCase;P;V2;V3;T;M2;M3', ...[['1,4G+1,6Q', 0, -120, -95], ['1,4G+1,6Q', 2.5, 0, 80], ['1,4G+1,6Q', 5, 118, -90], ['0,9G+Ex', 0, 60, 40], ['0,9G+Ex', 2.5, 50, 10], ['0,9G+Ex', 5, 70, -140], ['0,9G-Ex', 0, -75, -150], ['0,9G-Ex', 2.5, 50, 12], ['0,9G-Ex', 5, 60, 30]].map(([c, x, v, m]) => ['K1', x, c, 0, v, 0, 0, 0, m * s].join(';'))].join('\n');
-  for (const s of [1, -1]) assert.deepEqual(K.kuvvetAlan('kiris', oku(t(s)).satir).g, { Msol: 150, Msolp: 40, Mac: 80, Msag: 140, Msagp: 30, Vd: 120 });
+  for (const s of [1, -1]) assert.deepEqual(K.kuvvetAlan('kiris', oku(t(s)).satir).g, { Msol: 150, Msolp: 40, Mac: 80, Msag: 140, Msagp: 30, Vd: 120, Td: 0 });
 });
 test('birim çevirme, mesnet tepkileri ve şablonun geri okunması', () => {
   const r = oku('Joint\tOutputCase\tFX (tonf)\tFY (tonf)\tFZ (tonf)\tMX (tonf-m)\tMY (tonf-m)\n7\t0,9G+Ex\t1\t2\t100\t3\t4'), y = K.kuvvetAlan('temel', r.satir).g.yukler[0];

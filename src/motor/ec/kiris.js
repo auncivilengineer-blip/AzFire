@@ -3,7 +3,9 @@ import { ADET } from '../../dil.js';
 import { enBuyukAra, alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
-import { E2, E8, dch, dcm, dcl, vrdc, vrd, roWmin, asMin, muFi, malzemeSat, cnom, netAra, sinirLd } from './ortak.js';
+import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { burulmaEc, burulmaEksik } from '../burulma.js';
+import { E2, E8, dch, dcm, dcl, nu1, vrdc, vrd, roWmin, asMin, muFi, malzemeSat, cnom, netAra, sinirLd } from './ortak.js';
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, m = malzeme(ayar), H = dch(ayar), M = dcm(ayar), Lw = dcl(ayar), L = [], K = kapasite(g, ayar, u), md = (h, m_, l) => H ? E8 + h : M ? E8 + m_ : E2 + l;
@@ -79,16 +81,18 @@ export function denetle(g, ayar, u) {
     const Vc = vrdc(m, bwm, dm, { Asl: Math.min(K.solN.As, K.sagN.As), N, Ac }), yaz = (R, v) => `VRd,s = ${tr(R.s, 0)}, VRd,max = ${tr(R.max, 0)} kN, cotθ = ${tr(R.cot, 2)}${v ? `; donatısız VRd,c = ${tr(Vc, 0)} kN` : ''}`;
     L.push(dayanim(a1, Lw ? 'Kesme' : 'Kesme, sarılma bölgesi', Ve, H ? R1.V : Math.max(R1.V, Lw ? 0 : Vc), 'kN', { hesap: `${acik}; ${yaz(R1, M)}${H ? ' (DCH kritik bölge: θ = 45°)' : ''}` }));
     if (!Lw && o.bol.length > 1) { const Vo = Math.max(0, Ve - w * o.ls / 100); L.push(dayanim(a1, 'Kesme, orta bölge', Vo, R2.V, 'kN', { hesap: `Yüzden ℓcr uzakta V = ${tr(Vo, 0)} kN; ${yaz(R2)}` })); }
+    burulmaEc(L, g, o, K, m, { V: Ve, d: dm, z: 0.9 * dm, VRdc: Vc, N, nu: nu1(m), B: [{ ad: Lw ? '' : ', sarılma bölgesi', V: Ve, s: sS * 10, cot: H ? 1 : 0 }, ...(!Lw && o.bol.length > 1 ? [{ ad: ', orta bölge', V: Math.max(0, Ve - w * o.ls / 100), s: so * 10 }] : [])] });
     if (H) {
       const ust = Vg + gR * Math.max(S1, S2), alt = Vg - gR * Math.max(S1, S2), ze = ust > 0 ? alt / ust : 0, fctd = m.fctd;
       if (ze >= -0.5) L.push(bilgi(E8 + '5.5.3.1.2', 'Yön değiştiren kesme', `ζ = ${tr(ze, 2)} ≥ −0,5: düşey etriye yeterli`));
       else L.push(dayanim(E8 + '5.5.3.1.2', 'Yön değiştiren kesme', Ve, (2 + ze) * fctd * bwm * dm / 1e3, 'kN', { hesap: `ζ = VEd,min/VEd,max = ${tr(ze, 2)} < −0,5; (2 + ζ)·fctd·bw·d`, not: 'Aşılırsa kesmenin yarısı ±45° çapraz donatıyla karşılanmalı; AzFire bu donatıyı çizmez' }));
     }
-  } else L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'));
+  } else { L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi')); burulmaEksik(L, 'EN 1992-1-1 6.3', g); }
   /* Sehim: 7.4.2 açıklık/faydalı yükseklik */
   const d = K.acP.d, kK = o.solK && o.sagK ? 1 : o.solK || o.sagK ? 1.3 : 1.5, kul = n0(g.Mac) ? Math.min(1, Math.abs(n0(g.Mac)) / K.acP.Mr) : 1, r = Math.max(1e-4, kul * K.acP.As / (o.bT * 10 * d)), r0 = Math.sqrt(m.fck) * 1e-3;
   const sn = Math.min(99, sinirLd(m, kK, r, kul)) * (o.bT > 3 * bw ? 0.8 : 1) * (o.l > 700 ? 700 / o.l : 1);
   const od = o.l * 10 / d, eh = { hesap: `7.16: K = ${tr(kK, 1)}, ρ = %${tr(r * 100, 2)}, ρ0 = %${tr(r0 * 100, 2)}` };
-  L.push(od <= sn ? sart(E2 + '7.4.2', 'Sehim', true, `ℓ/d = ${tr(od, 1)} ≤ ${tr(sn, 1)}, sehim hesabı gerekmez`, eh) : uyari(E2 + '7.4.2', 'Sehim', `ℓ/d = ${tr(od, 1)} > ${tr(sn, 1)}; sehim hesabı yapılmalı (7.4.3)`, eh));
+  const sS_ = kirisSehim(g, ayar, u, K); if (od <= sn) L.push(kirisYeter(E2 + '7.4.2', `ℓ/d = ${tr(od, 1)} ≤ ${tr(sn, 1)}`, sS_, eh));
+  if (sS_) L.push(...sS_.satir); else if (od > sn) L.push(kirisEksik(E2 + '7.4.3', `ℓ/d = ${tr(od, 1)} > ${tr(sn, 1)}`, eh));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }

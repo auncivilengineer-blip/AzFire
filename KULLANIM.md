@@ -27,7 +27,7 @@ Yönetmelik giriş sayfasından ya da **Ayarlar** sayfasından seçilir ve proje
 | Eurocode 2 + Eurocode 8 | DCH, DCM, DCL | agR, zemin A–E, önem sınıfı |
 
 - Yönetmelik değişince ölçüler ve iç kuvvetler kalır; malzeme sınıfları, katsayılar ve denetimler değişir. İşlem geri alınabilir.
-- **Girdiğiniz kuvvetler yeniden çarpılmaz.** Yük birleşimlerini seçtiğiniz yönetmeliğin katsayılarıyla kurup girin.
+- **Elemandaki kuvvetler yeniden çarpılmaz.** Birleşimleri kendiniz kurduysanız yönetmelik değişince yeniden girin; programa kurdurduysanız **Yalın yüklerden birleştir** penceresini açıp yeniden yazdırın.
 - ACI seçiliyken de SI birimleri ve metrik çubuklar (Ø8–Ø32) kullanılır.
 - Eurocode'da standardın önerdiği değerler geçerlidir. Ülke eki farklıysa γc ve αcc **Ayarlar**'dan değişir, ötekileri siz denetlersiniz.
 
@@ -39,7 +39,7 @@ Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil y�
 
 1. **Ayarlar:** yönetmelik, beton, çelik, süneklik düzeyi, çubuk boyu.
 2. **Deprem:** tehlike haritasından aldığınız değerler (TBDY ve ASCE 7'de SS ve S1, Eurocode'da agR), zemin sınıfı, taşıyıcı sistem, kat ağırlıkları. X ve Y için ayrı periyot ve kat ötelemesi girilir, sayfanın üstünden yön seçilir. Deprem sınıfı elemanlara buradan geçer.
-3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Kuvvetleri elle ya da tablodan alabilirsiniz. Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
+3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Birleşik kuvvetleri elle yazabilir, tablodan alabilir ya da yalın yüklerden [birleştirebilirsiniz](#yük-birleşimleri). Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
 4. **Donatı:** elemanlardan gelen pozlar. Merdiven, istinat duvarı gibi parçaları elle ya da Excel'den ekleyin.
 5. **Kesim:** planı alın, föyü demirciye, etiketleri demetlere verin. Kesilince **Kesildi olarak işle** deyin; artıklar stoğa girer ve sonraki planda kullanılır.
 6. **Rapor:** bölümleri seçip yazdırın ya da PDF kaydedin. Döşeme, radye ve temelin alt ve üst donatı planları da basılır.
@@ -57,6 +57,40 @@ Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil y�
 6. **… elemana yaz** deyin. Seçilen elemanların eski kuvvetlerinin yerine geçer; geri alınabilir.
 
 Kolon, perde ve temelde her birleşim ayrı satır olur. Kirişte sol mesnet, sağ mesnet ve açıklık zarfı alınır. Bir elemana en çok 600 satır yazılır; daha fazlası çıkıyorsa birleşim sayısını azaltın.
+
+## Yük birleşimleri
+
+Çözüm programından katsayısız sonuçları (yalnız sabit yük, yalnız hareketli yük, yalnız deprem) getirirseniz birleşimleri AzFire kurar.
+
+- **Bütün elemanlar için:** **Kuvvet tablosu al** penceresinde **Yalın yükler**'i seçin ve her yükün türünü verin (sabit, hareketli, kar, rüzgâr, deprem x ve y). Program türü addan tahmin eder; yanlışsa değiştirin.
+- **Tek eleman için:** eleman sayfasındaki **Yalın yüklerden birleştir** düğmesi küçük bir tablo açar; her yük bir satırdır.
+
+Kullanılacak birleşimler katsayıları ve madde numarasıyla listelenir; istemediğinizin işaretini kaldırın.
+
+| Yönetmelik | Katsayıların kaynağı | Deprem |
+|---|---|---|
+| TBDY 2018 + TS 500 | TS 500 6.2.6 | TBDY Denk. 4.11 ve 4.12: bir yönün tamamı ile ötekinin %30'u; düşey deprem 0,2·SDS·G |
+| ACI 318-19 + ASCE 7-16 | ACI 5.3.1, ASCE 7 2.3.6 | Ev = 0,2·SDS·D, ρ **Deprem** sayfasından; iki yön için %100 + %30 |
+| Eurocode | EN 1990 6.10 ve Çizelge A1.1 | EN 1990 6.12b, ψ2 hareketli yük sınıfından; EN 1998-1 4.3.3.5.1 |
+
+- Deprem ve rüzgâr iki işaretle alınır. Spektrum sonucunda işaret kaybolur; o yükün **İşaretsiz** kutusu işaretliyse kuvvetlerin bütün işaret eşleri denenir.
+- Hareketli yük azaltması, toprak ve sıcaklık yükleri ile yük yerleşimi (dama yüklemesi) eklenmez. Bunları çözüm programında kurup hazır birleşim olarak getirin.
+
+## Sehim
+
+Kiriş ve döşemede önce açıklık/yükseklik koşuluna bakılır. Koşul sağlanmıyorsa ya da eleman sehimden zarar görecek bölme duvarı taşıyorsa hesap gerekir: **Sehim** bölümüne katsayısız sabit ve hareketli yükü girin.
+
+- Çatlamış ve çatlamamış kesitin ortası alınır; sünme ve rötre eklenir (TS 500 13.2, ACI 24.2, EN 1992-1-1 7.4.3).
+- Açıklık ve mesnet momentlerini çözüm programından girebilirsiniz. Boş bırakırsanız yayılı yükten yaklaşık bulunur ve satırda bu yazar.
+- Döşemede plak çözümü kullanılır; kenarların süreklilik durumu elemandan alınır.
+
+## Burulma
+
+Kirişte **Td** girilince burulma, kesmeyle birlikte denetlenir; gereken etriye ve boyuna donatı ayrı satırlarda yazar.
+
+- **Denge burulması:** yükün taşınması buna bağlıysa (örneğin konsol döşeme taşıyan kiriş) Td'nin tamamı karşılanır.
+- **Uygunluk burulması:** çerçevenin kenar kirişinde olduğu gibi, çatlayınca azalan burulma. TS 500 ve ACI'de Td, çatlama momentine indirilir. Eurocode'da taşıma gücü hesabı istenmez, en az donatı ve aralık koşulları aranır.
+- Burulmanın boyuna donatısı için kirişe gövde donatısı ekleyin; köşe çubuklarında eğilmeden artan alan da sayılır.
 
 ## Eleman türleri
 
@@ -121,15 +155,15 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 26 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 33 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
 | Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
 |---|---|---|---|---|---|
-| TBDY 2018, TS 500 | 13 | 63 | 55 | %1,5 | 8 |
-| ACI 318-19 | 6 | 41 | 37 | %1,6 | 4 |
-| Eurocode 2 ve 8 | 7 | 51 | 41 | %1,0 | 10 |
+| TBDY 2018, TS 500 | 16 | 82 | 69 | %2,0 | 13 |
+| ACI 318-19 | 8 | 59 | 55 | %1,6 | 4 |
+| Eurocode 2 ve 8 | 9 | 61 | 50 | %1,0 | 11 |
 
-ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
+ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı, burulma, sehim ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Yük birleşimlerinin katsayıları yönetmelik metninden alındı; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi. Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
 | Örnek | Kaynak |
 |---|---|
@@ -139,6 +173,12 @@ ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı
 | Eşdeğer deprem yükü, tekil temel | yapidan.com |
 | Tekil temel | insapedia.com |
 | ACI 318: iki kolon, C ve I kesitli perde, kare temel | StructurePoint tasarım örnekleri: [tek eksenli kolon](https://structurepoint.org/publication/pdf/Interaction-Diagram-Tied-Reinforced-Concrete-Column-Design-Strength-ACI-318-19.pdf), [iki eksenli kolon](https://structurepoint.org/publication/pdf/Biaxial-Bending-Interaction-Diagrams-for-Square-Reinforced-Concrete-Column-Design-ACI-318-19.pdf), [C perde](https://structurepoint.org/publication/pdf/Biaxial-Bending-Interaction-Diagrams-for-C-Shaped-Concrete-Core-Wall-Design-ACI-318-19.pdf), [I perde](https://structurepoint.org/publication/pdf/DE-Special-Structural-Shear-Wall-Compressive-Stress-ACI-318-19-spColumn-v1010.pdf), [temel](https://structurepoint.org/publication/pdf/Reinforced-Concrete-Square-Spread-Footing-Analysis-Design-ACI318-14.pdf) |
+| TS 500: kiriş burulması | [K. Darılmaz, Betonarme](https://web.itu.edu.tr/~darilmazk/file/BetonarmeKitapOrnekSayfalar.pdf) |
+| TS 500: kiriş sehimi | [A. Topçu, Betonarme II](https://atopcu.osmanmuratkaya.com/index_dosyalar/Dersler/Betonarme2/Sunular/Betonarme_2_10.pdf), Prota sehim kılavuzu |
+| ACI 318: burulma | [StructurePoint](https://structurepoint.org/publication/pdf/DE-Equilibrium-Torsion-ACI-14-spBeam-v1000.pdf) |
+| ACI 318: kiriş sehimi | [T. B. Quimby, UAA](https://www.bgstructuralengineering.com/UAA_CE433/Lecture16/2026_ImmDeflInRCBeams.pdf), Mustansiriyah Üniversitesi |
+| Eurocode 2: burulma | [ACI 445.1R-12, Örnek 1](https://www.concrete.org/Portals/0/Files/PDF/4451R12ed.pdf) |
+| Eurocode 2: kiriş sehimi | [FPP Engineering](https://knowledge.fppengineering.com/deflection-of-rc-beam-using-calculation-method-worked-example/) |
 | ACI 318: bağlı perde | [CED Engineering](https://www.cedengineering.com/userfiles/S03-031%20-%20Design%20of%20RC%20Ductile%20Coupled%20Shear%20Wall%20System%20According%20to%20ACI%20318-19%20and%20ASCE-SEI%207-22%20Codes%20-%20US.pdf) |
 | Eurocode 8: deprem yükü, kiriş, kolon, perde, temel | [Avrupa Komisyonu JRC raporu EUR 25204](https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf) |
 | Eurocode 2: döşeme, kiriş, zımbalama, sehim | [Avrupa Komisyonu JRC raporu EUR 26566](https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf) |
@@ -174,14 +214,15 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 ## Kapsam dışında kalanlar
 
 - Taşıyıcı sistemin üç boyutlu çözümlemesi. İç kuvvetleri kendi çözüm programınızdan girersiniz.
-- Yük birleşimlerinin kurulması.
+- Yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri, dama yüklemesi.
 - Düzensizliklerin bir bölümü. TBDY'de burulma (A1) ve yumuşak kat (B2), ASCE 7'de burulma ve yumuşak kat denetlenir; Eurocode'un düzenlilik koşulları denetlenmez.
 - Perdede burulma momenti ve çapraz donatılı bağ kirişi.
 - Eurocode ülke ekleri; ACI'de 18.12 (diyafram), 18.14 (deprem çerçevesine katılmayan elemanlar) ve 18.10.8 (düşey perde parçaları).
 - ABD birimleri ve inç çubuklar.
 - Yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler.
 - Kazıklı temel, şev, istinat duvarı ve sıvılaşma hesabı.
-- Merdiven, konsol, kısa konsol, asmolen döşeme; burulma donatısı ve sehim hesabı.
+- Merdiven, konsol, kısa konsol, asmolen döşeme.
+- Çatlak genişliği; radye ve bağ kirişinde sehim.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.
 - DWG, DXF ve PDF okuma.
 

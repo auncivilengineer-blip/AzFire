@@ -5,6 +5,8 @@ import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
 import { yuzTut, kolCubuk } from '../tutulma.js';
+import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { burulmaAci, burulmaEksik } from '../burulma.js';
 import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, ldc, asMin, catlakAra, malzemeSat, catKat, ktrSat } from './ortak.js';
 
 export function denetle(g, ayar, u) {
@@ -93,12 +95,15 @@ export function denetle(g, ayar, u) {
     L.push(dayanim(A + '22.5.1.2', 'Kesit sınırı φ(Vc + 0,66√f\'c·bw·d)', Ve, PHI_V * (Vc1 + vsMax(m, bwm, d)), 'kN'));
     const son = S || I ? Vort : Ve;
     if (son > PHI_V * 0.083 * m.kfc * bwm * d / 1e3) L.push(enAz(A + '9.6.3.4', 'En az kesme donatısı Av/s', Av / (so * 10), avMin(m, bwm), 'mm²/mm', { hesap: 'max(0,062√f\'c; 0,35)·bw/fyt' }));
+    const iki = (S || I) && o.bol.length > 1; burulmaAci(L, g, o, K, m, { V: Ve, d, phi: PHI_V, avMin: avMin(m, bwm), N: Nu, B: [{ ad: S || I ? ', sarılma bölgesi' : '', V: Ve, Vc: Vc1, s: sS * 10 }, ...(iki ? [{ ad: ', orta bölge', V: Vort, Vc: Vc2, s: so * 10 }] : [])] });
     const cok = Ve / PHI_V - Vc1 > VU(d), cokO = son / PHI_V - Vc2 > VU(d), sO = S || I ? Math.min(d / 2, cokO ? Math.min(d / 4, 300) : 600) : cok ? Math.min(d / 4, 300) : Math.min(d / 2, 600);
     L.push(enCok(A + (S ? '18.6.4.6' : I ? '18.4.2.5' : '9.7.6.2.2'), S || I ? 'Orta bölge aralığı' : 'Etriye aralığı', so * 10, sO, 'mm', { hesap: cokO || (!S && !I && cok) ? 'Vs > 0,33√f\'c·bw·d: min(d/4; 300) mm' : 'min(d/2; 600) mm' }));
     L.push(enCok(A + '9.7.6.2.2', 'Etriye kolları arası', enBuyukAra(kollar) * 10, cok ? Math.min(d / 2, 300) : Math.min(d, 600), 'mm', { hesap: cok ? 'min(d/2; 300) mm' : 'min(d; 600) mm' }));
-  } else L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'), enCok(A + (S ? '18.6.4.6' : I ? '18.4.2.5' : '9.7.6.2.2'), 'Orta bölge aralığı', so * 10, Math.min(d / 2, 600), 'mm', { hesap: 'min(d/2; 600) mm' }));
+  } else { L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'), enCok(A + (S ? '18.6.4.6' : I ? '18.4.2.5' : '9.7.6.2.2'), 'Orta bölge aralığı', so * 10, Math.min(d / 2, 600), 'mm', { hesap: 'min(d/2; 600) mm' })); burulmaEksik(L, A + '22.7', g); }
   /* Sehim */
   const seh = o.solK && o.sagK ? 16 : o.solK || o.sagK ? 18.5 : 21, kf = 0.4 + m.fyk / 700, hm = o.l / seh * kf;
-  L.push(h >= hm - 1e-6 ? sart(A + '9.3.1.1', 'Sehim', true, `h ≥ ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm, sehim hesabı gerekmez`) : uyari(A + '9.3.1.1', 'Sehim', `h < ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm; sehim hesabı yapılmalı (24.2)`));
+  const sS_ = kirisSehim(g, ayar, u, K), ince = h < hm - 1e-6, gerek = ince || g.kirik;
+  if (!gerek) L.push(kirisYeter(A + '9.3.1.1', `h ≥ ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm`, sS_));
+  if (sS_) L.push(...sS_.satir); else if (gerek) L.push(kirisEksik(A + '24.2', ince ? `h < ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm` : ''));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }

@@ -6,14 +6,17 @@ import { kirisSarilma, kod } from '../kural.js';
 import { siradan, ldhD } from '../aci/ortak.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir, bolgeDagit, dagit } from '../yol.js';
 import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
-import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
+import { enAz, enCok, dayanim, sart, bilgi, eksik } from '../bicim.js';
+import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { burulmaTr, burulmaEksik } from '../burulma.js';
 
 export const PK = 4; // kolon örtüsü + kolon etriyesi, cm
 export const varsayilan = {
   bw: 30, h: 50, ln: 500, ms: 50, md: 50, bkol: 50, sol: 'kenar', sag: 'orta', pp: 3, tabla: 'T', hf: 14, an: 400,
   na: 4, ca: 16, nia: 0, cia: 14, nu: 3, cu: 16, nis: 2, nid: 3, ci: 16, ui: '', ekyok: false, usSol: '', usSag: '', ng: 0, cg: 12,
   ce: 8, kol: '2', sc: 9, so: 15,
-  pd: 32, Msol: 145, Msag: 170, Mac: 78, Msolp: 70, Msagp: 65, Vd: 145, VD: '', Nd: 0
+  pd: 32, Msol: 145, Msag: 170, Mac: 78, Msolp: 70, Msagp: 65, Vd: 145, VD: '', Nd: 0, Td: '', bur: 'denge',
+  sg: '', sq: '', kq: '', kirik: false, MgA: '', MqA: '', MgM: '', MqM: '', fi: '', ecs: ''
 };
 const MES = [['kenar', 'Kolon ya da perdede bitiyor'], ['orta', 'Kiriş devam ediyor'], ['kiris', 'Başka kirişe oturuyor']], ORTA = g => g.sol === 'orta' && g.sag === 'orta';
 export const alanlar = [
@@ -46,7 +49,15 @@ export const alanlar = [
     { k: 'Msol', ad: 'Sol mesnet M (−)', b: 'kNm' }, { k: 'Msolp', ad: 'Sol mesnet M (+)', b: 'kNm' }, { k: 'Mac', ad: 'Açıklık M (+)', b: 'kNm' },
     { k: 'Msag', ad: 'Sağ mesnet M (−)', b: 'kNm' }, { k: 'Msagp', ad: 'Sağ mesnet M (+)', b: 'kNm' },
     { k: 'pd', ad: 'Düşey yük G+Q+0,3E(Z)', b: 'kN/m', ip: 'Vdy basit kiriş kesmesi bu yükten bulunur' },
-    { k: 'Vd', ad: 'Çözümlemedeki Vd', b: 'kN' }, { k: 'VD', ad: 'D ile artırılmış V', b: 'kN', yer: 'yok' }, { k: 'Nd', ad: 'Eksenel basınç Nd', b: 'kN' }
+    { k: 'Vd', ad: 'Çözümlemedeki Vd', b: 'kN' }, { k: 'VD', ad: 'D ile artırılmış V', b: 'kN', yer: 'yok' }, { k: 'Nd', ad: 'Eksenel basınç Nd', b: 'kN' },
+    { k: 'Td', ad: 'Burulma momenti Td', b: 'kNm', yer: 'yok', ip: 'Girilirse kesmeyle birlikte denetlenir' },
+    { k: 'bur', ad: 'Burulmanın türü', t: 'secim', s: [['denge', 'Denge: taşınması zorunlu'], ['uygunluk', 'Uygunluk: çatlayınca azalır']], kosul: g => n0(g.Td) !== 0, ip: 'Konsol döşeme taşıyan kirişte denge, çerçevenin kenar kirişinde çoğunlukla uygunluk burulması vardır' }
+  ]],
+  ['Sehim (katsayısız yükler)', [
+    { k: 'sg', ad: 'Sabit yük G', b: 'kN/m', yer: 'yok', ip: 'Kirişin öz ağırlığı dahil' }, { k: 'sq', ad: 'Hareketli yük Q', b: 'kN/m', yer: 'yok' },
+    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true },
+    { k: 'MgA', ad: 'Açıklık M, sabit yük', b: 'kNm', yer: 'yükten', ip: 'Boşsa momentler yukarıdaki yayılı yükten yaklaşık bulunur' }, { k: 'MqA', ad: 'Açıklık M, hareketli yük', b: 'kNm', yer: 'yükten' },
+    { k: 'MgM', ad: 'Mesnet M, sabit yük', b: 'kNm', yer: 'yükten', ip: 'İki mesnedin ortalaması, üst lif çekmedeyse artı' }, { k: 'MqM', ad: 'Mesnet M, hareketli yük', b: 'kNm', yer: 'yükten' }
   ]]
 ];
 
@@ -285,10 +296,13 @@ export function denetle(g, ayar, u) {
     L.push(dayanim(Y ? 'TBDY 7.4.5.2' : 'TBDY 7.8.5.2', 'Gövde ezilmesi 0,85·bw·d·√fck', Ve, 0.85 * bwm * d * Math.sqrt(m.fck) / 1e3, 'kN'));
     if (n0(g.Vd)) L.push(dayanim('TS 500 8.1.5', 'Gövde ezilmesi 0,22·fcd·bw·d', n0(g.Vd), 0.22 * m.fcd * bwm * d / 1e3, 'kN'));
     L.push(enCok('TS 500 8.1.6', 'Orta bölge aralığı', so, (Vm > 3 * Vcr ? d / 4 : d / 2) / 10, 'cm', { hesap: Vm > 3 * Vcr ? 'V > 3Vcr: d/4' : 'd/2' }));
-  } else L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'), enCok('TS 500 8.1.6', 'Orta bölge aralığı', so, d / 20, 'cm', { hesap: 'd/2' }));
+    burulmaTr(L, g, o, K, m, { V: n0(g.Vd) || Ve, d, Vcr, B: [{ ad: ', sarılma bölgesi', V: Ve, Vc, s: sc * 10 }, ...(o.bol.length > 1 ? [{ ad: ', orta bölge', V: Vm, Vc: VcT, s: so * 10 }] : [])] });
+  } else { L.push(eksik(a1, 'Kesme', 'Kesme etkisi girilmedi; kesme denetlenmedi'), enCok('TS 500 8.1.6', 'Orta bölge aralığı', so, d / 20, 'cm', { hesap: 'd/2' })); burulmaEksik(L, 'TS 500 8.2', g); }
   L.push(enAz('TS 500 8.1.5', 'En az kesme donatısı Asw/s', Asw / (so * 10), 0.3 * m.fctd / m.fywd * bwm, 'mm²/mm'));
   const seh = o.solK && o.sagK ? 10 : o.solK || o.sagK ? 12 : 15;
-  if (h < ln / seh) L.push(uyari('TS 500 13.2', 'Sehim', `h < ℓ/${seh}; sehim hesabı yapılmalı`)); else L.push(sart('TS 500 13.2', 'Sehim', true, `h ≥ ℓ/${seh}, sehim hesabı gerekmez`));
+  const sS_ = kirisSehim(g, ayar, u, K), gerek = h < ln / seh || g.kirik;
+  if (!gerek) L.push(kirisYeter('TS 500 13.2', `h ≥ ℓ/${seh}`, sS_));
+  if (sS_) L.push(...sS_.satir); else if (gerek) L.push(kirisEksik('TS 500 13.2', h < ln / seh ? `h < ℓ/${seh}` : ''));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }
 export const etiket = g => tr(g.bw, 0) + '×' + tr(g.h, 0) + ' · ℓn ' + tr(n0(g.ln) / 100, 2) + ' m';

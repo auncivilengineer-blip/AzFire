@@ -24,10 +24,11 @@ const ALAN = {
     bagkirisi: { SDS: { ad: 'α·S (ag·S/g)' }, zemin: { s: [['', 'Deprem sayfasından'], ...['A', 'B', 'C', 'D', 'E'].map(z => [z, z])] } }, dugum: { Vkol: { ad: 'Kolon kesmesi VC' } }
   }
 };
+const SE = [['kirik', { k: 'fi', ad: 'Sünme katsayısı φ(∞,t0)', b: '', yer: '2,5', ip: 'EN 1992-1-1 3.1.4' }], ['kirik', { k: 'ecs', ad: 'Rötre birim kısalması εcs', b: '‰', yer: '0,4', ip: 'EN 1992-1-1 3.1.4(6)' }]];
 /* [hangi alandan sonra, alan] */
 const EK = {
   aci: { perde: [['Md', DU]], kperde: [['Mdy', DU]] },
-  ec: { kolon: [['m12', { k: 'fef', ad: 'Etkili sünme oranı φef', b: '', ip: '5.8.4' }], ['Ndm', { k: 'gucluK', ad: 'Güçlü kolon koşulu sağlanıyor', t: 'anahtar', ip: 'DCH: taban dışındaki kritik bölgelerde daha az sargı istenir', kosul: (g, a) => a.suneklik === 'yuksek' }]] }
+  ec: { kiris: SE, doseme: SE, kolon: [['m12', { k: 'fef', ad: 'Etkili sünme oranı φef', b: '', ip: '5.8.4' }], ['Ndm', { k: 'gucluK', ad: 'Güçlü kolon koşulu sağlanıyor', t: 'anahtar', ip: 'DCH: taban dışındaki kritik bölgelerde daha az sargı istenir', kosul: (g, a) => a.suneklik === 'yuksek' }]] }
 };
 
 const coz = (f, o, g, ayar, elemanlar) => {
