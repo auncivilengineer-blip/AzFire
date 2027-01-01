@@ -66,3 +66,6 @@ fieldset { border: 0; padding: 14px 0 18px; margin: 0; border-bottom: 1px solid 
   .els { grid-template-columns: minmax(0, 1fr); } .frm { position: static; height: auto; border-left: 0; border-top: 1px solid var(--cizgi); order: 3; padding-inline: 16px; } .frm { order: 0; grid-row: 3; } .elo { padding-bottom: 20px; }
   .ust { padding: 0 8px; gap: 4px; } .ornk { display: none; } .ornk.uy { display: none; } .pad { width: auto; flex: 1; min-width: 60px; } .marka { font-size: 0; gap: 0; } main { padding-top: 16px; } .g3kap { height: 52dvh; min-height: 320px; }
 }
+.ikili.dortlu { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 12px; }
+.kisa { max-height: 220px; overflow-y: auto; } .kvt td { vertical-align: top; } .kvt td > small { display: block; color: var(--soluk); } .kvt select { min-width: 96px; }
+.ckp { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .ckp > button { min-height: 30px; padding: 2px 8px; font-size: 13px; gap: 6px; } .ckp > select { width: auto; max-width: 190px; }

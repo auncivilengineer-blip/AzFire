@@ -9,6 +9,7 @@ import { Kesit, Boykesit, Plan, useGen } from '../ui/Cizim.jsx';
 import { DenetimListe, Kapasite } from '../ui/Denetim.jsx';
 import { TipSimge } from '../ui/TipSimge.jsx';
 import { dxfVer } from '../ui/dxfVer.js';
+import { KuvvetAl } from '../ui/KuvvetAl.jsx';
 
 const SIRA = ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'dugum'];
 export function EkleP({ kapat }) {
@@ -59,13 +60,13 @@ export function ElDonati({ P, id }) {
     {l.map(p => <tr key={p.id}><td><b>{p.poz}</b></td><td>{p.not.replace(/^\S+\s/, '')}</td><td>Ø{p.cap}</td><td><Kroki p={p} w={104} h={44} olcu /></td><td class="s">{cm(kesimBoyu(p, P.ayar))}</td><td class="s">{tr(p.adet, 0)}{p.benzer !== 1 && <span class="soluk"> × {tr(p.benzer, 0)}</span>}</td></tr>)}</tbody></table></div></section>;
 }
 export default function Elemanlar() {
-  const { D, P, UI } = kullan(), [ekle, setEkle] = useState(false), sec = D.elemanlar.find(e => e.id === UI.el) || D.elemanlar[0], lr = useRef();
+  const { D, P, UI } = kullan(), [ekle, setEkle] = useState(false), [kv, setKv] = useState(false), sec = D.elemanlar.find(e => e.id === UI.el) || D.elemanlar[0], lr = useRef();
   useEffect(() => { lr.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [sec?.id]);
   if (!sec) return <div class="bosluk"><h1>Henüz eleman yok</h1><p>Bir kolon, kiriş ya da temel ekleyin. Denetim, çizim ve donatı listesi ölçülerden çıkar.</p><div class="ara1"><button class="ana" onClick={() => setEkle(true)}>Eleman ekle</button><button onClick={ornekAc}>Örnek projeyi aç</button></div>{ekle && <EkleP kapat={() => setEkle(false)} />}</div>;
   const h = P.H.get(sec.id) || hesapla(sec, P.ayar, D.elemanlar), u = h.u, plak = ['doseme', 'radye', 'temel'].includes(sec.tip), gr = SIRA.map(t => [t, D.elemanlar.filter(e => e.tip === t)]).filter(x => x[1].length);
   const sekmeler = [['3b', '3B'], ['kesit', 'Kesit'], ...(sec.tip === 'dugum' ? [] : [['boy', 'Boykesit']]), ...(plak ? [['plan', 'Plan']] : [])], sk = sekmeler.some(s => s[0] === UI.sekme) ? UI.sekme : '3b';
   return <div class="els">
-    <nav class="ell" aria-label="Elemanlar" ref={lr}><button class="ana" onClick={() => setEkle(true)}><Ikon ad="ekle" b={18} />Eleman ekle</button>
+    <nav class="ell" aria-label="Elemanlar" ref={lr}><button class="ana" onClick={() => setEkle(true)}><Ikon ad="ekle" b={18} />Eleman ekle</button><button onClick={() => setKv(true)}><Ikon ad="ac" b={18} />Kuvvet tablosu al</button>
       {gr.map(([t, l]) => <div key={t}><h3>{TIP[t].ad}</h3>{l.map(e => { const x = P.H.get(e.id); return <button key={e.id} class="elb" aria-current={e.id === sec.id} onClick={() => ui({ el: e.id })}><span class={'durum ' + x.sonuc.sonuc}><DurumSim d={x.sonuc.sonuc} /></span><span><b>{e.ad}</b><small>{TIP[t].mod.etiket(e.g)}</small></span>{!TIP[t].sayimsiz && e.benzer !== 1 && <em>×{tr(+e.benzer || 0, 0)}</em>}</button>; })}</div>)}</nav>
     <div class="elo">
       <header class="elh"><div><h1>{sec.ad}</h1><p class="soluk">{TIP[sec.tip].ad}, {TIP[sec.tip].mod.etiket(sec.g)}, {D.ayar.beton}/{D.ayar.celik}</p></div><div class="ara1">{u && !TIP[sec.tip].sayimsiz && <button class="yalin" title="AutoCAD çizimi olarak indir" onClick={() => dxfVer(sec)}><Ikon ad="indir" b={18} />DXF</button>}<button class="yalin" onClick={() => elKopya(sec.id)}><Ikon ad="kopya" b={18} />Çoğalt</button><button class="yalin" onClick={async () => { if (await sor(sec.ad + ' silinsin mi?', 'Eleman ve donatısı listeden çıkar. Geri al düğmesiyle dönebilirsiniz.', 'Sil')) { elSil(sec.id); bildir(sec.ad + ' silindi.'); } }}><Ikon ad="sil" b={18} />Sil</button></div></header>
@@ -75,6 +76,6 @@ export default function Elemanlar() {
       {h.hata && <DenetimListe h={h} />}
     </div>
     <Form key={sec.id} el={sec} D={D} />
-    {ekle && <EkleP kapat={() => setEkle(false)} />}
+    {ekle && <EkleP kapat={() => setEkle(false)} />}{kv && <KuvvetAl kapat={() => setKv(false)} />}
   </div>;
 }

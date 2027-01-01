@@ -76,12 +76,20 @@ export async function excelKur(D, P, sonuc) {
   s = w.addWorksheet('Artık Stoku', dik); bas(s, 'Artık parça stoku'); baslik(s, ['Kod', 'Çap (mm)', 'Boy (cm)', 'Adet', 'Kaynak']); for (const a of D.stok) cizgi(s.addRow([a.id, a.cap, a.boy, a.adet, a.kaynak])); gen(s, [10, 10, 10, 10, 20]);
   return w;
 }
-export async function excelOku(f) {
+// Her çalışma sayfası: { ad, sat }; sat.nos özgün satır numaraları
+export async function excelSayfalar(f) {
   if (/\.xls$/i.test(f.name)) throw new Error('Eski .xls biçimi okunmuyor. Excel’de .xlsx olarak kaydedin.');
-  if (!/\.xlsx$/i.test(f.name)) return A.metniAyir(await f.text());
+  if (!/\.xlsx$/i.test(f.name)) { const s = A.metniAyir(await f.text()), n = Math.max(0, ...s.map(x => x.length)), y = s.map(x => [...x, ...Array(n - x.length).fill('')]); return y.length ? [{ ad: f.name, sat: y }] : []; }
   const m1 = await import('exceljs'), ExcelJS = m1.default?.Workbook ? m1.default : m1, w = new ExcelJS.Workbook(); await w.xlsx.load(await f.arrayBuffer());
-  const d = v => v == null ? '' : typeof v === 'object' ? (v.result !== undefined ? d(v.result) : v.richText ? v.richText.map(x => x.text).join('') : v.text !== undefined ? d(v.text) : v instanceof Date ? v.toLocaleDateString('tr-TR') : '') : v, puan = r => A.haritaOner(r).harita.filter(Boolean).length; let en = [];
-  w.eachSheet(s => { const r = []; s.eachRow(x => { const a = []; for (let i = 1; i <= Math.min(30, s.columnCount); i++) a.push(d(x.getCell(i).value)); if (a.some(y => y !== '')) { a.no = x.number; r.push(a); } }); if (r.length && (!en.length || puan(r) > puan(en))) en = r; });
-  if (!en.length) throw new Error('Dosyada dolu satır bulunamadı.');
-  const k = en[0].map((_, i) => en.some(s => s[i] !== '')), y = en.map(s => s.filter((_, i) => k[i])); y.nos = en.map(s => s.no); return y;
+  const d = v => v == null ? '' : typeof v === 'object' ? (v.result !== undefined ? d(v.result) : v.richText ? v.richText.map(x => x.text).join('') : v.text !== undefined ? d(v.text) : v instanceof Date ? v.toLocaleDateString('tr-TR') : '') : v, cik = [];
+  w.eachSheet(s => { const r = []; s.eachRow(x => { const a = []; for (let i = 1; i <= Math.min(30, s.columnCount); i++) a.push(d(x.getCell(i).value)); if (a.some(y => y !== '')) { a.no = x.number; r.push(a); } }); if (!r.length) return; const k = r[0].map((_, i) => r.some(x => x[i] !== '')), y = r.map(x => x.filter((_, i) => k[i])); y.nos = r.map(x => x.no); cik.push({ ad: s.name, sat: y }); });
+  if (!cik.length) throw new Error('Dosyada dolu satır bulunamadı.');
+  return cik;
+}
+export async function excelOku(f) { const l = await excelSayfalar(f), puan = s => A.haritaOner(s.sat).harita.filter(Boolean).length; return l.reduce((a, b) => puan(b) > puan(a) ? b : a, l[0])?.sat || []; }
+// Tek tablolu çalışma kitabı
+export async function tabloVer(ad, sat) {
+  const m1 = await import('exceljs'), ExcelJS = m1.default?.Workbook ? m1.default : m1, w = new ExcelJS.Workbook(), s = w.addWorksheet(ad, { views: [{ state: 'frozen', ySplit: 1 }] }); w.creator = 'AzFire';
+  s.addRows(sat); s.getRow(1).font = { bold: true }; sat[0].forEach((_, i) => { s.getColumn(i + 1).width = Math.min(34, 3 + Math.max(...sat.map(r => String(r[i] ?? '').length))); });
+  return new Blob([await w.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
