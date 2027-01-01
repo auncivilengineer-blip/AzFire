@@ -3,13 +3,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oner, ONER_TIP, ONER_CAP, satirCeza } from '../src/motor/oner.js';
-import { TIP, yeniG, hesapla, elemanPoz } from '../src/motor/eleman.js';
+import { TIP, yeniG, hesapla, elemanPoz, projeHesap } from '../src/motor/eleman.js';
 import { bos, ornek } from '../src/motor/proje.js';
 import { pozHesap } from '../src/motor/cekirdek.js';
 import { enAz, enCok, dayanim, sart } from '../src/motor/bicim.js';
 
 const KOD = ['tr', 'aci', 'ec'], yap = (tip, k, g = {}) => { const ayar = bos(k).ayar; return [{ id: 'x', tip, ad: 'X', benzer: 1, g: { ...yeniG(tip, ayar), ...g } }, ayar]; };
 const kg = (el, ayar) => { const h = hesapla(el, ayar, [el]); return h.hata ? Infinity : elemanPoz(el, h).reduce((t, p) => t + pozHesap(p, ayar).netKg, 0); };
+
+test('donatıyla giderilemeyen madde varken öneri sağlanan bir maddeyi bozmaz', async () => {
+  const kotu = h => h.liste.filter(x => x.durum === 'uygunsuz').map(x => x.madde + '|' + x.ad);
+  for (const k of KOD) { const D = ornek(k), ayar = projeHesap(D).ayar; for (const c of [1, 1.4]) for (const tip of ['istinat', 'temel', 'merdiven', 'kkonsol']) {
+    const g = { ...yeniG(tip, ayar) }; for (const a of ['q', 'Vd', 'N', 'gk', 'qk']) if (+g[a]) g[a] = +g[a] * c;
+    const el = { id: 'x', tip, ad: 'X', benzer: 1, g }, l = [...D.elemanlar, el], once = new Set(kotu(hesapla(el, ayar, l))), r = await oner(el, ayar, l, {});
+    assert.deepEqual(kotu(hesapla({ ...el, g: r.g }, ayar, l)).filter(x => !once.has(x)), [], `${k} ${tip} ×${c}`);
+  } }
+});
 
 test('öneri denetimden geçer, eldekinden ağır değildir, ölçü ve kuvvete dokunmaz', async () => {
   for (const k of KOD) for (const tip of ONER_TIP) {

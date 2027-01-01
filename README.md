@@ -12,9 +12,9 @@ Betonarme elemanın ölçülerini, donatısını ve iç kuvvetlerini girersiniz.
 
 Arayüz, rapor, Excel ve DXF Türkçe ya da İngilizce çıkar; dil yönetmelikten bağımsız seçilir.
 
-[![AzFire tanıtım videosu, 2 dakika](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
+[![AzFire tanıtım videosu, 3 dakika](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
 
-[**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [2 dakikalık videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md)
+[**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [3 dakikalık videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md)
 
 > **AzFire binanın üç boyutlu çözümlemesini yapmaz.** Deprem ve rüzgâr kuvvetlerini kendi çözüm programınızdan girersiniz; yalnız düşey yük altındaki sürekli kirişleri program da çözer. Sonuçları denetlemek ve imzalamak proje müellifinin işidir.
 
@@ -50,12 +50,14 @@ Tam liste: [Kapsam dışında kalanlar](KULLANIM.md#kapsam-dışında-kalanlar).
 
 | | |
 |---|---|
-| ![Kolon denetimi, sağlanmayan beş madde](belgeler/denetim.webp) | ![U kesitli perdenin üç boyutlu donatısı](belgeler/perde.webp) |
-| Etriye aralığı 20 cm yapılınca sağlanmayan maddeler | U kesitli çekirdek perdesinin donatısı |
-| ![I kesitli perdenin üç boyutlu donatısı](belgeler/perde-i.webp) | ![Kuvvet tablosu alma penceresi](belgeler/kuvvet.webp) |
-| I kesitli perde, tek kesit olarak çözülür | Çözüm programından alınan kuvvetler, yazılmadan önce |
-| ![Kesim planı](belgeler/kesim.webp) | ![Kolonun AutoCAD çizimi](belgeler/dxf.webp) |
-| Pozlar birlikte kesilince 15,52 ton yerine 13,80 ton sipariş | DXF çıktısı: boykesit, kesit, donatı çizelgesi |
+| ![Kolon denetimi, sağlanmayan beş madde](belgeler/denetim.webp) | ![Donatı öner penceresi, kirişin bugünkü ve önerilen donatısı](belgeler/oner.webp) |
+| Etriye aralığı 20 cm yapılınca sağlanmayan maddeler | Donatı öner: yetmeyen kiriş donatısı yerine denetimden geçen en hafifi |
+| ![Kutu kesitli perdenin üç boyutlu donatısı](belgeler/perde.webp) | ![I kesitli perdenin üç boyutlu donatısı](belgeler/perde-i.webp) |
+| Kutu kesitli çekirdek perdesinin donatısı | I kesitli perde, tek kesit olarak çözülür; burada bir madde sağlanmıyor |
+| ![Kuvvet tablosu alma penceresi](belgeler/kuvvet.webp) | ![Kesim planı](belgeler/kesim.webp) |
+| Çözüm programından alınan kuvvetler, yazılmadan önce | Pozlar birlikte kesilince 16,67 ton yerine 14,73 ton sipariş |
+| ![Kiriş hattında moment ve kesme zarfı](belgeler/kiris-hatti.webp) | ![Kolonun AutoCAD çizimi](belgeler/dxf.webp) |
+| Kiriş hattı: iki açıklığın moment ve kesme zarfı | DXF çıktısı: boykesit, kesit, donatı çizelgesi |
 
 ## Hesaba ne kadar güvenilir?
 
@@ -68,7 +70,7 @@ Tam liste: [Kapsam dışında kalanlar](KULLANIM.md#kapsam-dışında-kalanlar).
 - **İstinat duvarı ve kazıklı temel** 11 yayımlanmış örnekle karşılaştırıldı. TS 500 kazık başlığı, TBDY istinat duvarının donatısı, ACI 318-19 kazık başlığı, ASCE 7 ve EN 1998-5 ile depremli konsol duvar için yayımlanmış örnek bulunamadı.
 - **T, I ve kutu perde:** taşıma gücü, bağımsız bir lif çözümüyle karşılaştırılır.
 - **Altı katlı bir bina** (99 eleman) deprem yükünden kesim planına kadar girildi. Kaynak bir ODTÜ yüksek lisans tezi; farklar ve kabuller [kılavuzda](KULLANIM.md#doğrulama) yazılı.
-- **222 otomatik test** her değişiklikte çalışır.
+- **223 otomatik test** her değişiklikte çalışır.
 
 Bunlar programın hatasız olduğunu göstermez. Bağımsız bir kurum ya da meslek odası denetimi yapılmadı. Bir sonucu yanlış bulursanız [hesap hatası bildirin](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose).
 

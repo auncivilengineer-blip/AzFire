@@ -82,12 +82,14 @@ export async function oner(el, ayar, elemanlar, o_ = {}) {
     return agirlik({ ...g, [k]: d + 2 }).kg === agirlik(g).kg;
   });
 
-  async function sec(g, x, kilit) {
+  async function sec(g, x, kilit, tam) {
     let l = x.s(g).map(v => Object.fromEntries(x.k.map((k, i) => [k, v[i]]))).filter(c => !kilit || Object.keys(kilit).every(k => !(k in c) || c[k] === kilit[k])).map(c => ({ ...g, ...c }));
     const w = []; for (const c of l) { const a = agirlik(c); if (isFinite(a.kg)) w.push({ g: c, ...a }); if (await nefes()) break; } if (!w.length) return g; w.sort((a, b) => a.kg - b.kg || a.adet - b.adet);
     // Kümenin ulaşabildiği en iyi durum: ağırlığa yayılmış örneklerden
     let hedef = uyar(g, x.k) ? toplam(g) : Infinity; const n = w.length, orn = new Set(); for (let i = 1; i <= 14; i++) orn.add(Math.min(n - 1, Math.floor(n * i / 14)));
     let t0 = performance.now(), m0 = is; const p = []; for (const i of [...orn].reverse()) { const t = toplam(w[i].g); p.push([i, t]); if (t < hedef) hedef = t; if (await nefes()) return g; }
+    // Örnekler eldekinden kötüyse dar bir aralık kaçırılmıştır: bütün takımlara bakılır
+    if (tam || hedef > toplam(g) + 1e-9) for (let i = n - 1; i >= 0 && hedef > 0; i--) { const t = toplam(w[i].g); p.push([i, t]); if (t < hedef) hedef = t; if (await nefes()) return g; }
     const ms = (performance.now() - t0) / Math.max(1, is - m0), eps = 1e-9 + hedef * 1e-6, olur = c => kendi(c) <= hedef + eps && toplam(c) <= hedef + eps; let i0 = 0;
     if (n * ms > 700) { const ilk = p.filter(q => q[1] <= hedef + eps).map(q => q[0]).sort((a, b) => a - b)[0]; if (ilk != null) { let ba = 0, bb = ilk; while (bb - ba > 1) { const c = (ba + bb) >> 1; if (olur(w[c].g)) bb = c; else ba = c; if (await nefes()) break; } i0 = Math.max(0, bb - Math.max(10, Math.round(500 / ms))); } }
     for (let i = i0; i < n; i++) { if (olur(w[i].g)) { let en = w[i]; for (let j = i + 1; j < n && w[j].kg <= w[i].kg * 1.02; j++) if (w[j].adet < en.adet && olur(w[j].g)) en = w[j]; return en.g; } if (await nefes()) return g; }
@@ -116,7 +118,10 @@ export async function oner(el, ayar, elemanlar, o_ = {}) {
   for (const v of kl) { const kilit = Object.fromEntries(K.kilit.k.map((k, i) => [k, v[i]])); en = iyi(await in_({ ...g0, ...kilit }, kilit), en); ilerle(); if (performance.now() - bas > o.sure * 0.8) break; }
   en = iyi(await in_(en ? en.g : g0), en); ilerle();
   const kalanlar = g => ceza(g).satir.filter(([, c]) => c).map(x => x[0]);
-  if (en.t > 0.01 && en.t < 1e6) { // giderilemeyen satırlar sabit sayılır, geri kalan için yeniden hafifletilir
+  if (en.t > 0.01 && en.t < 1e6) {
+    // Önce her küme eksiksiz taranır; yine kalan satırlar sabit sayılır, geri kalan için yeniden hafifletilir
+    let g = en.g; for (let i = 0; i < 2; i++) { const k = kimlik(g); for (const x of A) g = await sec(g, x, null, true); if (kimlik(g) === k) break; }
+    en = iyi(await in_(g), en);
     const r = ceza(en.g); disi = new Set(r.satir.map(x => x[0])); pay = r.satir.reduce((t, x) => t + x[1], 0) * 1.1; const y = await in_(en.g); if (kalanlar(y.g).every(k => disi.has(k))) en = y;
   }
   // Mevcut donatı da sağlıyorsa, daha hafifse ve istenen çap ile aralık adımına uyuyorsa o kalır

@@ -12,9 +12,9 @@ Enter the dimensions, reinforcement and internal forces of a reinforced concrete
 
 The interface, report, Excel and DXF files come in English or Turkish. Language and design code are chosen separately.
 
-[![AzFire intro video, 2 minutes](belgeler/en-intro.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-intro-en.mp4)
+[![AzFire intro video, 3 minutes](belgeler/en-intro.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-intro-en.mp4)
 
-[**Open in the browser**](https://auncivilengineer-blip.github.io/AzFire/?lang=en) · [Download the program (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [Watch the 2-minute video](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-intro-en.mp4) · [Report a calculation error](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose)
+[**Open in the browser**](https://auncivilengineer-blip.github.io/AzFire/?lang=en) · [Download the program (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [Watch the 3-minute video](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-intro-en.mp4) · [Report a calculation error](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose)
 
 > **AzFire does not analyze the building in 3D.** You bring the seismic and wind forces from your own analysis software; the program solves only continuous beams under gravity load. Checking and signing the results is the job of the engineer of record.
 
@@ -53,6 +53,8 @@ The **Design code** page in the program lists what is outside the scope for the 
 |---|---|
 | ![Column checks to ACI 318, three clauses not satisfied](belgeler/en-checks.webp) | ![3D rebar of an I-shaped wall](belgeler/en-wall.webp) |
 | Tie spacing set to 20 cm in a special moment frame column | An I-shaped wall, solved as one section |
+| ![Beam line with moment and shear envelopes](belgeler/en-beam-line.webp) | ![Suggest rebar window, current and suggested reinforcement of a beam](belgeler/en-suggest.webp) |
+| Beam lines: moment and shear envelopes of two spans | Suggest rebar: the lightest reinforcement that passes, for a beam that did not |
 
 ## How far can you trust the results?
 
@@ -64,7 +66,7 @@ The **Design code** page in the program lists what is outside the scope for the 
 - **Suggested reinforcement** does not come from a separate formula; every trial goes through the same checks. The result is the lightest found among the bar sizes and spacings that were tried.
 - **Retaining walls and pile foundations** were compared with 11 published examples. None was found for a pile cap to ACI 318-19 or TS 500, for the reinforcement of a retaining wall to TBDY, or for a cantilever wall under seismic load to ASCE 7 or EN 1998-5.
 - **T, I and box walls:** the axial-moment strength is compared with an independent fiber solution.
-- **222 automated tests** run on every change.
+- **223 automated tests** run on every change.
 
 None of this proves that the program is free of errors. It has not been reviewed by an independent body. Published worked examples for ACI or Eurocode joints, rafts and coupling beams are the most useful contribution you can make.
 
