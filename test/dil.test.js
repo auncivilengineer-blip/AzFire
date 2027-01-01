@@ -20,6 +20,12 @@ test('sözlük: Türkçe harf taşıyan her metnin İngilizcesi var', () => {
   assert.deepEqual(eksik, []);
 });
 
+test('sözlük: Türkçe harf taşımayan kısa sözcükler de çevrilmiş', () => {
+  const SOZ = /(?<![\p{L}-])(en az|ve|ya da|ile|var|yok|Al|Ad|Adet|Boy|Toplam|Eleman|Kolon|Perde|Temel|Donatı)(?![\p{L}(])/u, eksik = [];
+  for (const f of dosyalar(path.join(KOK, 'src'))) { if (disarida(f)) continue; for (const y of yerler(fs.readFileSync(f, 'utf8'), f)) if (!y.yok && (y.tip === 'jsx' || / /.test(y.k)) && SOZ.test(y.k) && !S.has(y.k) && !otomatik(y.k)) eksik.push(`${path.relative(KOK, f)}:${y.satir} ${y.k}`); }
+  assert.deepEqual(eksik, []);
+});
+
 test('sözlük: yer tutucular iki dilde aynı, İngilizcede Türkçe harf kalmamış', () => {
   for (const [tr, en] of S) {
     const a = new Set(yerTut(tr)), b = new Set(yerTut(en)); assert.ok([...b].every(x => a.has(x)) && [...a].every(x => b.has(x)), `${tr} => ${en}`);

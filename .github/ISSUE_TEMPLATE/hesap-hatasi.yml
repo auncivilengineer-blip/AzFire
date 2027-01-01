@@ -6,7 +6,8 @@ body:
     id: madde
     attributes:
       label: Yönetmelik maddesi
-      placeholder: TBDY 7.3.7.5
+      description: Clause number, in any of the three codes
+      placeholder: TBDY 7.3.7.5, ACI 318 18.7.5.4, EN 1998-1 5.4.3.2.2
     validations:
       required: true
   - type: textarea

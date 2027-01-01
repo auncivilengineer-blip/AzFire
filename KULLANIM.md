@@ -1,13 +1,14 @@
 # AzFire kullanım kılavuzu
 
-AzFire betonarme elemanı ölçülerinden kurar. Aynı veriden TBDY 2018 ve TS 500 denetimini, üç boyutlu donatıyı, metrajı, kesim planını ve hesap raporunu çıkarır.
+AzFire betonarme elemanı ölçülerinden kurar. Aynı veriden seçtiğiniz yönetmeliğin denetimini, üç boyutlu donatıyı, metrajı, kesim planını ve hesap raporunu çıkarır.
 
 ## Nasıl açılır
 
 | Ne | Nerede | Ne zaman |
 |---|---|---|
+| Web adresi | [auncivilengineer-blip.github.io/AzFire](https://auncivilengineer-blip.github.io/AzFire/) | Kurulumsuz, her cihazda |
 | Tek dosya | `AzFire.html`, çift tıklayın | İnternetsiz bilgisayar, USB bellek |
-| Site | `site/` klasörü | Alan adınızda yayımlamak için |
+| Site | `site/` klasörü | Kendi alan adınızda yayımlamak için |
 
 `site/` klasörünün içindekileri herhangi bir statik barındırmaya olduğu gibi yükleyin. Sunucu programı ya da veri tabanı gerekmez. Adres `https` ise program ilk açılıştan sonra internetsiz de çalışır ve telefona uygulama gibi eklenebilir.
 
@@ -15,19 +16,51 @@ Proje yalnız kullanılan tarayıcıda saklanır, hiçbir yere gönderilmez. Tar
 
 Denemek için **Dosya** altında iki hazır proje var: **Örnek proje** (on elemanlı küçük konut) ve **Örnek bina** (altı kat, radyeden çatıya 99 eleman).
 
+## Yönetmelik seçimi
+
+Yönetmelik giriş sayfasından ya da **Ayarlar** sayfasından seçilir ve projeyle birlikte saklanır.
+
+| Seçenek | Kapsadığı sınıflar | Deprem girdisi |
+|---|---|---|
+| TBDY 2018 + TS 500 | Süneklik düzeyi yüksek, sınırlı | SS, S1, zemin ZA–ZE |
+| ACI 318-19 + ASCE 7-16 | Special, Intermediate, Ordinary | SS, S1, zemin A–E, risk kategorisi |
+| Eurocode 2 + Eurocode 8 | DCH, DCM, DCL | agR, zemin A–E, önem sınıfı |
+
+- Yönetmelik değişince ölçüler ve iç kuvvetler kalır; malzeme sınıfları, katsayılar ve denetimler değişir. İşlem geri alınabilir.
+- **Girdiğiniz kuvvetler yeniden çarpılmaz.** Yük birleşimlerini seçtiğiniz yönetmeliğin katsayılarıyla kurup girin.
+- ACI seçiliyken de SI birimleri ve metrik çubuklar (Ø8–Ø32) kullanılır.
+- Eurocode'da standardın önerdiği değerler geçerlidir. Ülke eki farklıysa γc ve αcc **Ayarlar**'dan değişir, ötekileri siz denetlersiniz.
+
+### Dil
+
+Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil yönetmelikten bağımsızdır; rapor, Excel ve DXF seçili dilde çıkar. İngilizce sayfanın doğrudan adresi: [auncivilengineer-blip.github.io/AzFire/?lang=en](https://auncivilengineer-blip.github.io/AzFire/?lang=en)
+
 ## Çalışma sırası
 
-1. **Ayarlar:** beton, çelik, süneklik düzeyi, çubuk boyu.
-2. **Deprem:** AFAD haritasından aldığınız SS ve S1, zemin sınıfı, taşıyıcı sistem, kat ağırlıkları. X ve Y için ayrı periyot ve kat ötelemesi girilir, sayfanın üstünden yön seçilir. Deprem tasarım sınıfı elemanlara buradan geçer.
-3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
+1. **Ayarlar:** yönetmelik, beton, çelik, süneklik düzeyi, çubuk boyu.
+2. **Deprem:** tehlike haritasından aldığınız değerler (TBDY ve ASCE 7'de SS ve S1, Eurocode'da agR), zemin sınıfı, taşıyıcı sistem, kat ağırlıkları. X ve Y için ayrı periyot ve kat ötelemesi girilir, sayfanın üstünden yön seçilir. Deprem sınıfı elemanlara buradan geçer.
+3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Kuvvetleri elle ya da tablodan alabilirsiniz. Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
 4. **Donatı:** elemanlardan gelen pozlar. Merdiven, istinat duvarı gibi parçaları elle ya da Excel'den ekleyin.
 5. **Kesim:** planı alın, föyü demirciye, etiketleri demetlere verin. Kesilince **Kesildi olarak işle** deyin; artıklar stoğa girer ve sonraki planda kullanılır.
 6. **Rapor:** bölümleri seçip yazdırın ya da PDF kaydedin. Döşeme, radye ve temelin alt ve üst donatı planları da basılır.
 7. **AutoCAD (DXF):** eleman sayfasındaki **DXF** düğmesi o elemanı, Rapor sayfasındaki **AutoCAD çizimleri** düğmesi bütün projeyi çizer.
 
+## Kuvvet tablosu alma
+
+**Elemanlar** sayfasındaki **Kuvvet tablosu al** düğmesi, ETABS, SAP2000 ya da başka bir programın çubuk kuvvetleri (Element Forces) veya mesnet tepkileri tablosunu okur.
+
+1. Tabloyu kopyalayıp yapıştırın ya da `.xlsx` / `.csv` dosyasını seçin. Başka biçimdeki veriler için **Excel şablonu indir** düğmesi boş bir tablo verir.
+2. Sütunları, birimleri, basınç işaretini ve ondalık ayırıcıyı denetleyin. Program bunları başlıklardan tahmin eder; her biri değiştirilebilir.
+3. Alınacak birleşimleri işaretleyin. Deprem etkisi olanlar adından tanınır (Ex, EQ, Deprem gibi); yanlışsa kutusunu değiştirin.
+4. Elemanların karşısındaki adı denetleyin. Aynı adlılar kendiliğinden eşleşir. Bir elemana birden çok kaynak seçebilirsiniz; aynı donatıyı taşıyacak kolonlar böyle birlikte denetlenir.
+5. Çözüm programındaki yerel eksen elemanın öteki yönüne bakıyorsa **Yön** sütunundan değiştirin.
+6. **… elemana yaz** deyin. Seçilen elemanların eski kuvvetlerinin yerine geçer; geri alınabilir.
+
+Kolon, perde ve temelde her birleşim ayrı satır olur. Kirişte sol mesnet, sağ mesnet ve açıklık zarfı alınır. Bir elemana en çok 600 satır yazılır; daha fazlası çıkıyorsa birleşim sayısını azaltın.
+
 ## Eleman türleri
 
-Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L ve U kesit), kiriş, döşeme, kolon–kiriş birleşimi.
+Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L, U, T, I ve kutu kesit), kiriş, döşeme, kolon–kiriş birleşimi.
 
 ### Bütün bina girerken
 
@@ -40,8 +73,8 @@ Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu per
 | Radye | **Bölgesel ilave donatı** | Perde ve çekirdek altına hasır arasına ek çubuk koyar. Aynı yüz ve yöndeki bölgeler çakışırsa uyarır |
 | Radye | **En büyük kesme kuvveti** | Donatısız kesme dayanımı denetlenir |
 | Kolon, perde | **Alttaki kolon / Alttaki perde** | Çubuk sayısı, çapı, yeri ve bindirme boyu alt katla karşılaştırılır; kesit değişiyorsa büküm eğimi denetlenir |
-| Kollu perde | **Kesit: L ya da U** | Asansör ve merdiven çekirdeği tek parça çözülür. İç kuvvetler bütün kesit için ve kesitin ağırlık merkezine göre girilir |
-| Deprem | **u₁ ve u₂** | Katın iki kenarındaki yerdeğiştirme. Burulma düzensizliği (A1) ve yumuşak kat (B2) buradan denetlenir; gerekiyorsa ek dışmerkezlik katsayısı Dbi verilir |
+| Kollu perde | **Kesit: L, U, T, I ya da kutu** | Asansör ve merdiven çekirdeği tek parça çözülür. İç kuvvetler bütün kesit için ve kesitin ağırlık merkezine göre girilir |
+| Deprem | **u₁ ve u₂** | Katın iki kenarındaki yerdeğiştirme. TBDY'de A1 ve B2, ASCE 7'de burulma ve yumuşak kat buradan denetlenir; gerekiyorsa ek dışmerkezlik katsayısı (Dbi ya da Ax) verilir |
 
 ## AutoCAD çizimi (DXF)
 
@@ -56,18 +89,22 @@ DXF dosyasını AutoCAD ve DXF açan öteki CAD programları okur. Çizim gerçe
 | `DON_PLAN_HEPSI` | Plandaki bütün çubuklar; kapatınca yalnız poz yazılı çubuklar kalır |
 | `OLCU`, `YAZI`, `BASLIK`, `CIZELGE` | Ölçü çizgileri, yazılar, donatı çizelgesi |
 
-Ölçüler çizgi ve yazı olarak konur, AutoCAD ölçü nesnesi değildir. DXF okunmaz, yalnız yazılır.
+İngilizcede katman adları da İngilizcedir (`CONCRETE`, `REBAR_LONG`, `REBAR_TIE` gibi). Ölçüler çizgi ve yazı olarak konur, AutoCAD ölçü nesnesi değildir. DXF okunmaz, yalnız yazılır.
 
 ## Hesabın dayanağı
 
 - **TBDY 2018**, Resmî Gazete 18.03.2018, 30364 mükerrer: Bölüm 2–4, 7 ve 16'nın ilgili maddeleri. [Metin](https://www.resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf)
 - **TS 500**, Şubat 2000. [Madde 3.4 değişikliği](https://www.lexpera.com.tr/resmi-gazete/metin/RG801Y2015N29240P8), Resmî Gazete 18.01.2015, 29240.
 - **AFAD Türkiye Deprem Tehlike Haritası:** [tdth.afad.gov.tr](https://tdth.afad.gov.tr). Değerleri siz girersiniz.
+- **ACI 318-19** (SI karşılıklarıyla) ve **ASCE/SEI 7-16**, Ek 1 ile.
+- **EN 1992-1-1:2004 + A1:2014** ve **EN 1998-1:2004 + A1:2013**, önerilen değerlerle. İkinci kuşak Eurocode'lar kapsam dışındadır.
 - TBDY uygulama esaslarına ilişkin tebliğ taslağı Resmî Gazete'de yayımlanmadığı için **kullanılmadı**. [İMO duyurusu](https://www.imo.org.tr/TR,215032/sosyal-mecralarda-yer-alan-yeni-tbdy-tebligi-hakkinda-duyuru.html)
 
 Projenizde hangi maddelerin uygulandığı programın **Yönetmelik** sayfasında, eleman adlarıyla listelenir.
 
 ## Kabuller
+
+Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı işin maddesi ve katsayısı denetim satırında yazar.
 
 | Konu | Kabul |
 |---|---|
@@ -85,6 +122,8 @@ Projenizde hangi maddelerin uygulandığı programın **Yönetmelik** sayfasınd
 ## Doğrulama
 
 Program, internette yayımlanmış 13 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+
+Bu örnekler TBDY ve TS 500 içindir. **ACI ve Eurocode denetimleri henüz yayımlanmış bir örnekle karşılaştırılmadı;** programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınandı (`test/aci.test.js`, `test/eurocode.test.js`). Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
 | Örnek | Kaynak |
 |---|---|
@@ -114,13 +153,18 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 ## Kapsam dışında kalanlar
 
 - Taşıyıcı sistemin üç boyutlu çözümlemesi. İç kuvvetleri kendi çözüm programınızdan girersiniz.
-- A2, A3, B1 ve B3 türü düzensizlikler. Burulma (A1) ve yumuşak kat (B2) denetlenir.
-- T, I ve kutu kesitli perdenin tek kesit olarak çözümü; perdede burulma momenti.
+- Yük birleşimlerinin kurulması.
+- Düzensizliklerin bir bölümü. TBDY'de burulma (A1) ve yumuşak kat (B2), ASCE 7'de burulma ve yumuşak kat denetlenir; Eurocode'un düzenlilik koşulları denetlenmez.
+- Perdede burulma momenti ve çapraz donatılı bağ kirişi.
+- Eurocode ülke ekleri; ACI'de 18.12 (diyafram), 18.14 (deprem çerçevesine katılmayan elemanlar) ve 18.10.8 (düşey perde parçaları).
+- ABD birimleri ve inç çubuklar.
 - Yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler.
 - Kazıklı temel, şev, istinat duvarı ve sıvılaşma hesabı.
 - Merdiven, konsol, kısa konsol, asmolen döşeme; burulma donatısı ve sehim hesabı.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.
 - DWG, DXF ve PDF okuma.
+
+Seçtiğiniz yönetmeliğin tam listesi programın **Yönetmelik** sayfasındadır.
 
 AzFire proje müellifinin denetiminin yerine geçmez. Sonuçları denetlemek ve imzalamak müellifin işidir.
 

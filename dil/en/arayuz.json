@@ -688,5 +688,12 @@
   "1,3": "1.3",
   "1,0": "1.0",
   "denetim satırı": "checks",
-  "3B": "3D"
+  "3B": "3D",
+  "Al": "Use",
+  "Yönetmelik ve dil": "Design code and language",
+  "Ayarlar’da TBDY 2018 + TS 500, ACI 318-19 + ASCE 7-16 ya da Eurocode 2 + Eurocode 8 seçilir. Ölçüler ve iç kuvvetler kalır; malzeme, katsayılar ve denetimler değişir.": "Choose TBDY 2018 + TS 500, ACI 318-19 + ASCE 7-16 or Eurocode 2 + Eurocode 8 in Settings. Dimensions and internal forces stay; materials, factors and checks change.",
+  "Yük birleşimlerini seçtiğiniz yönetmeliğe göre siz kurarsınız; yönetmeliği değiştirince girdiğiniz kuvvetler yeniden çarpılmaz.": "You build the load combinations for the code you choose; forces already entered are not factored again when the code changes.",
+  "Dil, sayfanın üstündeki düğmeden değişir ve yönetmelikten bağımsızdır. Rapor, Excel ve DXF seçili dilde çıkar.": "The language is changed with the button at the top of the page and does not depend on the design code. The report, Excel and DXF files use the selected language.",
+  "Elemanlar sayfasındaki “Kuvvet tablosu al”, ETABS ya da SAP2000’den kopyalanan tabloyu veya Excel dosyasını okur. Sütunları, birimleri ve birleşimleri yazmadan önce gösterir; eşleşmeyen elemanı listeden seçersiniz.": "“Import force table” on the Members page reads a table copied from ETABS or SAP2000, or an Excel file. It shows the columns, units and combinations before writing; members without a match are chosen from a list.",
+  "Asansör ve merdiven çekirdeğini “Kollu perde” ile girin: L, U, T, I ve kutu kesit tek parça çözülür. İç kuvvetler bütün kesit için, ağırlık merkezine göre girilir.": "Enter elevator and stair cores as a “Flanged wall”: L, U, T, I and box sections are solved as one section. Internal forces are entered for the whole section, about its centroid."
 }

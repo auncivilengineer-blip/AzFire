@@ -415,5 +415,7 @@
   "Eurocode 2 ve 8": "Eurocode 2 and 8",
   "Yalnız kirişlerin Mpr’leriyle sınırlanan V (18.7.6.1.1); Ω0·E burada kullanılamaz. Boşsa kolonun kendi Mpr’si": "V limited only by the beam Mpr values (18.7.6.1.1); Ω0·E cannot be used here. If empty, the column’s own Mpr",
   "Ω0·E alınarak bulunan V (18.4.3.1, 18.3.3); boşsa kolonun kendi Mn’si": "V found with Ω0·E (18.4.3.1, 18.3.3); if empty, the column’s own Mn",
-  "Satır {0}": "Row {0}"
+  "Satır {0}": "Row {0}",
+  "TS 500 9.1.3: en az 6φ": "TS 500 9.1.3: at least 6φ",
+  "TBDY 7.2.8: en az 5φ": "TBDY 7.2.8: at least 5φ"
 }

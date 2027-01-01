@@ -94,7 +94,7 @@ dialog.dar { width: min(480px, calc(100vw - 24px)); }
 dialog::backdrop { background: light-dark(#17191b80, #000a); }
 .dbas { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px 0; position: sticky; top: 0; background: var(--panel); z-index: 2; }
 .dic { padding: 14px 22px 22px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-.dalt { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; } dialog .dalt { position: sticky; bottom: 0; background: var(--panel); padding: 12px 0 16px; margin-bottom: -22px; border-top: 1px solid var(--cizgi); }
+.dalt { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; } dialog .dalt { position: sticky; bottom: 0; background: var(--panel); padding: 12px 0 16px; margin-bottom: -22px; border-top: 1px solid var(--cizgi); box-shadow: -3px 0 0 var(--panel), 3px 0 0 var(--panel); }
 .bildirim { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; background: var(--murekkep); color: var(--zemin); padding: 11px 16px; border-radius: var(--k); font-weight: 560; font-size: 14px; max-width: calc(100vw - 32px); }
 
 .alan { display: grid; gap: 4px; font-size: 13px; font-weight: 540; min-width: 0; align-content: start; }
