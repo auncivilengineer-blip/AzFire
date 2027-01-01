@@ -6,9 +6,10 @@ import { varsayilan as varsayilanDeprem, denetleVeri } from './sismik.js';
 import { TIP, yeniG } from './eleman.js';
 import { adCevir } from './adlar.js';
 import { YUKTUR } from './birlesim.js';
+import { HAT, YUK_TUR, MES_TUR, DUZEN, mesBos, hatKiris } from './hat.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
-export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
+export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], hatlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
 
 const metin = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '';
 const sayiMi = v => v === '' || v == null ? '' : isFinite(+v) ? +v : '';
@@ -46,6 +47,12 @@ export function yukle(girdi) {
     D.elemanlar.push({ id, tip: e.tip, ad: metin(e.ad, 40) || TIP[e.tip].on, imalat: metin(e.imalat, 80), benzer: sayiMi(e.benzer) === '' ? 1 : +e.benzer, g: uydur(TIP[e.tip].mod.varsayilan, { ...TIP[e.tip].mod.sonradan, ...e.g }), ...(dizi(e.yalin).length && { yalin: dizi(e.yalin).filter(y => y && typeof y === 'object').slice(0, 60).map(yalinOku) }) });
   }
   for (const e of D.elemanlar) for (const k of TIP[e.tip].mod.bagli || []) e.g[k] = yeni.get(String(e.g[k])) || '';
+  for (const h of dizi(j.hatlar).filter(h => h && typeof h === 'object').slice(0, 80)) { // kiriş hatları: bağlı kiriş kimliği yenisiyle değişir, mesnet sayısı açıklıktan bir fazladır
+    const q = uydur(HAT, { ...h, ac: dizi(h.ac).slice(0, 30), mes: dizi(h.mes).slice(0, 31) }), son = q.ac.length; if (!son) continue;
+    q.id = 'h' + (D.hatlar.length + 1); q.ad = q.ad.slice(0, 40) || q.id; q.duzen = secili(q.duzen, DUZEN.map(x => x[0]), 'kod'); q.psi = secili(q.psi, ['A', 'C', 'E'], 'A');
+    q.ac.forEach((a, i) => { const e = D.elemanlar.find(x => x.id === yeni.get(String(a.el))); a.el = e && e.tip === 'kiris' ? e.id : ''; a.yuk = Array.isArray(h.ac[i]?.yuk) ? a.yuk.slice(0, 20) : []; a.yuk.forEach(y => { y.t = secili(y.t, YUK_TUR.map(x => x[0]), 'd'); y.yan = +y.yan === 1 ? 1 : 2; }); });
+    while (q.mes.length <= son) q.mes.push(mesBos()); q.mes.length = son + 1; q.mes.forEach((m, i) => { m.t = secili(m.t, MES_TUR.map(x => x[0]), 'kolon'); if (m.t === 'bos' && i && i < son) m.t = 'mafsal'; }); D.hatlar.push(q);
+  }
   const say = new Set();
   j.pozlar.forEach((p, i) => {
     if (!p || !CAPLAR.includes(+p.cap)) return; let id = +p.id; if (!(id > 0) || say.has(id)) id = 1e6 + i; say.add(id);
@@ -114,6 +121,7 @@ export function ornek(y = 'tr') {
   const k1 = ekle('kiris', 'K101', 'Zemin kat kirişleri', 8), k2 = ekle('kiris', 'K102', 'Zemin kat kirişleri', 8, { sol: 'orta', sag: 'kenar', ln: 430, Msol: 170, Msag: 145, Msolp: 65, Msagp: 70, nis: 3, nid: 2, ...(y === 'ec' && { so: 7.5, sc: 7.5 }) });
   ekle('doseme', 'D101', 'Zemin kat döşemesi', 6); ekle('merdiven', 'M1', 'Merdivenler', 2); ekle('balkon', 'BL101', 'Balkonlar', 4);
   ekle('dugum', 'S101–K101', '', 1, { alt: s1, ust: s2, sol: k1, sag: k2, Vkol: 90 });
+  const h = { ...hatKiris(D, [k1, k2]), id: 'h1', ad: [k1, k2].map(k => D.elemanlar.find(e => e.id === k).ad).join(' – ') }; h.ac.forEach(a => { a.g = 7.5; a.q = 0; a.yuk = [{ t: 'd', a: '', b: 4.5, yan: 2, g: 5.5, q: 2 }]; }); D.hatlar.push(h);
   D.stok = [{ id: 'A1', cap: 16, boy: 420, adet: 9, kaynak: 'Önceki kesim' }, { id: 'A2', cap: 8, boy: 310, adet: 24, kaynak: 'Önceki kesim' }, { id: 'A3', cap: 20, boy: 375, adet: 6, kaynak: 'Önceki kesim' }]; D.sayac.stok = 4;
   return D;
 }

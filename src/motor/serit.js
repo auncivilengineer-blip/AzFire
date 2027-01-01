@@ -6,6 +6,7 @@ import { malzeme, kenet } from './malzeme.js';
 import { enAz, enCok, dayanim, sart, bilgi, eksik, n0, tr } from './bicim.js';
 import { mrPlak, rhoB } from './tipler/plak.js';
 import { A, lamS, ldh, catlakAra, malzemeSat, sikSat } from './aci/ortak.js';
+import { plakCatlak } from './catlak.js';
 import { serit as seritAci, vcPlak } from './aci/doseme.js';
 import { E2, asMin, vrdc, cnom, sinirLd } from './ec/ortak.js';
 
@@ -64,7 +65,8 @@ export function serit(ayar, L) {
       else { const t = kenet(cap, ayar, U), g = Math.max((kanca ? 0.7 : 1) * o * t, 0.3 * t, cap, 10); L.push(enAz(E2 + '8.4.4', ad, boy, g, 'cm', { hesap: `${p}lb,rqd = ${tr(t, 0)} cm${U ? ', η1 = 0,7' : ''}${o < 1 ? `, MEd/MRd = ${tr(o, 2)}` : ''}${kanca ? ', α1 = 0,7' : ''}` })); }
     },
     gerek: (cap, ust, h) => kenet(cap, ayar, !!ust && (T || h > (C ? 30 : 25))),
-    catlak(h) { if (kk === 'ec') L.push(h <= 20 ? bilgi(E2 + '7.3.3(1)', 'Çatlak genişliği', 'h ≤ 200 mm ve 9.3 sağlandığında ayrıca çatlak denetimi gerekmez') : bilgi(E2 + '7.3.3(2)', 'Çatlak genişliği', 'h > 200 mm: donatı aralığını Tablo 7.3N ile karşılaştırın')); },
+    /* l: catlak.js plakCatlak kesitleri; G ve Q katsayısız momentler (kNm/m) */
+    catlak(l, ek) { L.push(...plakCatlak(ayar, l, ek)); },
     /* EN 1992-1-1 7.4.2: hesap gerekmiyorsa true. K: 0,4 konsol, 1 basit, 1,3 kenar, 1,5 iç açıklık */
     ldYeter(le, d, As, K, kul) {
       const k = Math.min(1, Math.max(0.01, kul)), r = k * As / (1e4 * d), q = sinirLd(m, K, r, k) * (le > 700 ? 700 / le : 1), od = le / d, eh = { hesap: `7.16: K = ${tr(K, 1)}, gereken ρ = %${tr(r * 100, 2)}` };

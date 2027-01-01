@@ -111,7 +111,7 @@ export function birlestir(satir, turler, liste, spektral = new Set(), tip = '') 
 function kirisServis(satir, turler, M, ters) {
   let en = null; const r1 = x => Math.round(x * 10) / 10;
   const kay = new Map(); for (const r of satir) { const t = turler[r.yuk]; if (t !== 'G' && t !== 'Q') continue; const k = kaynakAd(r); if (!kay.has(k)) kay.set(k, new Map()); const m = kay.get(k), x = Math.round(r.kon * 1000) / 1000; if (!m.has(x)) m.set(x, { x, G: 0, Q: 0 }); m.get(x)[t] += ters * r[M]; }
-  for (const m of kay.values()) { const l = [...m.values()].filter(p => isFinite(p.x)).sort((a, b) => a.x - b.x); if (l.length < 3) continue; const o = l.slice(1, -1).reduce((a, b) => b.G + b.Q > a.G + a.Q ? b : a), a = l[0], b = l.at(-1); if (!en || o.G + o.Q > en.MgA + en.MqA) en = { MgA: r1(o.G), MqA: r1(o.Q), MgM: r1(-(a.G + b.G) / 2), MqM: r1(-(a.Q + b.Q) / 2) }; }
+  for (const m of kay.values()) { const l = [...m.values()].filter(p => isFinite(p.x)).sort((a, b) => a.x - b.x); if (l.length < 3) continue; const o = l.slice(1, -1).reduce((a, b) => b.G + b.Q > a.G + a.Q ? b : a), a = l[0], b = l.at(-1); if (!en || o.G + o.Q > en.MgA + en.MqA) en = { MgA: r1(o.G), MqA: r1(o.Q), MgM: r1(-(a.G + b.G) / 2), MqM: r1(-(a.Q + b.Q) / 2), Mg1: r1(Math.max(0, -a.G)), Mq1: r1(Math.max(0, -a.Q)), Mg2: r1(Math.max(0, -b.G)), Mq2: r1(Math.max(0, -b.Q)) }; }
   return en || {};
 }
 /* Bir elemanın yalın yük satırlarından form alanları */
@@ -127,3 +127,12 @@ export function sadelestir(tip, l) {
 }
 // "G+Q+Ex+0,3Ey" adında eksi işaretli yüklerin önündeki artıyı değiştirir
 function isaretli(ad, t, s) { let a = ad; t.forEach((k, i) => { if (s[i] < 0) a = a.replace(new RegExp('\\+((?:\\d+(?:[.,]\\d+)?)?' + k + ')'), '−$1'); }); return a; }
+/* Penceredeki satırlardan kuvvet kayıtları */
+export function yalinSatir(tip, l) {
+  const o = { el: 'e', kat: '', no: '', tur: '', E: false };
+  return l.filter(r => r.tur).flatMap((r, i) => {
+    const t = { ...o, ad: r.ad + '|' + i, yuk: r.ad + '|' + i, kon: NaN, N: n0(r.N), Va: 0, Vb: 0, Ma: 0, Mb: 0 };
+    if (tip === 'kiris') return [[0, 'Msol', 1], [0.5, 'Mac', 0], [1, 'Msag', -1]].map(([kon, k, s]) => ({ ...t, kon, N: 0, Ma: n0(r[k]), Va: s * n0(r.V), T: n0(r.T) }));
+    return [tip === 'kolon' ? { ...t, Ma: n0(r.Mh), Mb: n0(r.Mb), Va: n0(r.Vh), Vb: n0(r.Vb) } : tip === 'perde' ? { ...t, Ma: n0(r.M), Va: n0(r.V) } : { ...t, Ma: n0(r.Mx), Mb: n0(r.My), Va: n0(r.Vx), Vb: n0(r.Vy) }];
+  });
+}

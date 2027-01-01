@@ -19,20 +19,11 @@ const XY = [['N', 'N', 'kN'], ['Mx', 'M (x yönü)', 'kNm'], ['My', 'M (y yönü
 const SUT = { kolon: [['N', 'N', 'kN'], ['Mb', 'Mb', 'kNm'], ['Mh', 'Mh', 'kNm'], ['Vb', 'Vb', 'kN'], ['Vh', 'Vh', 'kN']], perde: [['N', 'N', 'kN'], ['M', 'M', 'kNm'], ['V', 'V', 'kN']], kperde: XY, temel: XY, kiris: M };
 const ILK = [['G', 'G'], ['Q', 'Q'], ['Ex', 'Ex'], ['Ey', 'Ey']];
 export const yalinBos = () => ILK.map(([ad, tur]) => ({ ad, tur }));
-/* Penceredeki satırlardan kuvvet kayıtları */
-export function yalinSatir(tip, l) {
-  const o = { el: 'e', kat: '', no: '', tur: '', E: false };
-  return l.filter(r => r.tur).flatMap((r, i) => {
-    const t = { ...o, ad: r.ad + '|' + i, yuk: r.ad + '|' + i, kon: NaN, N: n0(r.N), Va: 0, Vb: 0, Ma: 0, Mb: 0 };
-    if (tip === 'kiris') return [[0, 'Msol', 1], [0.5, 'Mac', 0], [1, 'Msag', -1]].map(([kon, k, s]) => ({ ...t, kon, N: 0, Ma: n0(r[k]), Va: s * n0(r.V), T: n0(r.T) }));
-    return [tip === 'kolon' ? { ...t, Ma: n0(r.Mh), Mb: n0(r.Mb), Va: n0(r.Vh), Vb: n0(r.Vb) } : tip === 'perde' ? { ...t, Ma: n0(r.M), Va: n0(r.V) } : { ...t, Ma: n0(r.Mx), Mb: n0(r.My), Va: n0(r.Vx), Vb: n0(r.Vy) }];
-  });
-}
 export function Birlestir({ el, kapat }) {
   const { D } = kullan(), [l, setL] = useState(() => el.yalin?.length ? el.yalin : yalinBos()), [kapali, setKapali] = useState({}), [psi, setPsi] = useState('A'), sut = SUT[el.tip];
   const koy = (i, k, v) => setL(l.map((r, j) => j === i ? { ...r, [k]: v } : r)), dolu = l.filter(r => r.tur && sut.some(([k]) => n0(r[k])));
   const s = useMemo(() => {
-    const ls = B.birlesimListe(D.ayar, dolu.map(r => r.tur), { ...B.birlesimAyar(D), psi }), satir = yalinSatir(el.tip, dolu), turler = Object.fromEntries(dolu.map((r, i) => [r.ad + '|' + i, r.tur]));
+    const ls = B.birlesimListe(D.ayar, dolu.map(r => r.tur), { ...B.birlesimAyar(D), psi }), satir = B.yalinSatir(el.tip, dolu), turler = Object.fromEntries(dolu.map((r, i) => [r.ad + '|' + i, r.tur]));
     const secili = ls.filter(x => !kapali[x.ad]), g = secili.length && dolu.length ? B.yalinAlan(el.tip, satir, turler, secili, new Set(Object.keys(turler).filter(k => /^E/.test(turler[k])))) : null; return { ls, g };
   }, [l, kapali, psi, D.ayar, D.deprem]);
   const G = dolu.some(r => r.tur === 'G'), y = s.g?.g.yukler, ozet = !s.g ? '' : y ? `${tr(y.length, 0)} satır, N ${tr(Math.min(...y.map(q => q.N)), 0)} … ${tr(Math.max(...y.map(q => q.N)), 0)} kN` : `Mesnet −${tr(s.g.g.Msol, 0)} / −${tr(s.g.g.Msag, 0)}, açıklık +${tr(s.g.g.Mac, 0)} kNm, V ${tr(s.g.g.Vd, 0)} kN` + (n0(s.g.g.Td) ? `, T ${tr(n0(s.g.g.Td), 1)} kNm` : '');

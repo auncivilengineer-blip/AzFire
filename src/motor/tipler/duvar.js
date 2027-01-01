@@ -1,7 +1,7 @@
 /* Düz ve kollu perdenin ortak anlatımı. ACI 318 ve Eurocode perde denetimleri iki türü de bu biçimde okur.
    Boylar cm; kesit ve gerilme hesabı mm, MPa; kuvvet kN, moment kNm. */
 import { alan, n0 } from './ortak.js';
-import { cokgen, mr, momentN, cevre, ikiEksenliOran, Npmax, Npmin, etkilesim } from '../kesit.js';
+import { cokgen, mr, momentN, cevre, tembel, ikiEksenliOran, Npmax, Npmin, etkilesim } from '../kesit.js';
 import { uyari, tr, adli } from '../bicim.js';
 import * as duz from './perde.js';
 import * as kollu from './kperde.js';
@@ -59,8 +59,10 @@ export function egilme(D, k) {
   if (!D.cok) P.egri = { b: etkilesim(k, 0) };
   else {
     P.ro = k.As / k.Ac * 100; P.yonler = ['x yönü', 'y yönü'];
-    const Nl = Array.from({ length: 21 }, (_, i) => n1 + (n2 - n1) * i / 20), cl = Nl.map((N, i) => i % 20 ? cevre(k, N, 36) : null);
-    P.egri = Object.fromEntries([['b', 'x'], ['h', 'y']].map(([a, e]) => [a, Nl.map((N, i) => ({ N, M: cl[i] ? Math.min(...[1, -1].map(s => ikiEksenliOran(k, N, EKS[e][0] * s, EKS[e][1] * s, cl[i]).Mr)) : 0 }))]));
+    tembel(P, 'egri', () => {
+      const Nl = Array.from({ length: 21 }, (_, i) => n1 + (n2 - n1) * i / 20), cl = Nl.map((N, i) => i % 20 ? cevre(k, N, 36) : null);
+      return Object.fromEntries([['b', 'x'], ['h', 'y']].map(([a, e]) => [a, Nl.map((N, i) => ({ N, M: cl[i] ? Math.min(...[1, -1].map(s => ikiEksenliOran(k, N, EKS[e][0] * s, EKS[e][1] * s, cl[i]).Mr)) : 0 }))]));
+    });
   }
   let en = null;
   for (const y of yk) {

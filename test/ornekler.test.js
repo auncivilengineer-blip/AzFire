@@ -17,7 +17,7 @@ for (const o of ornekHesap()) test(`${o.kaynak}: ${o.ad}`, () => {
   for (const s of o.satir) { assert.ok(isFinite(s.az), s.ad); if (!s.not) yakin(s.az, s.ref, 0.02, s.ad); }
 });
 test('yayımlanmış örnekler: üç yönetmelik de var, kimlikler tek, nedeni yazılı fark gerçekten fark', () => {
-  const l = ornekHesap(); assert.equal(new Set(l.map(o => o.id)).size, l.length); assert.deepEqual(['tr', 'aci', 'ec'].map(k => l.filter(o => o.kod === k).length), [25, 18, 21]);
+  const l = ornekHesap(); assert.equal(new Set(l.map(o => o.id)).size, l.length); assert.deepEqual(['tr', 'aci', 'ec'].map(k => l.filter(o => o.kod === k).length), [29, 22, 25]);
   for (const o of l) for (const s of o.satir) if (s.not) assert.ok(s.not.length > 20 && Math.abs(s.fark) > 0.5, s.ad);
 });
 test('Prota temeli: kılavuzun yaklaşımı elle uygulanınca kılavuzun momentleri çıkar', () => {

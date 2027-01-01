@@ -4,6 +4,7 @@ import { useReducer, useEffect } from 'preact/hooks';
 import { bos, yukle, ornek } from '../motor/proje.js';
 import { bina } from '../motor/bina.js';
 import { projeHesap, TIP, yeniG } from '../motor/eleman.js';
+import { hatAyir } from '../motor/hat.js';
 import { kod, KOD_AYAR, SUNEKLIK, ILK_SUNEKLIK } from '../motor/kural.js';
 
 const AD = 'azfire:v2', ESKI = 'azfire:v1', UIAD = 'azfire:ui';
@@ -66,12 +67,14 @@ export function elKopya(id) {
   const e = D.elemanlar.find(x => x.id === id), y = 'e' + D.sayac.el, i = D.elemanlar.indexOf(e), on = (e.ad.match(/^[^\d]*/) || [''])[0]; const l = [...D.elemanlar]; l.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(e)), id: y, ad: /\d$/.test(e.ad) ? ad1(D.elemanlar, on) : e.ad + ' (2)' });
   degistir(D => ({ ...D, sayac: { ...D.sayac, el: D.sayac.el + 1 }, elemanlar: l })); ui({ el: y });
 }
-export function elSil(id) { const i = D.elemanlar.findIndex(e => e.id === id), l = D.elemanlar.filter(e => e.id !== id); degistir(D => ({ ...D, elemanlar: l })); ui({ el: (l[i] || l[i - 1] || {}).id || '' }); }
+export function elSil(id) { const i = D.elemanlar.findIndex(e => e.id === id), l = D.elemanlar.filter(e => e.id !== id); degistir(D => ({ ...D, elemanlar: l, hatlar: hatAyir(D, id) })); ui({ el: (l[i] || l[i - 1] || {}).id || '' }); }
+export const hatDegis = (id, f, is) => degistir(D => ({ ...D, hatlar: (D.hatlar || []).map(h => h.id === id ? { ...h, ...(typeof f === 'function' ? f(h) : f) } : h) }), is ? id + is : '');
+export function hatEkle(h) { const n = Math.max(0, ...(D.hatlar || []).map(x => +x.id.slice(1) || 0)) + 1, id = 'h' + n; degistir(D => ({ ...D, hatlar: [...(D.hatlar || []), { ...h, id, ad: h.ad || 'KH' + n }] })); ui({ hat: id }); return id; }
 export function pozEkle(liste) { degistir(D => { let n = D.sayac.id; const y = liste.map(p => ({ poz: '', imalat: '', not: '', cap: 12, sekil: 'DUZ', a: '', b: '', c: '', adet: '', benzer: 1, ...p, id: n++ })); return { ...D, sayac: { ...D.sayac, id: n }, pozlar: [...D.pozlar, ...y] }; }); }
 export const pozDegis = (id, k, v) => degistir(D => ({ ...D, pozlar: D.pozlar.map(p => p.id === id ? { ...p, [k]: v } : p) }), 'p' + id + k);
 
 /* Sayfa adresi: #elemanlar gibi */
-export const SAYFALAR = ['tanitim', 'genel', 'elemanlar', 'deprem', 'donati', 'metraj', 'kesim', 'stok', 'rapor', 'yonetmelik', 'kilavuz', 'ayarlar'];
+export const SAYFALAR = ['tanitim', 'genel', 'elemanlar', 'hat', 'deprem', 'donati', 'metraj', 'kesim', 'stok', 'rapor', 'yonetmelik', 'kilavuz', 'ayarlar'];
 let sayfa = (() => { const h = location.hash.slice(1); return SAYFALAR.includes(h) ? h : UI.acildi ? 'genel' : 'tanitim'; })();
 export const git = s => { if (s === sayfa) return; sayfa = s; if (s !== 'tanitim') { UI.acildi = true; yaz(UIAD, UI); } try { history.pushState(null, '', '#' + s); } catch { location.hash = s; } haber(); scrollTo(0, 0); };
 addEventListener('popstate', () => { const h = location.hash.slice(1); if (SAYFALAR.includes(h) && h !== sayfa) { sayfa = h; haber(); } });

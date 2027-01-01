@@ -16,6 +16,7 @@ import { DilSec } from './ui/KodSec.jsx';
 import Tanitim from './sayfa/Tanitim.jsx';
 import Genel from './sayfa/Genel.jsx';
 import Elemanlar from './sayfa/Elemanlar.jsx';
+import Hat from './sayfa/Hat.jsx';
 import Deprem from './sayfa/Deprem.jsx';
 import Donati from './sayfa/Donati.jsx';
 import Metraj from './sayfa/Metraj.jsx';
@@ -26,7 +27,7 @@ import Yonetmelik from './sayfa/Yonetmelik.jsx';
 import Kilavuz from './sayfa/Kilavuz.jsx';
 import Ayarlar from './sayfa/Ayarlar.jsx';
 
-const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], deprem: ['Deprem', Deprem], donati: [EN ? 'Rebar' : 'Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
+const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], hat: ['Kiriş hattı', Hat], deprem: ['Deprem', Deprem], donati: [EN ? 'Rebar' : 'Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
 
 export const kaydet = () => ver(dosyaAd('.azfire.json'), new Blob([JSON.stringify(proje())], { type: 'application/json' }));
 export const ac = () => dosyaSec('.json', async f => { try { projeAc(yukle(await f.text())); git('genel'); bildir('Proje açıldı.'); } catch (e) { bildir(e instanceof SyntaxError ? 'Dosya okunamadı. AzFire’dan kaydedilmiş .azfire.json dosyasını seçin.' : e.message); } });

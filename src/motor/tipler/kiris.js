@@ -8,6 +8,9 @@ import { etriyeYolu, cirozYolu, gonyeliYol, cevir, bolgeDagit, dagit } from '../
 import { dikdortgen, kesitHazirla, mr } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, bilgi, eksik } from '../bicim.js';
 import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { kirisCatlak, ortamAlan } from '../catlak.js';
+
+const HIZ = g => +g.MgA > 0;
 import { burulmaTr, burulmaEksik } from '../burulma.js';
 
 export const PK = 4; // kolon örtüsü + kolon etriyesi, cm
@@ -16,7 +19,7 @@ export const varsayilan = {
   na: 4, ca: 16, nia: 0, cia: 14, nu: 3, cu: 16, nis: 2, nid: 3, ci: 16, ui: '', ekyok: false, usSol: '', usSag: '', ng: 0, cg: 12,
   ce: 8, kol: '2', sc: 9, so: 15,
   pd: 32, Msol: 145, Msag: 170, Mac: 78, Msolp: 70, Msagp: 65, Vd: 145, VD: '', Nd: 0, Td: '', bur: 'denge',
-  sg: '', sq: '', kq: '', kirik: false, MgA: '', MqA: '', MgM: '', MqM: '', fi: '', ecs: ''
+  sg: '', sq: '', kq: '', kirik: false, ort: 'ic', MgA: '', MqA: '', MgM: '', MqM: '', Mg1: '', Mq1: '', Mg2: '', Mq2: '', fi: '', ecs: ''
 };
 const MES = [['kenar', 'Kolon ya da perdede bitiyor'], ['orta', 'Kiriş devam ediyor'], ['kiris', 'Başka kirişe oturuyor']], ORTA = g => g.sol === 'orta' && g.sag === 'orta';
 export const alanlar = [
@@ -53,11 +56,13 @@ export const alanlar = [
     { k: 'Td', ad: 'Burulma momenti Td', b: 'kNm', yer: 'yok', ip: 'Girilirse kesmeyle birlikte denetlenir' },
     { k: 'bur', ad: 'Burulmanın türü', t: 'secim', s: [['denge', 'Denge: taşınması zorunlu'], ['uygunluk', 'Uygunluk: çatlayınca azalır']], kosul: g => n0(g.Td) !== 0, ip: 'Konsol döşeme taşıyan kirişte denge, çerçevenin kenar kirişinde çoğunlukla uygunluk burulması vardır' }
   ]],
-  ['Sehim (katsayısız yükler)', [
+  ['Sehim ve çatlak (katsayısız yükler)', [
     { k: 'sg', ad: 'Sabit yük G', b: 'kN/m', yer: 'yok', ip: 'Kirişin öz ağırlığı dahil' }, { k: 'sq', ad: 'Hareketli yük Q', b: 'kN/m', yer: 'yok' },
-    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true },
+    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }, ortamAlan,
     { k: 'MgA', ad: 'Açıklık M, sabit yük', b: 'kNm', yer: 'yükten', ip: 'Boşsa momentler yukarıdaki yayılı yükten yaklaşık bulunur' }, { k: 'MqA', ad: 'Açıklık M, hareketli yük', b: 'kNm', yer: 'yükten' },
-    { k: 'MgM', ad: 'Mesnet M, sabit yük', b: 'kNm', yer: 'yükten', ip: 'İki mesnedin ortalaması, üst lif çekmedeyse artı' }, { k: 'MqM', ad: 'Mesnet M, hareketli yük', b: 'kNm', yer: 'yükten' }
+    { k: 'MgM', ad: 'Mesnet M, sabit yük', b: 'kNm', yer: 'yükten', ip: 'İki mesnedin ortalaması, üst lif çekmedeyse artı' }, { k: 'MqM', ad: 'Mesnet M, hareketli yük', b: 'kNm', yer: 'yükten' },
+    { k: 'Mg1', ad: 'Sol mesnet M, sabit yük', b: 'kNm', yer: 'ortalama', kosul: HIZ, ip: 'Yalnız çatlak için. Boşsa iki mesnedin ortalaması kullanılır' }, { k: 'Mq1', ad: 'Sol mesnet M, hareketli yük', b: 'kNm', yer: 'ortalama', kosul: HIZ },
+    { k: 'Mg2', ad: 'Sağ mesnet M, sabit yük', b: 'kNm', yer: 'ortalama', kosul: HIZ }, { k: 'Mq2', ad: 'Sağ mesnet M, hareketli yük', b: 'kNm', yer: 'ortalama', kosul: HIZ }
   ]]
 ];
 
@@ -201,7 +206,7 @@ export function kapasite(g, ayar, u, ek = {}) {
     // tepe: basınç üstte (açıklık momenti, tabla çalışır)
     const k = kesitHazirla({ poly: tepe ? T : dikdortgen(bw, h), cubuk: P([...ust, ...alt]), m, phi: ek.phi }), r = mr(k, tepe ? Math.PI / 2 : -Math.PI / 2, 0);
     const cek = tepe ? alt : ust, bas = tepe ? ust : alt, d = tepe ? h - Zo(alt) * 10 : Zo(ust) * 10;
-    return { Mr: r.Mr, c: r.c, epsS: r.epsS, As: Asl(cek), Asb: Asl(bas), d };
+    return { Mr: r.Mr, c: r.c, epsS: r.epsS, As: Asl(cek), Asb: Asl(bas), d, cek };
   };
   return {
     solN: kes([...c.ust, ...c.solIl], c.alt, false), solP: kes([...c.ust, ...c.solIl], c.alt, true),
@@ -303,6 +308,7 @@ export function denetle(g, ayar, u) {
   const sS_ = kirisSehim(g, ayar, u, K), gerek = h < ln / seh || g.kirik;
   if (!gerek) L.push(kirisYeter('TS 500 13.2', `h ≥ ℓ/${seh}`, sS_));
   if (sS_) L.push(...sS_.satir); else if (gerek) L.push(kirisEksik('TS 500 13.2', h < ln / seh ? `h < ℓ/${seh}` : ''));
+  L.push(...kirisCatlak(g, ayar, u, K));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }
 export const etiket = g => tr(g.bw, 0) + '×' + tr(g.h, 0) + ' · ℓn ' + tr(n0(g.ln) / 100, 2) + ' m';

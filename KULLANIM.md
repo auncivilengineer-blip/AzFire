@@ -45,6 +45,33 @@ Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil y�
 6. **Rapor:** bölümleri seçip yazdırın ya da PDF kaydedin. Döşeme, radye ve temelin alt ve üst donatı planları da basılır.
 7. **AutoCAD (DXF):** eleman sayfasındaki **DXF** düğmesi o elemanı, Rapor sayfasındaki **AutoCAD çizimleri** düğmesi bütün projeyi çizer.
 
+## Kiriş hattı
+
+Art arda gelen kirişleri sürekli kiriş olarak çözer. Çözüm programı açmadan düşey yük altındaki momentleri ve kesmeleri bulmak için kullanılır.
+
+1. **Hat ekle** deyin. Projede yan yana kirişler varsa program hattı önerir; açıklık, kesit ve tabla kirişten gelir.
+2. Her açıklığın katsayısız sabit (g) ve hareketli (q) yükünü yazın. Kirişin öz ağırlığını program ekler. Tekil yük, kısmi yayılı yük ve döşemeden gelen üçgen ya da trapez yük **Ek yükler**'den girilir.
+3. Mesnetleri seçin: kolona bağlı, dönebilir (duvar, kiriş), dönmez ya da boşta. Kolonların uzak uçları dönmez kabul edilir.
+4. **Kuvvetleri yaz** deyin. Tasarım momentleri, kesme, sehim ve çatlak için gereken katsayısız momentler kirişlere geçer.
+
+| Yönetmelik | Hareketli yükün yerleşimi | Mesnet momenti |
+|---|---|---|
+| TS 500 | Her kesit için en elverişsiz açıklıklar | V·a/3 kadar azaltılır (6.3.9) |
+| ACI 318-19 | Bir atlayarak ve yan yana iki açıklık | Kolon yüzünde alınır |
+| Eurocode 2 | Bir atlayarak ve yan yana iki açıklık | Kolon yüzünde; ankastre uç momentinin %65'inden az alınmaz |
+
+- Hesap yalnız düşey yük içindir. Kirişin yalın yüklerinde deprem satırı yoksa eldeki değer deprem birleşiminden gelmiş olabilir; program büyük olanı korur. Deprem momentlerini **Yalın yüklerden birleştir** penceresine yazarsanız hattın G ve Q değerleriyle birleştirilir.
+- Doğrusal elastik çözüm, brüt kesit ve oturmayan mesnet kabul edilir; momentler yeniden dağıtılmaz.
+
+## Donatı önerisi
+
+Eleman sayfasındaki **Donatı öner** düğmesi, ölçüleri ve kuvvetleri değiştirmeden denetimden geçen en hafif donatıyı arar. Kolon–kiriş birleşimi dışındaki bütün elemanlarda çalışır.
+
+- Kullanılacak çapları ve aralık adımını siz seçersiniz (örneğin yalnız Ø12, Ø16 ve Ø20, aralıklar 5 cm'nin katı).
+- Değişecek alanlar eski ve yeni değeriyle listelenir. **Uygula** demeden hiçbir şey değişmez; sonra da geri alınabilir.
+- Donatı tek başına yetmiyorsa sağlanamayan maddeler yazılır; kesiti ya da beton sınıfını büyütmeniz gerekir.
+- Öneri tek elemana bakar. Üstteki katla ya da komşu açıklıkla aynı çubuğu sürdürecekseniz çapları ona göre sınırlayın.
+
 ## Kuvvet tablosu alma
 
 **Elemanlar** sayfasındaki **Kuvvet tablosu al** düğmesi, ETABS, SAP2000 ya da başka bir programın çubuk kuvvetleri (Element Forces) veya mesnet tepkileri tablosunu okur.
@@ -83,6 +110,22 @@ Kiriş ve döşemede önce açıklık/yükseklik koşuluna bakılır. Koşul sa�
 - Çatlamış ve çatlamamış kesitin ortası alınır; sünme ve rötre eklenir (TS 500 13.2, ACI 24.2, EN 1992-1-1 7.4.3).
 - Açıklık ve mesnet momentlerini çözüm programından girebilirsiniz. Boş bırakırsanız yayılı yükten yaklaşık bulunur ve satırda bu yazar.
 - Döşemede plak çözümü kullanılır; kenarların süreklilik durumu elemandan alınır.
+
+## Çatlak genişliği
+
+Kiriş, döşeme, merdiven, balkon, asmolen ve istinat duvarında çatlak genişliği katsayısız yüklerle hesaplanır. Sınırı **Ortam** alanı belirler.
+
+| Ortam | TS 500 | Eurocode 2 |
+|---|---|---|
+| Yapı içi, normal | 0,4 mm | 0,4 mm |
+| Yapı içi nemli ya da yapı dışı | 0,3 mm | 0,3 mm |
+| Yapı dışı, nemli | 0,2 mm | 0,3 mm |
+| Zararlı (agresif) ortam | 0,1 mm | 0,3 mm |
+
+- TS 500'de nervürlü donatı aralığı 20 cm'yi aşmıyor ve ortam zararlı değilse ayrıca denetim istenmez (13.3.1). Genişlik sınırı aşsa da satır "uygunsuz" yazmaz, nedenini gösterir.
+- Eurocode'da hesap yarı kalıcı yükle ve sünmeyle yapılır (7.3.4).
+- ACI 318 genişliği değil çubuk aralığını sınırlar. Orada yazılan genişlik Frosch bağıntısıyla bulunan bir kestirimdir.
+- Kirişte katsayısız yük girilmemişse TS 500'de σs = 0,7·fyd alınır (13.3.2); Eurocode'da yükleri girmeniz istenir.
 
 ## Burulma
 
@@ -175,13 +218,13 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 64 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 76 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
 | Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
 |---|---|---|---|---|---|
-| TBDY 2018, TS 500 | 25 | 152 | 132 | %2,0 | 20 |
-| ACI 318-19 | 18 | 132 | 117 | %1,7 | 15 |
-| Eurocode 2, 7 ve 8 | 21 | 138 | 120 | %1,7 | 18 |
+| TBDY 2018, TS 500 | 29 | 175 | 154 | %2,0 | 21 |
+| ACI 318-19 | 22 | 161 | 145 | %1,9 | 16 |
+| Eurocode 2, 7 ve 8 | 25 | 159 | 139 | %1,7 | 20 |
 
 ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı, burulma, sehim ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Yük birleşimlerinin katsayıları yönetmelik metninden alındı; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi. Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
@@ -210,6 +253,12 @@ ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı
 | Eurocode 2: iki kısa konsol | [Avrupa Beton Platformu](https://www.theconcreteinitiative.eu/images/ECP_Documents/Eurocode2_WorkedExamples.pdf) |
 | Eurocode 2: merdiven, dişli döşeme | [The Concrete Centre](https://www.concretecentre.com/TCC/media/TCCMediaLibrary/Events/Online%20course/CCIP_Worked_Examples_EC2.pdf), JRC raporu EUR 26566 |
 | Eurocode 2: konsol döşeme | [eurocodedesign](http://eurocodedesign.blogspot.com/2011/03/cantilever-slab-design.html); uçtaki yükte yalnız iç kuvvetler, [CalcTree](https://www.calctree.com/resources/cantilever-beam-formulas) |
+| TS 500: sürekli kiriş | [A. Topçu, Betonarme I](https://atopcu.osmanmuratkaya.com/index_dosyalar/Dersler/Betonarme1/Sunular/Betonarme_1_5.pdf); C. Dündar ve ark., iki örnek |
+| ACI 318: sürekli kiriş | StructurePoint: [altı açıklık, yük düzenleri](https://structurepoint.org/publication/pdf/DE-Arrangement-of-Live-Load-Patterns-for-Moment-Envelope-ACI-318-14-spBeam-v1000.pdf), [üç açıklık, kolon yüzü](https://structurepoint.org/publication/pdf/DE-Moment-Redistribution-ACI-14-spBeam-v1000.pdf) |
+| Eurocode: sürekli kiriş | [Structural Basics](https://www.structuralbasics.com/3-span-continuous-beam/) |
+| TS 500: çatlak genişliği | A. Topçu, Betonarme II, Örnek 6 |
+| ACI 318: çubuk aralığı, çatlak kestirimi | [PE-Calc](https://pe-calc.com/educational/how-to-design-a-reinforced-concrete-beam.html), [Concrete Pour Checker](https://concretepourchecker.com/guides/3370-crack-width-analysis-aci-standards-guide) |
+| Eurocode 2: çatlak genişliği | Avrupa Beton Platformu, Örnek 7.3; [Structural Basics](https://www.structuralbasics.com/reinforced-concrete-beam/); [ec2-crack-width](https://github.com/mohamedragab4554/ec2-crack-width/blob/main/docs/worked_example.md) |
 | TBDY: istinat duvarı, kazık taşıma gücü | [İMO Ankara Şubesi, Bölüm 16 örnekleri](https://www.imo.org.tr/Eklenti/8164,16-examples-imo-ankarapdf.pdf) |
 | TS 500: tekil temelde momentli zımbalama | [İTÜ, Betonarme II uygulaması](https://web.itu.edu.tr/mdaskiran/wp-content/uploads/2014/11/BAII_Uyg_Tekil-_Temel.doc) |
 | ACI 318: iki istinat duvarı | StructurePoint; [Yeni Zelanda MBIE, Modül 6](https://www.building.govt.nz/assets/Uploads/building-code-compliance/b-stability/b1-structure/geotechnical-guidelines/module6.pdf) |
@@ -229,7 +278,7 @@ ACI ve Eurocode'da bilinmesi gereken farklar:
 - **Kolon C1 (Eurocode):** küçük eksenel kuvvette raporun 340,8 kNm değeri, yazdığı donatıyla elde edilemiyor; AzFire 270 kNm buluyor.
 - **Kolon B2 (Eurocode 2 raporu):** donatı tasarım abağından okunduğu için karşılaştırmaya alınmadı.
 
-Bu çalışma programda bir eksik de buldu: ACI'de Grade 550 etriye ve perde yatay donatısının dayanımı, özel deprem sistemlerinde ve sargıda da 420 MPa ile sınırlanıyordu; sonuç güvenli taraftaydı ama gereksiz donatı istiyordu. 3.1.0 sürümünde Tablo 20.2.2.4(a)'ya göre düzeltildi.
+Bu çalışma programda bir eksik de buldu: ACI'de Grade 550 etriye ve perde yatay donatısının dayanımı, özel deprem sistemlerinde ve sargıda da 420 MPa ile sınırlanıyordu; sonuç güvenli taraftaydı ama gereksiz donatı istiyordu. 3.1.0 sürümünde Tablo 20.2.2.4(a)'ya göre düzeltildi. 3.5.0'da çatlak örnekleri ikinci bir kusuru gösterdi: Eurocode seçiliyken çok donatılı kesitlerin çatlamış ataleti gereksiz yere brüt kesitle sınırlanıyor, sehim olduğundan büyük çıkıyordu; düzeltildi.
 
 ### Bütün bina denemesi
 
@@ -250,8 +299,9 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 
 ## Kapsam dışında kalanlar
 
-- Taşıyıcı sistemin üç boyutlu çözümlemesi. İç kuvvetleri kendi çözüm programınızdan girersiniz.
-- Yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri, dama yüklemesi.
+- Taşıyıcı sistemin üç boyutlu çözümlemesi. İç kuvvetleri kendi çözüm programınızdan girersiniz; yalnız düşey yük altındaki sürekli kirişler **Kiriş hattı** sayfasında çözülür.
+- Kiriş hattında deprem ve rüzgâr, momentlerin yeniden dağıtımı, mesnet oturması.
+- Yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri. Dama yüklemesi yalnız **Kiriş hattı** sayfasında yapılır.
 - Düzensizliklerin bir bölümü. TBDY'de burulma (A1) ve yumuşak kat (B2), ASCE 7'de burulma ve yumuşak kat denetlenir; Eurocode'un düzenlilik koşulları denetlenmez.
 - Perdede burulma momenti ve çapraz donatılı bağ kirişi.
 - Eurocode ülke ekleri; ACI'de 18.12 (diyafram), 18.14 (deprem çerçevesine katılmayan elemanlar) ve 18.10.8 (düşey perde parçaları).
@@ -260,7 +310,7 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 - Şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı, kazıkta zeminin eğmesi (kinematik etkileşim).
 - İstinat duvarının tepe ötelenmesi; Eurocode 7'de tasarım yaklaşımı DA3.
 - Dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme.
-- Çatlak genişliği; radye ve bağ kirişinde sehim.
+- Temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği; radye ve bağ kirişinde sehim.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.
 - DWG, DXF ve PDF okuma.
 

@@ -1,8 +1,8 @@
 /* Yönetmeliğe göre değişen metinler: dayanak belgeler, kapsam dışı kalanlar, sayfa ve çıktı başlıkları */
 import { kod } from './kural.js';
 
-const ORTAK_DIS = ['yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler', 'şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı; kazıklarda zeminin eğmesi (kinematik etkileşim)', 'dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme', 'yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri', 'mevcut binaların değerlendirilmesi ve güçlendirme'];
-const COZUM = 'Taşıyıcı sistemin üç boyutlu çözümlemesi (iç kuvvetler çözüm programından girilir)';
+const ORTAK_DIS = ['yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler', 'şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı; kazıklarda zeminin eğmesi (kinematik etkileşim)', 'dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme', 'yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri', 'temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği', 'mevcut binaların değerlendirilmesi ve güçlendirme'];
+const COZUM = 'Taşıyıcı sistemin üç boyutlu çözümlemesi (iç kuvvetler çözüm programından girilir; yalnız düşey yük altındaki sürekli kirişler Kiriş hattı sayfasında çözülür)';
 const BELGE = {
   tr: {
     dayanak: [
@@ -41,7 +41,7 @@ const BELGE = {
       ['EN 1997-1, EN 1998-5', 'Eurocode 7 ve 8: zemin ve temeller', 'EN 1997-1:2004 + A1:2013 ve EN 1998-5:2004.', 'İstinat duvarında ve kazıkta taşıma gücü, kayma, devrilme ve depremli toprak itkisi; DA1 ve DA2.', 'https://eurocodes.jrc.ec.europa.eu', 'Eurocode sayfası'],
       ['Ülke ekleri', 'Ulusal olarak belirlenen değerler', 'Programda standardın önerdiği değerler kullanılır.', 'Ülkenizin eki başka değer veriyorsa sonucu siz düzeltin; γc ve αcc Ayarlardan değişir.', '', '']
     ],
-    dis: [COZUM, 'ülke eklerindeki değerler (önerilen değerler kullanılır)', 'planda ve düşeyde düzenlilik koşullarının ayrıntılı denetimi', 'ikinci kuşak Eurocode (EN 1992-1-1:2023, EN 1998-1-1:2024)', 'perdede burulma momenti, çapraz donatılı bağ kirişleri, büyük hafif donatılı perdeler', 'yangın dayanımı ve çatlak genişliği hesabı', 'kiriş ekseninin kolon eksenine kaçıklığı (EN 1998-1 5.4.1.2.1), perdede düzlem içi ve düzlem dışı eğilmenin birlikte etkisi', 'kenar ve köşe kolonda zımbalama momentinin yönü (EN 1992-1-1 6.4.3(4)); β bütün moment için hesaplanır', ...ORTAK_DIS],
+    dis: [COZUM, 'ülke eklerindeki değerler (önerilen değerler kullanılır)', 'planda ve düşeyde düzenlilik koşullarının ayrıntılı denetimi', 'ikinci kuşak Eurocode (EN 1992-1-1:2023, EN 1998-1-1:2024)', 'perdede burulma momenti, çapraz donatılı bağ kirişleri, büyük hafif donatılı perdeler', 'yangın dayanımı', 'kiriş ekseninin kolon eksenine kaçıklığı (EN 1998-1 5.4.1.2.1), perdede düzlem içi ve düzlem dışı eğilmenin birlikte etkisi', 'kenar ve köşe kolonda zımbalama momentinin yönü (EN 1992-1-1 6.4.3(4)); β bütün moment için hesaplanır', ...ORTAK_DIS],
     on: ['EN 1992-1-1 ', 'EN 1997-1 ', 'EN 1998-1 ', 'EN 1998-5 '], sekme: [['ec2', 'EN 1992', 'EN 1992'], ['ec7', 'EN 1997', 'EN 1997'], ['ec8', 'EN 1998', 'EN 1998']],
     giris: 'Birinci kuşak Eurocode’lar ve önerilen değerler esas alındı. Ülke ekindeki farkları siz uygulayın.',
     rapor: 'EN 1992-1-1:2004 + A1:2014 ve EN 1998-1:2004 + A1:2013, önerilen değerlerle; istinat duvarı ve kazıkta EN 1997-1 ve EN 1998-5.',

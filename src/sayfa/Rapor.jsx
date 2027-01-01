@@ -9,8 +9,8 @@ import { RaporBelge, yazdir, Foy, Bukum, Etiket } from '../cikti/baski.jsx';
 import { excelVer } from '../ui/excelVer.js';
 import { dxfVer } from '../ui/dxfVer.js';
 
-const BOL = [['deprem', 'Deprem hesabı'], ['girdi', 'Girilen değerler'], ['cizim', 'Kesit, boykesit, plan'], ['kapasite', 'Dayanım grafikleri'], ['denetim', 'Denetim satırları'], ['donati', 'Eleman donatısı'], ['metraj', 'Donatı metrajı'], ['kesim', 'Kesim planı']];
-let son = { deprem: true, girdi: true, cizim: true, kapasite: true, denetim: true, donati: true, metraj: true, kesim: false, haric: [] };
+const BOL = [['deprem', 'Deprem hesabı'], ['hat', 'Kiriş hatları'], ['girdi', 'Girilen değerler'], ['cizim', 'Kesit, boykesit, plan'], ['kapasite', 'Dayanım grafikleri'], ['denetim', 'Denetim satırları'], ['donati', 'Eleman donatısı'], ['metraj', 'Donatı metrajı'], ['kesim', 'Kesim planı']];
+let son = { deprem: true, hat: true, girdi: true, cizim: true, kapasite: true, denetim: true, donati: true, metraj: true, kesim: false, haric: [] };
 export default function Rapor() {
   const { D, P } = kullan(), plan = usePlan(), [s, setS] = useState(son), koy = o => { son = { ...s, ...o }; setS(son); }, dep = useMemo(() => proDeprem(D), [D.deprem, D.ayar]);
   const belge = <RaporBelge D={D} P={P} dep={dep} sec={s} sonuc={plan.sonuc} />, bekle = s.kesim && !plan.bitti;

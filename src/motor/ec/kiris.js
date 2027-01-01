@@ -4,6 +4,7 @@ import { enBuyukAra, alan, kenet, malzeme, n0, tr } from '../tipler/ortak.js';
 import { kapasite, ustEk, PK } from '../tipler/kiris.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
 import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { kirisCatlak } from '../catlak.js';
 import { burulmaEc, burulmaEksik } from '../burulma.js';
 import { E2, E8, dch, dcm, dcl, nu1, vrdc, vrd, roWmin, asMin, muFi, malzemeSat, cnom, netAra, sinirLd } from './ortak.js';
 
@@ -60,7 +61,6 @@ export function denetle(g, ayar, u) {
   const net = Math.min(o.al.ara, o.sl.ara, o.sg.ara), enc = Math.max(...caps);
   if (isFinite(net)) L.push(enAz(E2 + '8.2', 'Çubuk net aralığı', net, netAra(enc, ayar), 'mm', { hesap: 'max(φ; Dmax + 5; 20 mm)' }));
   L.push(enAz(E2 + '4.4.1', 'Net beton örtüsü', pp * 10, cnom(ce), 'mm', { not: 'XC1, S4, Δcdev = 10 mm; ağır çevre sınıfında artar' }), enAz(E2 + '4.4.1.2', 'Boyuna çubuğun net örtüsü', pp * 10 + ce, enc + 10, 'mm', { hesap: 'cmin,b + Δcdev = φ + 10 mm' }));
-  L.push(bilgi(E2 + '7.3', 'Çatlak genişliği', 'Kullanma sınır durumunda çatlak genişliği hesaplanmıyor; çubuk çapı ve aralığını Tablo 7.2N ve 7.3N ile karşılaştırın'));
   /* Enine donatı */
   const kollar = [-o.A / 2 + ce / 20, ...o.kolY, o.A / 2 - ce / 20], e1 = md('5.5.3.1.3', '5.4.3.1.2', '9.2.2');
   if (!Lw) {
@@ -94,5 +94,6 @@ export function denetle(g, ayar, u) {
   const od = o.l * 10 / d, eh = { hesap: `7.16: K = ${tr(kK, 1)}, ρ = %${tr(r * 100, 2)}, ρ0 = %${tr(r0 * 100, 2)}` };
   const sS_ = kirisSehim(g, ayar, u, K); if (od <= sn) L.push(kirisYeter(E2 + '7.4.2', `ℓ/d = ${tr(od, 1)} ≤ ${tr(sn, 1)}`, sS_, eh));
   if (sS_) L.push(...sS_.satir); else if (od > sn) L.push(kirisEksik(E2 + '7.4.3', `ℓ/d = ${tr(od, 1)} > ${tr(sn, 1)}`, eh));
+  L.push(...kirisCatlak(g, ayar, u, K));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }

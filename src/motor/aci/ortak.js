@@ -22,7 +22,7 @@ export const ldhD = (m, cap) => Math.max(m.fyk * cap / (5.4 * m.kfc), 8 * cap, 1
 export const ldc = (m, cap) => Math.max(0.24 * m.fyk * cap / m.kfc, 0.043 * m.fyk * cap, 200);  // 25.4.9.2
 export const asMin = (m, bw, d) => Math.max(0.25 * m.kfc, 1.4) * bw * d / m.fyk;                // 9.6.1.2
 // 24.3.2: çekme donatısının en büyük merkez aralığı, fs = 2/3·fy
-export const catlakAra = (m, cc) => { const fs = 2 / 3 * m.fyk; return Math.min(380 * 280 / fs - 2.5 * cc, 300 * 280 / fs); };
+export const catlakAra = (m, cc, fs = 2 / 3 * m.fyk) => { return Math.min(380 * 280 / fs - 2.5 * cc, 300 * 280 / fs); };
 export function malzemeSat(L, m, ayar, cerceve = true) {
   L.push(enAz(A + '19.2.1.1', 'Beton dayanımı', m.fck, cerceve && ozel(ayar) ? 21 : 17, 'MPa'));
   if (cerceve && ozel(ayar)) L.push(bilgi(A + '20.2.2.5', 'Donatı çeliği', 'Özel çerçeve ve perdede ASTM A706 ya da eşdeğeri: gerçek akma fy + 125 MPa sınırını aşmaz, fu/fy ≥ 1,25'));

@@ -7,10 +7,11 @@ import { gonyeliYol, dagit } from '../yol.js';
 import { enAz, enCok, dayanim, sart, bilgi, uyari } from '../bicim.js';
 import { asM, mrPlak, rhoB } from './plak.js';
 import { dosemeSehim } from '../sehim.js';
+import { dosemeCatlak, ortamAlan } from '../catlak.js';
 
 export const varsayilan = {
   Lx: 500, Ly: 600, h: 16, bk: 30, pp: 2, sol: 'kenar', sag: 'surekli', alt: 'kenar', ust: 'surekli',
-  g: 2, q: 2, cax: 8, sax: 15, cay: 8, say: 18, cux: 8, sux: 12, cuy: 8, suy: 15, montaj: true, kq: '', kirik: false, fi: '', ecs: ''
+  g: 2, q: 2, cax: 8, sax: 15, cay: 8, say: 18, cux: 8, sux: 12, cuy: 8, suy: 15, montaj: true, kq: '', kirik: false, ort: 'ic', fi: '', ecs: ''
 };
 const KEN = [['surekli', 'Sürekli, üst donatısı burada'], ['komsu', 'Sürekli, komşu döşemede sayıldı'], ['kenar', 'Süreksiz (dış kenar)']];
 export const alanlar = [
@@ -20,7 +21,7 @@ export const alanlar = [
   ['Kenarlar', [
     { k: 'sol', ad: 'Sol', t: 'secim', s: KEN }, { k: 'sag', ad: 'Sağ', t: 'secim', s: KEN }, { k: 'alt', ad: 'Alt', t: 'secim', s: KEN }, { k: 'ust', ad: 'Üst', t: 'secim', s: KEN }
   ]],
-  ['Yükler', [{ k: 'g', ad: 'Kaplama ve duvar', b: 'kN/m²', ip: 'Döşemenin öz ağırlığı ayrıca eklenir' }, { k: 'q', ad: 'Hareketli yük', b: 'kN/m²' }, { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }]],
+  ['Yükler', [{ k: 'g', ad: 'Kaplama ve duvar', b: 'kN/m²', ip: 'Döşemenin öz ağırlığı ayrıca eklenir' }, { k: 'q', ad: 'Hareketli yük', b: 'kN/m²' }, { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }, ortamAlan]],
   ['Alt donatı', [{ k: 'cax', ad: 'x yönü çap', t: 'cap', ince: true }, { k: 'sax', ad: 'x yönü aralık', b: 'cm' }, { k: 'cay', ad: 'y yönü çap', t: 'cap', ince: true }, { k: 'say', ad: 'y yönü aralık', b: 'cm' }]],
   ['Üst donatı', [{ k: 'cux', ad: 'x yönü çap', t: 'cap', ince: true, ip: 'Sol ve sağ mesnet' }, { k: 'sux', ad: 'x yönü aralık', b: 'cm' }, { k: 'cuy', ad: 'y yönü çap', t: 'cap', ince: true, ip: 'Alt ve üst mesnet' }, { k: 'suy', ad: 'y yönü aralık', b: 'cm' }, { k: 'montaj', ad: 'Montaj donatısı Ø8/25', t: 'anahtar' }]]
 ];
@@ -125,6 +126,7 @@ export function denetle(g, ayar, u) {
   L.push(dayanim('TS 500 8.1.3', 'Kesme (etriyesiz)', Vd, Vcr, 'kN/m', { hesap: 'Vd mesnet yüzünden d uzakta; Vcr = 0,65·fctd·b·d' }));
   const nK = (K === 'x' ? sr.slice(0, 2) : sr.slice(2)).filter(Boolean).length, snr = tek ? [20, 25, 30][nK] : [25, 30, 35][nK], hl = h / ls;
   if (hl >= 1 / snr && !g.kirik) L.push(enAz('TS 500 13.2', 'Sehim hesabı gerekmez: h/ℓn', hl * 100, 100 / snr, '%', { hesap: `Çizelge 13.1: 1/${snr}` })); else L.push(...dosemeSehim(g, ayar, o, M, D, sr).satir);
+  L.push(...dosemeCatlak(g, ayar, M, D));
   if (g.sol === 'kenar' || g.sag === 'kenar' || g.alt === 'kenar' || g.ust === 'kenar') { const lm = n0(g.bk) - n0(g.pp); L.push(enAz(tek ? 'TS 500 11.2.1' : 'TS 500 11.4.1', 'Dış kenarda kenetlenme boyu', lm * 10, 150, 'mm', { hesap: `Kiriş genişliği − örtü; tam ℓb (Ø${g.cux}, Konum I) = ${tr(kenet(n0(g.cux), ayar, true) * 10, 0)} mm, kanca ile` })); }
   L.push(bilgi('TBDY 7.11.4', 'Deprem yükü aktarımı', 'Düzlem içi aktarma bu ekranda hesaplanmaz; boşluklu döşemede ayrıca gösterilmeli'));
   if (tek && n0(g.q) > 2 * (25 * h / 100 + n0(g.g))) L.push(uyari(b2, 'Katsayı yöntemi', 'Hareketli yük kalıcı yükün 2 katını aşıyor; yaklaşık katsayılar geçerli değil'));

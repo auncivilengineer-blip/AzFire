@@ -13,9 +13,10 @@ import { serit } from '../serit.js';
 import { agirliklar, duvarDenge, govdeEtki, onEtki, arkaEtki, kAktif, kPasif, depremAcisi, tasimaGucu, tanB } from '../zemin.js';
 import { A } from '../aci/ortak.js';
 import { E2, cnom } from '../ec/ortak.js';
+import { ortamAlan } from '../catlak.js';
 
 export const varsayilan = {
-  Hs: 400, tu: 25, ta: 45, yuz: 'on', h: 45, on: 80, arka: 235, L: 600, pp: 5, pt: 5, dis: false, dk: 40, dg: 40, dyer: 'govde',
+  Hs: 400, tu: 25, ta: 45, yuz: 'on', h: 45, on: 80, arka: 235, L: 600, pp: 5, pt: 5, ort: 'nem', dis: false, dk: 40, dg: 40, dyer: 'govde',
   gz: 18, fi: 32, beta: 0, del: 0, q: 10, dren: true, tan: 0.55, gb: 18, fb: 30, cb: 0, Df: 100, ona: true, hy: 50, tas: 'rapor', qt: 250,
   r: '2', re: '1', kh: '', g9: true, psi: '', yak: 'da1', FSs: '',
   cv: 16, sv: 12.5, ek: 'filiz', lb: '', cf: 10, sf: 20, ch: 10, sh: 20, cax: 16, sax: 15, cay: 14, say: 20, cux: 16, sux: 12.5, cuy: 14, suy: 20, gon: 26, cd: 12, sd: 20
@@ -27,7 +28,7 @@ export const alanlar = [
     { k: 'yuz', ad: 'Eğik yüz', t: 'secim', s: [['on', 'Ön (açık) yüz'], ['arka', 'Arka (toprak) yüzü']], ip: 'Tepe ve dip kalınlığı eşitse iki yüz de düşeydir', kosul: g => n0(g.ta) > n0(g.tu) },
     { k: 'h', ad: 'Temel kalınlığı', b: 'cm' }, { k: 'on', ad: 'Ön ampatman', b: 'cm', ip: 'Gövdenin ön yüzünden öne doğru' }, { k: 'arka', ad: 'Arka ampatman', b: 'cm', ip: 'Gövdenin arka yüzünden dolgunun altına doğru' },
     { k: 'L', ad: 'Duvarın boyu', b: 'cm', ip: 'İki derz arasındaki parça. Hesap 1 m için yapılır, metraj bu boy için çıkar' },
-    { k: 'pp', ad: 'Net örtü, kalıplı yüzler', b: 'cm' }, { k: 'pt', ad: 'Net örtü, temel altı', b: 'cm' }
+    { k: 'pp', ad: 'Net örtü, kalıplı yüzler', b: 'cm' }, { k: 'pt', ad: 'Net örtü, temel altı', b: 'cm' }, ortamAlan
   ]],
   ['Temel dişi', [
     { k: 'dis', ad: 'Temelin altında diş var', t: 'anahtar', ip: 'Kaymaya karşı önündeki zeminin pasif direncini artırır' }, { k: 'dk', ad: 'Diş derinliği', b: 'cm', kosul: g => g.dis }, { k: 'dg', ad: 'Diş genişliği', b: 'cm', kosul: g => g.dis },
@@ -174,8 +175,6 @@ export function yeterArka(g, ayar) {
   return 0;
 }
 
-const SIG = [[160, 300], [200, 250], [240, 200], [280, 150], [320, 100], [360, 50]]; // EN 1992-1-1 Tablo 7.3N, wk = 0,3 mm
-export const aralik73 = s => { if (s <= 160) return 300; if (s >= 360) return s > 360 ? 0 : 50; const i = SIG.findIndex(x => s <= x[0]), [a, b] = SIG[i - 1], [d, e] = SIG[i]; return b + (e - b) * (s - a) / (d - a); };
 
 export function denetle(g, ayar, u) {
   const o = u.ozet, he = o.he, { w, a, kes } = he, L = [], S = serit(ayar, L), { m, kk } = S, T = kk === 'tr', C = kk === 'aci', c = k => n0(g[k]), h = c('h'), k2 = (x, n = 1) => tr(x, n), Yb = he.Y, en = l => l.reduce((p, x) => !p || x.o > p.o ? x : p, null), ayir = l => [l.filter(x => !x.y.dep), l.filter(x => x.y.dep)];
@@ -240,8 +239,9 @@ export function denetle(g, ayar, u) {
   if (z) { S.kenetle('Gövde donatısı, temelde', z.gom, c('cv'), { h: 0, kanca: true, oran: Math.max(0, kes.gM.v) / rg.Mr, s: c('sv'), ek: '90° kanca' }); if (!z.tek) L.push(enAz(T ? 'TS 500 9.2.5' : C ? A + '25.5.2.1' : E2 + '8.7.3', 'Gövde dibinde bindirme', z.lap, z.lo, 'cm', { hesap: T ? 'ℓ0 = 1,5·ℓb: bütün çubuklar aynı kesitte ekli' : C ? 'B sınıfı ek, 1,3·ℓd' : 'l0 = α6·lb,rqd' })); }
   S.kenetle('Ön ampatman donatısı', c('on') - c('pp'), c('cax'), { h, kanca: kan(o.ga, c('cax')), oran: Math.max(0, kes.oM.v) / ro.Mr, s: c('sax') });
   S.kenetle('Arka ampatman donatısı', Math.min(c('arka'), c('on') + ta) - c('pp'), c('cux'), { ust: true, h, kanca: kan(o.gu, c('cux')), oran: Math.max(0, kes.aM.v) / ra.Mr, s: c('sux') });
-  /* EC: çatlak, Tablo 7.3N; yarı kalıcı birleşim, φ′ karakteristik */
-  if (kk === 'ec') { const p2 = g.psi === '' || g.psi == null ? 0.3 : n0(g.psi), r = he.D1({ b: { Q: p2 } }), l = [['Gövde dibi', govdeEtki(w, r, w.Hs).M, Ag, he.dg, c('sv')], ['Ön ampatman', onEtki(w, r).M, Ax, he.da, c('sax')], ['Arka ampatman', arkaEtki(w, a, r).M, Ux, he.du, c('sux')]]; for (const [ad, M, As, d, s] of l) { const f = Math.max(0, M) * 1e6 / (0.9 * d * 10 * As); L.push(enCok(E2 + '7.3.3(2)', `Çatlak: donatı aralığı, ${ad}`, s * 10, aralik73(f), 'mm', { hesap: `Tablo 7.3N, wk = 0,3 mm; yarı kalıcı yükte M = ${k2(M)} kNm/m, σs = ${tr(f, 0)} MPa` })); } }
+  /* Çatlak: katsayısız yükler, φ′ karakteristik; Eurocode’da yarı kalıcı birleşim */
+  { const p2 = kk !== 'ec' ? 1 : g.psi === '' || g.psi == null ? 0.3 : n0(g.psi), r = p2 === 1 ? r0 : he.D1({ b: { Q: p2 } }), q = (ad, M, As, d, cap, s, h) => ({ ad, G: Math.max(0, M), Q: 0, As, d, cap, ara: s, h, cc: h - d - cap / 20 });
+    S.catlak([q('gövde dibi', govdeEtki(w, r, w.Hs).M, Ag, he.dg, c('cv'), c('sv'), ta), q('ön ampatman', onEtki(w, r).M, Ax, he.da, c('cax'), c('sax'), h), q('arka ampatman', arkaEtki(w, a, r).M, Ux, he.du, c('cux'), c('sux'), h)], { h, ort: g.ort || 'nem', duvar: true }); }
   L.push(uyari(T ? 'TBDY 16.13' : C ? 'IBC 1807.2.1' : 'EN 1997-1 9.7.2', 'Toptan göçme ve oturma', 'Duvarı ve arkasındaki zemini birlikte kesen kayma yüzeyi, oturma ve duvar tepesinin ötelenmesi hesaplanmadı; zemin raporunda incelenmelidir'));
   return { liste: L, kapasite: S.kapasite([['Devrilme güvenliği, katsayısız', k2(fsS.dev, 2)], ['Kayma güvenliği, katsayısız', k2(fsS.kay, 2)], ['Temel genişliği', k2(a.B, 2) + ' m'], ['Toplam yükseklik', k2(o.H / 100, 2) + ' m']]) };
 }

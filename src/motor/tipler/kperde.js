@@ -4,7 +4,7 @@ import { ADET, EN, kucuk } from '../../dil.js';
 import { takim, secAra, enBuyukAra, malzeme, alan, n0, tr, yuvUst } from './ortak.js';
 import { bindirme, kenet } from '../malzeme.js';
 import { etriyeYolu, cirozYolu, gonyeliYol, cevir } from '../yol.js';
-import { kesitHazirla, cevre, ikiEksenliOran, Npmax, Npmin } from '../kesit.js';
+import { kesitHazirla, cevre, tembel, ikiEksenliOran, Npmax, Npmin } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, bilgi, uyari, eksik, adli } from '../bicim.js';
 import { altAlan, altBul, perdeSurek } from '../sureklilik.js';
 import { kod } from '../kural.js';
@@ -254,7 +254,7 @@ export function denetle(g, ayar, u, ctx) {
   L.push(enAz('TS 500 9.5.1', 'Net beton örtüsü', n0(g.pp) * 10, 15, 'mm'));
   /* İki eksenli eğilme: kesit tek parça, N brüt ağırlık merkezinde */
   const k = kesitYap(g, ayar, o), yk = dolu(g), P = { kesit: k, ro: k.As / k.Ac * 100, noktalar: yk.map(y => ({ ad: y.ad, N: n0(y.N), Mb: Math.abs(n0(y.Mx)), Mh: Math.abs(n0(y.My)) })), yonler: ['x yönü', 'y yönü'] };
-  const n1 = Npmax(k), n2 = Npmin(k), Nl = Array.from({ length: 21 }, (_, i) => n1 + (n2 - n1) * i / 20), cl = Nl.map((N, i) => i % 20 ? cevre(k, N, 36) : null), eg = e => Nl.map((N, i) => ({ N, M: cl[i] ? Math.min(...isin(k, N, cl[i], e)) : 0 })); P.egri = { b: eg('x'), h: eg('y') };
+  const n1 = Npmax(k), n2 = Npmin(k); tembel(P, 'egri', () => { const Nl = Array.from({ length: 21 }, (_, i) => n1 + (n2 - n1) * i / 20), cl = Nl.map((N, i) => i % 20 ? cevre(k, N, 36) : null), eg = e => Nl.map((N, i) => ({ N, M: cl[i] ? Math.min(...isin(k, N, cl[i], e)) : 0 })); return { b: eg('x'), h: eg('y') }; });
   if (yk.length) {
     let en = null; const cv = new Map();
     for (const y of yk) {

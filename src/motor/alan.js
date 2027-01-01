@@ -7,16 +7,18 @@ const perdeA = { tutulu: null, tamam: null, k714: null, VD: null, VDx: null, VDy
 const perdeE = { ...perdeA, kritik: { ad: 'Kritik bölgede (hcr)' }, Ndm: { ad: 'NEd, depremli en büyük' } };
 const DU = { k: 'du', ad: 'Tasarım yerdeğiştirmesi δu/hwcs', b: '%', yer: '0,5', ip: 'Duvar tepesinde, kritik kesitten ölçülür; uç bölgesi buna göre denetlenir (18.10.6.2)', kosul: (g, a) => a.suneklik === 'yuksek' };
 const tmA = { qt: { ad: 'Zemin dayanımı', ip: 'Yük katsayılı birleşimle φqn (ASCE 7, 12.13.5), hizmet yüküyle qa' }, tan: { ip: 'Zemin raporundaki sürtünme katsayısı' }, yukler: { ekSutun: [TUR], ip: 'Zemini hizmet yüküyle denetliyorsanız o birleşimi “Yalnız zemin”, yük katsayılıları “Yalnız beton” seçin.' } };
+const ORY = { ort: null }; // ACI 318 çatlak genişliğini ortama göre sınırlamaz
 const ALAN = {
   aci: {
+    doseme: ORY, balkon: ORY, merdiven: ORY, asmolen: ORY,
     kolon: { Ndm: { ad: 'Pu, depremli en büyük' }, Rm: { ad: 'Sürekli yük oranı βdns', ip: '6.6.4.4.4' }, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: a => a.suneklik === 'yuksek' ? 'Yalnız kirişlerin Mpr’leriyle sınırlanan V (18.7.6.1.1); Ω0·E burada kullanılamaz. Boşsa kolonun kendi Mpr’si' : 'Ω0·E alınarak bulunan V (18.4.3.1, 18.3.3); boşsa kolonun kendi Mn’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
-    kiris: { pd: { ad: 'Düşey yük 1,2D + L + Ev', ip: 'Düşey yük kesmesi bu yükten bulunur' }, VD: { ad: 'E iki kat alınarak bulunan V', ip: '18.4.2.3(b)', kosul: (g, a) => a.suneklik === 'sinirli' }, Vd: { ad: 'Çözümlemedeki Vu' }, Nd: { ad: 'Eksenel basınç Nu' } },
+    kiris: { ...ORY, pd: { ad: 'Düşey yük 1,2D + L + Ev', ip: 'Düşey yük kesmesi bu yükten bulunur' }, VD: { ad: 'E iki kat alınarak bulunan V', ip: '18.4.2.3(b)', kosul: (g, a) => a.suneklik === 'sinirli' }, Vd: { ad: 'Çözümlemedeki Vu' }, Nd: { ad: 'Eksenel basınç Nu' } },
     perde: perdeA, kperde: perdeA, temel: tmA,
     radye: { qt: { ad: 'Zemin dayanımı', ip: 'qo ile aynı düzeyde: yük katsayılıysa φqn, hizmet yüküyle qa' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
     bagkirisi: { zemin: null }, dugum: { Vkol: { ad: 'Kolon kesmesi Vcol' } },
     kkonsol: { Vd: { ad: 'Düşey yük Vu' }, Hd: { ad: 'Yatay çekme Nuc', ip: 'Yük katsayılı. Boşsa 16.2.2.3’teki en küçük değer alınır' }, onlem: null },
     kazikli: { Qks: { ip: 'Tek kazık, son değer' }, Qku: { ip: 'Tek kazık, son değer' }, qb: { ip: 'Son değer, kazık ucunda' }, Qty: { ad: 'Tek kazığın izin verilen yatay yükü', ip: 'Hizmet yüküyle; grup etkisi işlenmiş olmalı' }, yukler: { ekSutun: [TUR], ip: 'Zemin hizmet yüküyle (D+L, D+0,7E), beton yük katsayılı birleşimle denetlenir: her satırın neyi denetleyeceğini Denetim sütunundan seçin' } },
-    istinat: { qt: { ad: 'İzin verilen zemin basıncı qa', ip: 'Hizmet yüküyle karşılaştırılır (IBC 1806.1)' }, tan: { ip: 'Zemin raporundan ya da IBC Tablo 1806.2’den' }, fb: { ip: 'Öndeki zeminin pasif itkisi için' } }
+    istinat: { ...ORY, qt: { ad: 'İzin verilen zemin basıncı qa', ip: 'Hizmet yüküyle karşılaştırılır (IBC 1806.1)' }, tan: { ip: 'Zemin raporundan ya da IBC Tablo 1806.2’den' }, fb: { ip: 'Öndeki zeminin pasif itkisi için' } }
   },
   ec: {
     kolon: { Ndm: { ad: 'NEd, depremli en büyük' }, Rm: null, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Kiriş mafsallarıyla sınırlanan kapasite kesmesi (5.4.2.3); boşsa kolonun kendi MRc’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },

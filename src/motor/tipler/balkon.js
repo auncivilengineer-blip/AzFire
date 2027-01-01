@@ -7,12 +7,13 @@ import { asM } from './plak.js';
 import { kod } from '../kural.js';
 import { serit, tasarim, kqOku, YUK, qEksik } from '../serit.js';
 import { sehimHesap, sehimSatir } from '../sehim.js';
+import { ortamAlan } from '../catlak.js';
 import { A } from '../aci/ortak.js';
 import { E2 } from '../ec/ortak.js';
 
 export const varsayilan = {
   ln: 150, B: 400, h: 15, pp: 2.5, dis: true, mes: 'doseme', bk: 30, hic: 15, Lic: 400, li: '',
-  g: 2, q: 5, P: 2, Hk: 0.5, hr: 110, cu: 12, su: 12.5, cd: 8, sd: 20, alt: true, ca: 8, sa: 20, kq: '', kirik: false, fi: '', ecs: ''
+  g: 2, q: 5, P: 2, Hk: 0.5, hr: 110, cu: 12, su: 12.5, cd: 8, sd: 20, alt: true, ca: 8, sa: 20, kq: '', kirik: false, ort: 'nem', fi: '', ecs: ''
 };
 export const alanlar = [
   ['Boyutlar', [
@@ -27,7 +28,7 @@ export const alanlar = [
   ['Yükler', [
     { k: 'g', ad: 'Kaplama, sıva', b: 'kN/m²', ip: 'Plağın öz ağırlığı ayrıca eklenir' }, { k: 'q', ad: 'Hareketli yük', b: 'kN/m²' }, { k: 'P', ad: 'Uçtaki korkuluk, parapet', b: 'kN/m', ip: 'Serbest uçta çizgisel kalıcı yük' },
     { k: 'Hk', ad: 'Korkuluğa yatay yük', b: 'kN/m', ip: 'Hareketli yük sayılır' }, { k: 'hr', ad: 'Korkuluk yüksekliği', b: 'cm' },
-    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }
+    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }, ortamAlan
   ]],
   ['Üst donatı', [{ k: 'cu', ad: 'Asal çap', t: 'cap', ince: true }, { k: 'su', ad: 'Asal aralık', b: 'cm' }, { k: 'cd', ad: 'Dağıtma çapı', t: 'cap', ince: true }, { k: 'sd', ad: 'Dağıtma aralığı', b: 'cm' }]],
   ['Alt donatı', [{ k: 'alt', ad: 'Alt yüze hasır koy', t: 'anahtar' }, { k: 'ca', ad: 'Çap', t: 'cap', ince: true, kosul: g => g.alt }, { k: 'sa', ad: 'Aralık', b: 'cm', kosul: g => g.alt }]]
@@ -112,7 +113,7 @@ export function denetle(g, ayar, u) {
   };
   if (T && !hesapla) L.push(enAz('TS 500 13.2', 'Sehim hesabı gerekmez: h/ℓn', h / ln * 100, 10, '%', { hesap: 'Çizelge 13.1: 1/10, konsol' }));
   else if (kk === 'ec') { if (!S.ldYeter(ln, d, As, 0.4, kul) || E.P > 0 || g.kirik) sh(); } else if (hesapla) sh();
-  S.catlak(h);
+  S.catlak([{ ad: 'mesnet', G: E.MG, Q: E.MQ, As, d, cap: cu, ara: su, cc: h - d - cu / 20 }], { h, ort: g.ort || 'nem', kq: kqOku(g), fi: n0(g.fi) || 2.5 });
   if (ln >= 500) L.push(uyari(T ? 'TBDY 4.4.3' : C ? 'ASCE 7 12.4.2' : 'EN 1998-1 4.3.3.5.2', 'Düşey deprem', 'Açıklığı 5 m ve daha büyük konsolda düşey deprem için ayrı hesap gerekir'));
   if (!g.alt) L.push(bilgi(T ? 'TS 500 11.2.3' : C ? A + '24.4' : E2 + '9.3.1.4', 'Alt donatı', 'Alt yüzde donatı yok: rötre, sıcaklık ve yukarı doğru etkiler için hafif bir hasır önerilir'));
   return { liste: L, kapasite: S.kapasite([['Tasarım yükü', tr(tasarim(kk, E.G, E.Q), 1) + ' kN/m²'], ['Üst donatının iç boyu', tr(o.li, 0) + ' cm']]) };

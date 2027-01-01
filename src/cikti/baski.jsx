@@ -17,6 +17,8 @@ import { Kesit, Boykesit, Plan } from '../ui/Cizim.jsx';
 import { planTakim } from '../motor/yol.js';
 import { Kapasite, karsilas } from '../ui/Denetim.jsx';
 import { Spektrum, Cubuklar } from '../ui/Grafik.jsx';
+import { HatCizim, AcikTablo, MesTablo } from '../ui/HatCizim.jsx';
+import { hatCoz, hatMadde, MES_TUR, DUZEN } from '../motor/hat.js';
 import { GOMULU, ver, dosyaAd } from './dosya.js';
 
 const stiller = () => [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch { return ''; } }).join('\n');
@@ -62,6 +64,17 @@ export function ElBolum({ D, P, e, sec }) {
       {sec.donati && l.length > 0 && <><h3>Donatı</h3><table class="t2"><thead><tr><th>Poz</th><th>Yeri</th><th>Çap</th><th>Şekil (cm)</th><th class="s">Kesim boyu (cm)</th><th class="s">Birinde</th><th class="s">Toplam</th><th class="s">kg</th></tr></thead><tbody>{l.map(p => { const y = A.pozHesap(p, P.ayar); return <tr key={p.id}><td><b>{p.poz}</b></td><td>{p.not.slice(e.ad.length + 1)}</td><td>Ø{p.cap}</td><td><Kroki p={p} w={104} h={42} olcu /></td><td class="s">{cm(y.L)}</td><td class="s">{tr(p.adet, 0)}</td><td class="s">{tr(y.adet, 0)}</td><td class="s">{tr(y.netKg, 1)}</td></tr>; })}</tbody></table></>}</>}
   </div>;
 }
+/* Kiriş hattı: girilen yükler ve mesnetler, çizim, sonuçlar */
+const YERI = { d: y => `${tr(+y.b || 0, 2)} m ${+y.yan === 1 ? 'bir yandan' : 'iki yandan'}`, p: y => `soldan ${tr(+y.a || 0, 2)} m`, k: y => `${tr(+y.a || 0, 2)} – ${y.b === '' ? 'L' : tr(+y.b, 2)} m` }, YAD = { d: 'döşeme', p: 'tekil', k: 'yayılı' }, YBR = { d: 'kN/m²', p: 'kN', k: 'kN/m' };
+function HatBolum({ D, hat }) {
+  const c = hatCoz(hat, D), ad = (l, k) => l.find(x => x[0] === k)?.[1] || '';
+  return <div class="kagit rp"><Ust D={D} t={`Kiriş hattı, ${hat.ad}`} />{c.hata ? <p>{c.hata}</p> : <>
+    <p>Doğrusal elastik çözüm, brüt kesit, çökmeyen mesnet; yeniden dağıtım yapılmadı. Hareketli yük düzeni: {ad(DUZEN, hat.duzen)}. {hat.duzelt ? 'Mesnet momentleri mesnet genişliğiyle düzeltildi.' : 'Mesnet momentleri eksende alındı.'} Dayanak: {hatMadde(c.kk)}; birleşimler {c.bir.map(b => b.ad).join(', ')}.</p>
+    <table class="t2"><thead><tr><th>Açıklık</th><th class="s">L (m)</th><th class="s">b × h (cm)</th><th class="s">g (kN/m)</th><th class="s">q (kN/m)</th><th>Ek yükler (g + q)</th></tr></thead><tbody>{c.acik.map((a, i) => <tr key={i}><td><b>{a.ad}</b></td><td class="s">{tr(a.L, 2)}</td><td class="s">{tr(a.K.bw, 0)} × {tr(a.K.h, 0)}{a.K.b > a.K.bw && <small>tabla {tr(a.K.b, 0)}</small>}</td><td class="s">{tr(a.g, 2)}{a.oz > 0 && <small>öz ağırlık {tr(a.oz, 2)}</small>}</td><td class="s">{tr(+hat.ac[i].q || 0, 2)}</td><td>{hat.ac[i].yuk.map((y, j) => <div key={j}>{YAD[y.t]}, {YERI[y.t](y)}: {tr(+y.g || 0, 2)} + {tr(+y.q || 0, 2)} {YBR[y.t]}</div>)}</td></tr>)}</tbody></table>
+    <div class="bol"><h3>Moment ve kesme zarfı</h3><HatCizim c={c} dar /></div>
+    <div class="bol"><h3>Açıklık sonuçları</h3><AcikTablo c={c} /></div><div class="bol"><h3>Mesnet tepkileri</h3><MesTablo c={c} /><p class="soluk">{hat.mes.map((m, i) => `${i + 1}: ${kucuk(ad(MES_TUR, m.t))}${m.t === 'kolon' ? ` (alt ${m.ab}×${m.ah}, ${tr(+m.aL || 0, 2)} m${c.mes[i].ust ? `; üst ${m.ub}×${m.uh}, ${tr(+m.uL || 0, 2)} m` : ''})` : ''}`).join('; ')}</p></div>
+    {c.uyari.map(u => <p key={u}>{u}</p>)}</>}</div>;
+}
 export function RaporBelge({ D, P, dep: ikiDep, sec, sonuc }) {
   const dep = ikiDep.x, dy = ikiDep.y, xy = f => dy ? `X: ${f(dep)}, Y: ${f(dy)}` : f(dep), el = D.elemanlar.filter(e => !sec.haric.includes(e.id)), m = P.metraj, k0 = kod(D.ayar), T = k0 === 'tr', B = belge(D.ayar), sm = SIMGE[k0];
   return <>
@@ -74,6 +87,7 @@ export function RaporBelge({ D, P, dep: ikiDep, sec, sonuc }) {
     {sec.deprem && dep.kat && <div class="kagit rp"><Ust D={D} t="Deprem hesabı" />
       <dl class="gir">{[...dep.girdi, [`Hâkim periyot ${sm.T}`, xy(h => `${tr(h.Tp, 3)} s`)], [sm.S, xy(h => `${tr(h.SaR, 4)}${k0 === 'aci' ? '' : ' g'}`)], [`Taban kesmesi ${sm.V}`, xy(h => `${tr(h.Vt, 0)} kN`)]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
       <div class="bol"><h3>Tasarım spektrumu{dy && ', X yönü'}</h3><Spektrum d={dep} yuk={270} /></div><div class="bol"><h3>Kat kuvvetleri{dy && ', X yönü'}</h3><KatTablo dep={dep} sm={sm} /></div>{dy && <div class="bol"><h3>Kat kuvvetleri, Y yönü</h3><KatTablo dep={dy} sm={sm} /></div>}<h3>Denetimler</h3><DenTablo l={ikiDep.liste} /></div>}
+    {sec.hat && (D.hatlar || []).map(h => <HatBolum key={h.id} D={D} hat={h} />)}
     {el.map(e => <ElBolum key={e.id} D={D} P={P} e={e} sec={sec} />)}
     {sec.kesim && sonuc && sonuc.length > 0 && <div class="kagit rp"><Ust D={D} t="Kesim planı" />{sonuc.map(r => <CapBolum key={r.cap} r={r} gen={600} />)}</div>}
   </>;

@@ -55,3 +55,6 @@ td .ln { min-height: 26px; } @media (pointer: coarse) { .ln { min-height: 40px; 
 .kds label:hover { border-color: var(--soluk); } .kds label:has(:checked) { border-color: var(--mavi); box-shadow: inset 0 0 0 1px var(--mavi); } .kds label:has(:focus-visible) { outline: 2px solid var(--mavi); outline-offset: 2px; }
 .kds input { margin: 3px 0 0; accent-color: var(--mavi); } .kds span { display: grid; gap: 2px; } .kds b { font-weight: 600; } .kds small { color: var(--soluk); }
 .kds.ince { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin: 0 0 18px; } .kds.ince label { padding: 9px 12px; }
+/* Kiriş hattı */
+.hatc { touch-action: pan-y; } .hatc .hy path { fill: var(--panel2); stroke: var(--soluk); stroke-width: 1; } .hatc .hy .ok { fill: none; stroke: var(--murekkep); stroke-width: 1.5; } .hatc .hm path { fill: var(--panel); stroke: var(--murekkep); stroke-width: 1.3; } .hatc .hk { stroke: var(--murekkep); stroke-width: 5; fill: none; } .hatc .hz { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.hyer { display: flex; align-items: center; gap: 6px; white-space: nowrap; } .hyer > span { color: var(--soluk); font-size: 13px; } .hyer select { width: auto; } .hyer input { max-width: 74px; } .hatb { margin-top: 14px; } .hatb h3 { margin: 0; }

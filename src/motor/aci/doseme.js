@@ -5,6 +5,7 @@ import { momentler } from '../tipler/doseme.js';
 import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, bilgi, uyari } from '../bicim.js';
 import { dosemeSehim } from '../sehim.js';
+import { dosemeCatlak } from '../catlak.js';
 import { A, PHI_V, lamS, ldh, catlakAra, malzemeSat, sikSat } from './ortak.js';
 
 /* Birim şerit: φMn ve çekme donatısı birim uzaması */
@@ -43,6 +44,7 @@ export function denetle(g, ayar, u) {
   L.push(bilgi(A + bol + '7', 'Üst donatının boyu', `Mesnet yüzünden ${tr(o.uz, 0)} cm (yaklaşık 0,3ℓn). Açıklıklar ya da yükler çok farklıysa moment sıfır noktasına göre uzatın`));
   if (tek && M.Q > 3 * M.G) L.push(uyari(A + '6.5.1', 'Katsayı yöntemi', 'Hareketli yük kalıcı yükün 3 katını aşıyor; yaklaşık katsayılar geçerli değil'));
   if (hesapla) L.push(...dosemeSehim(g, ayar, o, M, D, [...su('x'), ...su('y')]).satir);
+  L.push(...dosemeCatlak(g, ayar, M, D));
   L.push(bilgi(A + (tek ? '6.5' : '8.2.1'), 'Moment katsayıları', tek ? 'ACI 318 6.5.2 katsayıları: komşu açıklıklar %20’den çok farklı olmamalı' : 'Akma çizgisi katsayıları (BS 8110-1, 3.5.3.4) kullanıldı. Plak dört kenarda rijit kirişe oturmalı'));
   L.push(bilgi(A + '18.12', 'Deprem yükü aktarımı', 'Düzlem içi aktarma bu ekranda hesaplanmaz; boşluklu döşemede ayrıca gösterilmeli'));
   return { liste: L, kapasite: P };

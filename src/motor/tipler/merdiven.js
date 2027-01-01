@@ -9,11 +9,12 @@ import { enAz, bilgi } from '../bicim.js';
 import { asM } from './plak.js';
 import { serit, tasarim, kqOku, YUK, qEksik } from '../serit.js';
 import { sehimHesap, sehimSatir } from '../sehim.js';
+import { ortamAlan } from '../catlak.js';
 import { A } from '../aci/ortak.js';
 import { E2 } from '../ec/ortak.js';
 
 export const varsayilan = {
-  nb: 9, rh: 16.7, bs: 28, h: 15, La: '', Lu: 130, hs: 15, B: 120, bk: 25, pp: 2, kap: 1.5, q: 3.5, kq: '', kirik: false, fi: '', ecs: '',
+  nb: 9, rh: 16.7, bs: 28, h: 15, La: '', Lu: 130, hs: 15, B: 120, bk: 25, pp: 2, kap: 1.5, q: 3.5, kq: '', kirik: false, ort: 'ic', fi: '', ecs: '',
   ca: 12, sa: 12.5, cu: 10, su: 15, cd: 8, sd: 20
 };
 export const alanlar = [
@@ -24,7 +25,7 @@ export const alanlar = [
   ]],
   ['Yükler', [
     { k: 'kap', ad: 'Kaplama, sıva, korkuluk', b: 'kN/m²', ip: 'Yatay izdüşümün m²’sine. Plağın ve basamakların öz ağırlığı ayrıca eklenir' }, { k: 'q', ad: 'Hareketli yük', b: 'kN/m²' },
-    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }
+    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }, ortamAlan
   ]],
   ['Alt donatı', [{ k: 'ca', ad: 'Asal çap', t: 'cap', ince: true }, { k: 'sa', ad: 'Asal aralık', b: 'cm' }, { k: 'cd', ad: 'Dağıtma çapı', t: 'cap', ince: true }, { k: 'sd', ad: 'Dağıtma aralığı', b: 'cm' }]],
   ['Mesnette üst donatı', [{ k: 'cu', ad: 'Çap', t: 'cap', ince: true }, { k: 'su', ad: 'Aralık', b: 'cm' }]]
@@ -142,7 +143,7 @@ export function denetle(g, ayar, u) {
   };
   if (T && !hesapla) L.push(enAz('TS 500 13.2', 'Sehim hesabı gerekmez: h/ℓn', hm / ln * 100, 5, '%', { hesap: 'Çizelge 13.1: 1/20, basit mesnet' }));
   else if (kk === 'ec') { if (!S.ldYeter(o.L, d, As, 1, Md / r.Mr) || g.kirik) sh(); } else if (hesapla) sh();
-  S.catlak(Math.max(h, hs));
+  S.catlak([{ ad: 'açıklık', G: E.G.M(E.D.x0), Q: E.Q.M(E.D.x0), As, d, cap: ca, ara: sa, cc: h - d - ca / 20 }], { h, ort: g.ort, kq: kqOku(g), fi: n0(g.fi) || 2.5 });
   return { liste: L, kapasite: S.kapasite([['Mesnet tepkileri', `${tr(E.D.RA, 1)} ve ${tr(E.D.RB, 1)} kN/m`], ['Eğim', tr(Math.atan(o.t) * 180 / Math.PI, 0) + '°'], ['2 × rıht + basamak', tr(2 * o.rh + o.bs, 1) + ' cm'], ['Kat yüksekliği payı', tr(o.H, 1) + ' cm']]) };
 }
 export const etiket = g => `${tr(n0(g.nb), 0)} × ${tr(g.rh, 1)}/${tr(g.bs, 0)} · h ${tr(g.h, 0)}`;

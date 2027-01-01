@@ -16,7 +16,7 @@ Arayüz, rapor, Excel ve DXF Türkçe ya da İngilizce çıkar; dil yönetmelikt
 
 [**Tarayıcıda aç**](https://auncivilengineer-blip.github.io/AzFire/) · [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [2 dakikalık videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md)
 
-> **AzFire taşıyıcı sistem çözümlemesi yapmaz.** İç kuvvetleri kendi çözüm programınızdan girersiniz. Sonuçları denetlemek ve imzalamak proje müellifinin işidir.
+> **AzFire binanın üç boyutlu çözümlemesini yapmaz.** Deprem ve rüzgâr kuvvetlerini kendi çözüm programınızdan girersiniz; yalnız düşey yük altındaki sürekli kirişleri program da çözer. Sonuçları denetlemek ve imzalamak proje müellifinin işidir.
 
 ## Hemen deneyin
 
@@ -32,12 +32,15 @@ Projeniz yalnız kullandığınız tarayıcıda saklanır, hiçbir yere gönderi
 | Yapar | Yapmaz |
 |---|---|
 | Tekil temel, radye, bağ kirişi, kolon, perde, kollu perde (L, U, T, I ve kutu), kiriş, döşeme, kolon–kiriş birleşimi, merdiven, balkon, kısa konsol, asmolen döşeme, istinat duvarı ve kazıklı temeli denetler | Taşıyıcı sistemi üç boyutlu çözmez |
+| Art arda gelen kirişleri sürekli kiriş olarak çözer: hareketli yükü en elverişsiz açıklıklara koyar, moment ve kesme zarfını çizer, sonucu kirişlere yazar | Kiriş hattında deprem yükünü, momentlerin yeniden dağıtımını ve mesnet oturmasını hesaplamaz |
+| Kolon–kiriş birleşimi dışındaki elemanlarda denetimden geçen en hafif donatıyı önerir | Kesit ölçüsünü kendiliğinden değiştirmez; donatı yetmiyorsa hangi maddenin sağlanmadığını yazar |
 | ETABS, SAP2000 ya da başka bir programın iç kuvvet tablosunu Excel'den veya kopyala-yapıştır ile alır | Mevcut binayı değerlendirmez, güçlendirme hesabı yapmaz |
 | Sabit, hareketli, kar, rüzgâr ve deprem yüklerini seçtiğiniz yönetmeliğin katsayılarıyla birleştirir | Yüksek, yalıtımlı, önüretimli ve öngermeli binaları kapsamaz |
 | Her satırda madde numarasını, sınırı ve hesabın yolunu gösterir | Oturmayı, sıvılaşmayı, şevi ve toptan göçmeyi hesaplamaz; istinat duvarı arkasında su basıncını almaz |
 | Eşdeğer deprem yükünü ve göreli kat ötelemesini hesaplar; TBDY ve ASCE 7'de burulma ve yumuşak kat düzensizliğini denetler | Öteki düzensizlikleri, Eurocode'da da düzenlilik koşullarını denetlemez |
 | Donatıyı üç boyutlu gösterir; metrajı ve büküm listesini çıkarır | Perdede burulmayı ve çapraz donatılı bağ kirişini hesaplamaz |
-| Kiriş, döşeme, merdiven, balkon ve asmolende çatlama, sünme ve rötreyle sehimi, kirişte burulma donatısını hesaplar | Çatlak genişliğini hesaplamaz |
+| Kiriş, döşeme, merdiven, balkon ve asmolende çatlama, sünme ve rötreyle sehimi, kirişte burulma donatısını hesaplar | Radye ve bağ kirişinde sehim hesaplamaz |
+| Kiriş, döşeme, merdiven, balkon, asmolen ve istinat duvarında çatlak genişliğini hesaplar (TS 500 13.3, EN 1992-1-1 7.3.4) | Temel, radye, kazık başlığı, kolon ve perdede çatlak genişliği hesaplamaz; ACI genişliği sınırlamadığı için orada yalnız kestirim verir |
 | 12 metrelik çubukları en az fireyle böler, artıkları stoğa alır | ABD birimleri ve inç çubuk kullanmaz; ACI seçiliyken de SI birimleri ve metrik çaplar geçerlidir |
 | DXF çizim, Excel metraj ve yazdırılabilir hesap raporu verir | DWG, DXF ve PDF okumaz; DXF'i yalnız yazar |
 
@@ -56,14 +59,16 @@ Tam liste: [Kapsam dışında kalanlar](KULLANIM.md#kapsam-dışında-kalanlar).
 
 ## Hesaba ne kadar güvenilir?
 
-- **Yayımlanmış 64 çözümlü örnek** AzFire ile yeniden hesaplandı: TBDY ve TS 500 için 25, ACI 318 için 18, Eurocode için 21. 422 sonucun 369 tanesi kaynakla en çok %2 farkla aynı. Kalan 53 sonuçta fark var ve nedeni satırında yazıyor. Karşılaştırma programın **Yönetmelik** sayfasındadır; her açılışta yeniden hesaplanır.
+- **Yayımlanmış 76 çözümlü örnek** AzFire ile yeniden hesaplandı: TBDY ve TS 500 için 29, ACI 318 için 22, Eurocode için 25. 495 sonucun 438 tanesi kaynakla en çok %2 farkla aynı. Kalan 57 sonuçta fark var ve nedeni satırında yazıyor. Karşılaştırma programın **Yönetmelik** sayfasındadır; her açılışta yeniden hesaplanır.
 - **ACI ve Eurocode** örnekleri en çok kesit dayanımını, kesmeyi, zımbalamayı, sargıyı, burulmayı, sehimi ve deprem yükünü sınar; düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı. Bu iki seçenek TBDY kadar uzun denenmedi; ilk projelerinizde sonuçları kendi programınızla karşılaştırın.
 - **Yük birleşimleri** yönetmelik metnindeki katsayılarla kuruldu; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi.
 - **Merdiven, balkon, kısa konsol ve asmolen** üç yönetmelikte de yayımlanmış örneklerle karşılaştırıldı. Ucunda korkuluk yükü olan balkonun donatısını veren örnek bulunamadı; orada yalnız moment ve kesme karşılaştırıldı.
+- **Kiriş hattı** üç yönetmelikte altı yayımlanmış örnekle, **çatlak genişliği** beş örnekle karşılaştırıldı.
+- **Önerilen donatı** ayrı bir formülden çıkmaz; her deneme aynı denetimden geçer. Bulunan, denenen çap ve aralıklar içindeki en hafif sonuçtur.
 - **İstinat duvarı ve kazıklı temel** 11 yayımlanmış örnekle karşılaştırıldı. TS 500 kazık başlığı, TBDY istinat duvarının donatısı, ACI 318-19 kazık başlığı, ASCE 7 ve EN 1998-5 ile depremli konsol duvar için yayımlanmış örnek bulunamadı.
 - **T, I ve kutu perde:** taşıma gücü, bağımsız bir lif çözümüyle karşılaştırılır.
 - **Altı katlı bir bina** (99 eleman) deprem yükünden kesim planına kadar girildi. Kaynak bir ODTÜ yüksek lisans tezi; farklar ve kabuller [kılavuzda](KULLANIM.md#doğrulama) yazılı.
-- **186 otomatik test** her değişiklikte çalışır.
+- **222 otomatik test** her değişiklikte çalışır.
 
 Bunlar programın hatasız olduğunu göstermez. Bağımsız bir kurum ya da meslek odası denetimi yapılmadı. Bir sonucu yanlış bulursanız [hesap hatası bildirin](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose).
 

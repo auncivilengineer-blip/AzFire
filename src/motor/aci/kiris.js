@@ -6,6 +6,7 @@ import { phiAci } from '../kesit.js';
 import { enAz, enCok, dayanim, sart, uyari, bilgi, eksik } from '../bicim.js';
 import { yuzTut, kolCubuk } from '../tutulma.js';
 import { kirisSehim, kirisEksik, kirisYeter } from '../sehim.js';
+import { kirisCatlak, kirisFs } from '../catlak.js';
 import { burulmaAci, burulmaEksik } from '../burulma.js';
 import { A, PHI_V, ozel, orta, vc, vs, vsMax, avMin, ldh, ldhD, ldc, asMin, catlakAra, malzemeSat, catKat, ktrSat } from './ortak.js';
 
@@ -62,8 +63,8 @@ export function denetle(g, ayar, u) {
   const net = Math.min(o.al.ara, o.sl.ara, o.sg.ara);
   if (isFinite(net)) L.push(enAz(A + '25.2.1', 'Çubuk net aralığı', net, o.al.net, 'mm', { hesap: 'max(db; 4/3·dagg; 25 mm)' }));
   for (const [ad, x, c] of [[', alt donatı', o.al, n0(g.ca)], [', sol üst donatı', o.sl, sUst], [', sağ üst donatı', o.sg, dUst]]) ktrSat(L, m, A + '9.7.1.4', ad, c, (+g.kol || 2) * alan(ce), so * 10, Math.max(1, x.ana.length + x.r1.length));
-  const merkez = x => enBuyukAra([...x.ana, ...x.r1]) * 10, enM = Math.max(merkez(o.al), merkez(o.sl), merkez(o.sg));
-  L.push(enCok(A + '24.3.2', 'Çekme donatısı aralığı (çatlak)', enM, catlakAra(m, (pp + ce / 10) * 10), 'mm', { hesap: 'min(380·280/fs − 2,5cc; 300·280/fs), fs = 2/3·fy' }));
+  const fs_ = kirisFs(g, ayar, u, K), merkez = x => enBuyukAra([...x.ana, ...x.r1]) * 10, enM = Math.max(merkez(o.al), merkez(o.sl), merkez(o.sg));
+  L.push(enCok(A + '24.3.2', 'Çekme donatısı aralığı (çatlak)', enM, catlakAra(m, (pp + ce / 10) * 10, fs_ || undefined), 'mm', { hesap: `min(380·280/fs − 2,5cc; 300·280/fs), fs = ${fs_ ? tr(fs_, 0) + ' MPa, katsayısız yüklerden (en çok 2/3·fy)' : '2/3·fy'}` }));
   L.push(enAz(A + '20.5.1.3.1', 'Net beton örtüsü', pp * 10, 40, 'mm', { not: 'İç ortam; hava koşullarına açıkta No. 19 ve üstü çubukta 50 mm' }));
   /* Enine donatı */
   const caps = [g.ca, g.cu, ...(n0(g.nis) + n0(g.nid) ? [g.ci] : []), ...(n0(g.nia) ? [g.cia] : [])].map(n0), fmin = Math.min(...caps), e1 = A + (S ? '18.6.4.4' : I ? '18.4.2.4' : '9.7.6.2.2');
@@ -104,6 +105,6 @@ export function denetle(g, ayar, u) {
   const seh = o.solK && o.sagK ? 16 : o.solK || o.sagK ? 18.5 : 21, kf = 0.4 + m.fyk / 700, hm = o.l / seh * kf;
   const sS_ = kirisSehim(g, ayar, u, K), ince = h < hm - 1e-6, gerek = ince || g.kirik;
   if (!gerek) L.push(kirisYeter(A + '9.3.1.1', `h ≥ ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm`, sS_));
-  if (sS_) L.push(...sS_.satir); else if (gerek) L.push(kirisEksik(A + '24.2', ince ? `h < ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm` : ''));
+  L.push(...kirisCatlak(g, ayar, u, K)); if (sS_) L.push(...sS_.satir); else if (gerek) L.push(kirisEksik(A + '24.2', ince ? `h < ℓ/${tr(seh, 1)}·(0,4 + fy/700) = ${tr(hm, 0)} cm` : ''));
   return { liste: L, kapasite: { ...K, Ve, tablaB: o.bT } };
 }

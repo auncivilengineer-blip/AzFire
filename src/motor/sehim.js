@@ -14,7 +14,7 @@ export function kesitI({ b, bw = b, hf = 0, h, d, As, d2 = 0, As2 = 0 }, n) {
   const S = x => { const t = Math.min(x, hf || x), by = hf ? b * t * (x - t / 2) + bw * Math.max(0, x - hf) ** 2 / 2 : b * x * x / 2; return by + (x > d2 ? (n - 1) * As2 * (x - d2) : 0) - n * As * (d - x); };
   let a = 0, c = d; for (let i = 0; i < 60; i++) { const x = (a + c) / 2; S(x) > 0 ? c = x : a = x; } const x = (a + c) / 2, t = Math.min(x, hf || x);
   const Icr = (hf ? b * t ** 3 / 12 + b * t * (x - t / 2) ** 2 + bw * Math.max(0, x - hf) ** 3 / 3 : b * x ** 3 / 3) + (x > d2 ? (n - 1) * As2 * (x - d2) ** 2 : 0) + n * As * (d - x) ** 2;
-  return { Ic, yt: h - ys, x, Icr: Math.min(Icr, Ic) };
+  return { Ic, yt: h - ys, x, Icr: Math.min(Icr, Ic), Ikes: Icr }; // Ikes: sınırlanmamış; sünmeli n ile brüt ataleti aşabilir
 }
 /* Donatı dahil çatlamamış kesit (yalnız Eurocode) */
 function kesit1({ b, bw = b, hf = 0, h, d, As, d2 = 0, As2 = 0 }, n) {
@@ -41,12 +41,12 @@ export function sehimHesap(ayar, s) {
     return { kk, Ic: k0.Ic, Icr: k0.Icr, Mcr, M: s.etki(1, 1).M, Ie: Ie(1, 1), dG, dQ: dT - dG, dT, dS, lam, dU: lam * dS, son: lam * dS + Math.max(0, dT - dS) };
   }
   // Eurocode: yarı kalıcı yük (G + ψ2·Q), etkili elastisite modülü; rötre eğriliği ayrıca
-  const Ee = m.Ec / (1 + s.fi), n = m.Es / Ee, k1 = kesit1(s.m, n), k0 = kesitI(s.m, n), e = s.etki(1, kq), f = cekme(m), ka = kesitI(s.m, m.Es / m.Ec), Mcr = f * ka.Ic / ka.yt / 1e6;
-  const z = Math.abs(e.M) > Mcr ? 1 - 0.5 * (Mcr / e.M) ** 2 : 0, b1 = s.sehimI(Ee * k1.I, 1, kq), b2 = s.sehimI(Ee * k0.Icr, 1, kq), S2 = s.m.As * (s.m.d - k0.x) - (s.m.As2 || 0) * (k0.x - (s.m.d2 || 0));
-  const r1 = s.ecs / 1e3 * n * k1.S / k1.I, r2 = s.ecs / 1e3 * n * S2 / k0.Icr, dr = Math.max(0, (z * r2 + (1 - z) * r1) * L * L * s.kr), dy = z * b2 + (1 - z) * b1;
+  const Ee = m.Ec / (1 + s.fi), n = m.Es / Ee, k1 = kesit1(s.m, n), k0 = kesitI(s.m, n), Icr = k0.Ikes, e = s.etki(1, kq), f = cekme(m), ka = kesitI(s.m, m.Es / m.Ec), Mcr = f * ka.Ic / ka.yt / 1e6;
+  const z = Math.abs(e.M) > Mcr ? 1 - 0.5 * (Mcr / e.M) ** 2 : 0, b1 = s.sehimI(Ee * k1.I, 1, kq), b2 = s.sehimI(Ee * Icr, 1, kq), S2 = s.m.As * (s.m.d - k0.x) - (s.m.As2 || 0) * (k0.x - (s.m.d2 || 0));
+  const r1 = s.ecs / 1e3 * n * k1.S / k1.I, r2 = s.ecs / 1e3 * n * S2 / Icr, dr = Math.max(0, (z * r2 + (1 - z) * r1) * L * L * s.kr), dy = z * b2 + (1 - z) * b1;
   // Bölme duvarları yapılırken: öz ağırlık ve kaplamanın ani sehimi düşülür
   const za = Math.abs(s.etki(1, 0).M) > Mcr ? 1 - (Mcr / s.etki(1, 0).M) ** 2 : 0, dG = za * s.sehimI(m.Ec * ka.Icr, 1, 0) + (1 - za) * s.sehimI(m.Ec * ka.Ic, 1, 0);
-  return { kk, Ic: k1.I, Icr: k0.Icr, Mcr, M: e.M, z, dy, dr, dT: dy + dr, dG, son: Math.max(0, dy + dr - dG), Ee };
+  return { kk, Ic: k1.I, Icr, Mcr, M: e.M, z, dy, dr, dT: dy + dr, dG, son: Math.max(0, dy + dr - dG), Ee };
 }
 const i4 = x => tr(x / 1e4, 0) + ' cm⁴';
 /* Denetim satırları */
@@ -62,12 +62,18 @@ export function sehimSatir(ayar, r, { L, kirik, kq, not }) {
 }
 
 /* Kiriş: hizmet momentleri açıklık ortasında MA, mesnetlerde ortalama Mm (üst lif çekme +). δ = 5ℓ²/(48EI)·(MA − 0,2·Mm) */
-export function kirisSehim(g, ayar, u, K) {
-  const o = u.ozet, kk = kod(ayar), M = { G: n0(g.MgA), Q: n0(g.MqA), GM: n0(g.MgM), QM: n0(g.MqM) }, L = o.l * 10, w = [n0(g.sg), n0(g.sq)]; let not = '';
-  const uc = [o.solB ? 0 : o.solK ? 1 / 16 : 1 / 11, o.sagB ? 0 : o.sagK ? 1 / 16 : 1 / 11];
-  if (!(M.G > 0)) {
-    if (!(w[0] > 0)) return null; const a = (uc[0] + uc[1]) / 2, l2 = (o.l / 100) ** 2; M.G = w[0] * l2 * (1 / 8 - a); M.Q = w[1] * l2 * (1 / 8 - a); M.GM = w[0] * l2 * a; M.QM = w[1] * l2 * a; not = `Momentler yaklaşık: mesnette ${uc.map(x => x ? 'wℓ²/' + tr(1 / x, 0) : '0').join(' ve ')}, açıklıkta wℓ²/8 − ortalaması`;
+export function kirisHizmet(g, o) {
+  const M = { G: n0(g.MgA), Q: n0(g.MqA), GM: n0(g.MgM), QM: n0(g.MqM) }, w = [n0(g.sg), n0(g.sq)], dolu = v => v !== '' && v != null && isFinite(+v); let not = '';
+  const uc = [o.solB ? 0 : o.solK ? 1 / 16 : 1 / 11, o.sagB ? 0 : o.sagK ? 1 / 16 : 1 / 11], l2 = (o.l / 100) ** 2;
+  const yak = !(M.G > 0); if (yak) {
+    if (!(w[0] > 0)) return null; const a = (uc[0] + uc[1]) / 2; M.G = w[0] * l2 * (1 / 8 - a); M.Q = w[1] * l2 * (1 / 8 - a); M.GM = w[0] * l2 * a; M.QM = w[1] * l2 * a; not = `Momentler yaklaşık: mesnette ${uc.map(x => x ? 'wℓ²/' + tr(1 / x, 0) : '0').join(' ve ')}, açıklıkta wℓ²/8 − ortalaması`;
   }
+  // Mesnetlerin kendi momentleri (çatlak için): girilmemişse yükten ya da iki mesnedin ortalaması
+  const ucM = [1, 2].map(i => { const a = g['Mg' + i], b = g['Mq' + i]; return dolu(a) || dolu(b) ? { G: n0(a), Q: n0(b) } : yak ? { G: w[0] * l2 * uc[i - 1], Q: w[1] * l2 * uc[i - 1], not } : { G: M.GM, Q: M.QM, not: 'İki mesnedin ortalama momentiyle' }; });
+  return { M, uc: ucM, not };
+}
+export function kirisSehim(g, ayar, u, K) {
+  const o = u.ozet, kk = kod(ayar), L = o.l * 10, H = kirisHizmet(g, o); if (!H) return null; const { M, not } = H;
   const bw = n0(g.bw) * 10, h = n0(g.h) * 10, hf = g.tabla === 'yok' ? 0 : n0(g.hf) * 10, dU = h - K.acN.d, dA = h - K.acP.d;
   const mes = (x, B) => B ? null : { b: bw, h, d: x.d, As: x.As, d2: dA, As2: x.Asb }, uck = [mes(K.solN, o.solB), mes(K.sagN, o.sagB)].filter(Boolean);
   const kq = g.kq === '' || g.kq == null ? 0.3 : Math.min(1, Math.max(0, n0(g.kq))), ns = [o.solB ? 0 : o.solK ? 0 : 1, o.sagB ? 0 : o.sagK ? 0 : 1].reduce((a, b) => a + b, 0);
@@ -76,7 +82,7 @@ export function kirisSehim(g, ayar, u, K) {
   const r = sehimHesap(ayar, s); return { r, satir: sehimSatir(ayar, r, { L: kk === 'tr' ? o.ln * 10 : L, kirik: !!g.kirik, kq, not }) };
 }
 export const kirisYeter = (madde, kosul, var_, ek) => var_ ? bilgi(madde, 'Sehim', `${kosul}: hesap zorunlu değil, yük girildiği için yapıldı`, ek) : sart(madde, 'Sehim', true, `${kosul}, sehim hesabı gerekmez`, ek);
-export const kirisEksik = (madde, neden, ek) => eksik(madde, 'Sehim', `${neden ? neden + '; ' : ''}sehim hesabı gerekiyor: “Sehim” bölümüne katsayısız yükleri girin`, ek);
+export const kirisEksik = (madde, neden, ek) => eksik(madde, 'Sehim', `${neden ? neden + '; ' : ''}sehim hesabı gerekiyor: “Sehim ve çatlak” bölümüne katsayısız yükleri girin`, ek);
 
 /* Plak sehim katsayısı: δ = C·w·ℓkısa⁴/D. Ritz çözümü, her doğrultuda üç terim: aynı mesnetli kirişin sehim eğrisi × {1, t, t²}, t = x − ½.
    uç: 1 ankastre, 0 mafsallı; oran = ℓuzun/ℓkısa */

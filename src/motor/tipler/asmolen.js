@@ -10,12 +10,13 @@ import { kenet } from '../malzeme.js';
 import { kod } from '../kural.js';
 import { serit, tasarim, kqOku, YUK, qEksik } from '../serit.js';
 import { sehimHesap, sehimSatir } from '../sehim.js';
+import { catlakSatir, muafTr, ortamAlan } from '../catlak.js';
 import { phiAci } from '../kesit.js';
 import { A, PHI_V, vc, vs, vsMax, avMin, asMin as asMinAci } from '../aci/ortak.js';
 import { E2, E8, asMin as asMinEc, vrdc, vrd, roWmin, sinirLd, cnom, netAra } from '../ec/ortak.js';
 
 export const varsayilan = {
-  ln: 500, nd: 6, e0: 40, bw: 12, h: 32, hf: 7, bk: 60, pp: 2, sol: 'kenar', sag: 'surekli', dol: 'blok', gam: 6, g: 2.5, q: 2, kq: '', kirik: false, fi: '', ecs: '',
+  ln: 500, nd: 6, e0: 40, bw: 12, h: 32, hf: 7, bk: 60, pp: 2, sol: 'kenar', sag: 'surekli', dol: 'blok', gam: 6, g: 2.5, q: 2, kq: '', kirik: false, ort: 'ic', fi: '', ecs: '',
   na: 2, ca: 14, nu: 2, cu: 14, et: true, ce: 8, se: 20, ch: 8, sh: 20, ne: ''
 };
 const KEN = [['surekli', 'Sürekli, üst donatısı burada'], ['komsu', 'Sürekli, komşu döşemede sayıldı'], ['kenar', 'Süreksiz (dış kenar)']];
@@ -28,7 +29,7 @@ export const alanlar = [
   ['Yükler', [
     { k: 'dol', ad: 'Dişlerin arası', t: 'secim', s: [['blok', 'Kalıcı dolgu bloğu'], ['yok', 'Boş, kalıp sökülüyor']], uzun: true }, { k: 'gam', ad: 'Blok birim ağırlığı', b: 'kN/m³', ip: 'Üreticinin değeri; köpük blokta 0 yazılabilir', kosul: g => g.dol !== 'yok' },
     { k: 'g', ad: 'Kaplama, sıva, bölme', b: 'kN/m²', ip: 'Tabla, diş ve blok ağırlığı ayrıca eklenir' }, { k: 'q', ad: 'Hareketli yük', b: 'kN/m²' },
-    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }
+    { k: 'kq', ad: 'Hareketli yükün sürekli bölümü', b: '', yer: '0,3', ip: 'Sehim hesabında kullanılır' }, { k: 'kirik', ad: 'Sehimden zarar görecek bölme duvarı taşıyor', t: 'anahtar', uzun: true }, ortamAlan
   ]],
   ['Her dişte boyuna donatı', [{ k: 'na', ad: 'Alt çubuk', b: ADET }, { k: 'ca', ad: 'Alt çap', t: 'cap' }, { k: 'nu', ad: 'Mesnette üst çubuk', b: ADET }, { k: 'cu', ad: 'Üst çap', t: 'cap' }]],
   ['Etriye', [{ k: 'et', ad: 'Dişlerde etriye var', t: 'anahtar', uzun: true }, { k: 'ce', ad: 'Çap', t: 'cap', ince: true, kosul: g => g.et }, { k: 'se', ad: 'Aralık', b: 'cm', kosul: g => g.et }]],
@@ -194,8 +195,11 @@ export function denetle(g, ayar, u) {
   else {
     const K = [1, 1.3, 1.5][E.n], kul = Math.min(1, E.ac / r1.Mr), ro = kul * As / (em * D), fl = em / bwm > 3 ? 0.8 : 1, le = E.L * 1e3, q = Math.min(99, sinirLd(m, K, ro, kul) * fl * (le > 7000 ? 7000 / le : 1)), od = le / D, eh = { hesap: `7.16: K = ${tr(K, 1)}, gereken ρ = %${tr(ro * 100, 2)}${fl < 1 ? '; b/bw > 3: 0,8' : ''}${le > 7000 ? '; ℓ > 7 m: 7/ℓ' : ''}` };
     if (od <= q) L.push(sart(E2 + '7.4.2', 'Sehim', true, `ℓ/d = ${tr(od, 1)} ≤ ${tr(q, 1)}, sehim hesabı gerekmez`, eh)); else L.push(bilgi(E2 + '7.4.2', 'Açıklık/faydalı yükseklik', `ℓ/d = ${tr(od, 1)} > ${tr(q, 1)}; sehim hesaplandı`, eh));
-    if (od > q || g.kirik) sh1(); S.catlak(h);
+    if (od > q || g.kirik) sh1();
   }
+  /* Çatlak: bir diş, tablalı kesit */
+  { const w = [E.G * E.W / E.p, E.Q * E.W / E.p], ort = g.ort || 'ic', kes = (n, c, dd, A1, T_) => ({ b: T_ ? em : bwm, bw: bwm, hf: T_ ? hf * 10 : 0, h: h * 10, d: dd, As: A1, cap: c, fi: c, ara: n > 1 ? (bwm - 20 * pp - 2 * ce - c) / (n - 1) : e * 10, cc: h * 10 - dd - c / 2 }), im = E.mes.reduce((a, x, i) => E.S[i] && (a < 0 || x > E.mes[a]) ? i : a, -1);
+    L.push(...catlakSatir(ayar, [{ ad: 'açıklık', s: kes(n0(g.na), ca, D, As, true), G: E.ac * w[0], Q: E.ac * w[1] }, ...(im >= 0 && Au ? [{ ad: 'mesnet', s: kes(n0(g.nu), cu, Du, Au, false), G: E.mes[im] * w[0], Q: E.mes[im] * w[1] }] : [])], { ort, kq: kqOku(g), fi: n0(g.fi) || 2.5, muaf: T ? muafTr(ort) : null })); }
   if (T && E.n && E.Q > 2 * E.G || C && E.Q > 3 * E.G) L.push(uyari(T ? 'TS 500 11.3.2' : A + '6.5.1', 'Katsayı yöntemi', T ? 'Hareketli yük kalıcı yükün 2 katını aşıyor; yaklaşık katsayılar geçerli değil' : 'Hareketli yük kalıcı yükün 3 katını aşıyor; yaklaşık katsayılar geçerli değil'));
   return { liste: L, kapasite: { ad: 'Dayanım, bir diş', genel: [{ tur: 'M', birim: 'kNm', satir: Mk }, { tur: 'V', birim: 'kN', satir: Vk }], bilgi: [['Mesnet kirişine gelen yük', `${tr(E.V[0] / E.W, 1)} ve ${tr(E.V[1] / E.W, 1)} kN/m`], ['Üst donatının mesnet yüzünden boyu', `${tr(o.uz[0], 0)} ve ${tr(o.uz[1], 0)} cm`], ['Enine diş', tr(o.ne, 0)]] } };
 }
