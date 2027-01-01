@@ -49,12 +49,12 @@ The **Design code** page in the program lists what is outside the scope for the 
 
 ## How far can you trust the results?
 
-- **ACI and Eurocode** have not been compared with a published worked example yet. 23 tests compare them with a separate section solver and hand-written formulas that do not use the program's own functions. These two options are newer than the Turkish one, so compare your first projects with your own software.
-- **TBDY and TS 500:** 13 published examples were recalculated. 55 of 63 results agree within 1.5%; the others differ in method, and the reason is written on the line.
+- **26 published worked examples** were recalculated with AzFire: 6 for ACI 318, 7 for Eurocode and 13 for TBDY and TS 500. 133 of 155 results match the source within 1.6%. The other 22 differ, and the reason is written on the line. The comparison is on the **Design code** page of the program and is recalculated every time you open it.
+- **ACI and Eurocode** examples mostly cover section strength, shear, punching, confinement and seismic load. No published example was found for joints, rafts and coupling beams. These two options are newer than the Turkish one, so compare your first projects with your own software.
 - **T, I and box walls:** the axial-moment strength is compared with an independent fiber solution.
-- **101 automated tests** run on every change.
+- **116 automated tests** run on every change.
 
-None of this proves that the program is free of errors. It has not been reviewed by an independent body. Published worked examples for ACI or Eurocode are the most useful contribution you can make.
+None of this proves that the program is free of errors. It has not been reviewed by an independent body. Published worked examples for ACI or Eurocode joints, rafts and coupling beams are the most useful contribution you can make.
 
 ## Build from source
 

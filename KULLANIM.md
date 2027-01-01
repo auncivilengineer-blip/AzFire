@@ -121,9 +121,15 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 13 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 26 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
-Bu örnekler TBDY ve TS 500 içindir. **ACI ve Eurocode denetimleri henüz yayımlanmış bir örnekle karşılaştırılmadı;** programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınandı (`test/aci.test.js`, `test/eurocode.test.js`). Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
+| Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
+|---|---|---|---|---|---|
+| TBDY 2018, TS 500 | 13 | 63 | 55 | %1,5 | 8 |
+| ACI 318-19 | 6 | 41 | 37 | %1,6 | 4 |
+| Eurocode 2 ve 8 | 7 | 51 | 41 | %1,0 | 10 |
+
+ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
 | Örnek | Kaynak |
 |---|---|
@@ -132,6 +138,21 @@ Bu örnekler TBDY ve TS 500 içindir. **ACI ve Eurocode denetimleri henüz yayı
 | Kolon, iki kiriş, perde, döşeme zımbalaması, radye | ideCAD yardım sayfaları |
 | Eşdeğer deprem yükü, tekil temel | yapidan.com |
 | Tekil temel | insapedia.com |
+| ACI 318: iki kolon, C ve I kesitli perde, kare temel | StructurePoint tasarım örnekleri: [tek eksenli kolon](https://structurepoint.org/publication/pdf/Interaction-Diagram-Tied-Reinforced-Concrete-Column-Design-Strength-ACI-318-19.pdf), [iki eksenli kolon](https://structurepoint.org/publication/pdf/Biaxial-Bending-Interaction-Diagrams-for-Square-Reinforced-Concrete-Column-Design-ACI-318-19.pdf), [C perde](https://structurepoint.org/publication/pdf/Biaxial-Bending-Interaction-Diagrams-for-C-Shaped-Concrete-Core-Wall-Design-ACI-318-19.pdf), [I perde](https://structurepoint.org/publication/pdf/DE-Special-Structural-Shear-Wall-Compressive-Stress-ACI-318-19-spColumn-v1010.pdf), [temel](https://structurepoint.org/publication/pdf/Reinforced-Concrete-Square-Spread-Footing-Analysis-Design-ACI318-14.pdf) |
+| ACI 318: bağlı perde | [CED Engineering](https://www.cedengineering.com/userfiles/S03-031%20-%20Design%20of%20RC%20Ductile%20Coupled%20Shear%20Wall%20System%20According%20to%20ACI%20318-19%20and%20ASCE-SEI%207-22%20Codes%20-%20US.pdf) |
+| Eurocode 8: deprem yükü, kiriş, kolon, perde, temel | [Avrupa Komisyonu JRC raporu EUR 25204](https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf) |
+| Eurocode 2: döşeme, kiriş, zımbalama, sehim | [Avrupa Komisyonu JRC raporu EUR 26566](https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf) |
+
+ACI ve Eurocode'da bilinmesi gereken farklar:
+
+- **Temelde tek yönlü kesme (ACI):** kaynak 318-14 kullanıyor ve φVc = 308 kip buluyor; 318-19 ile aynı temelin dayanımı 173 kip. Eski baskıyla boyutlanmış temeli yeniden denetleyin.
+- **Kesme üst sınırı (Eurocode):** rapor ν1 = 0,6 alıyor; AzFire 0,6·(1 − fck/250) ile C25'te %10 daha düşük buluyor.
+- **Zımbalama (Eurocode, temel):** rapor tek çevreye bakıyor; AzFire en elverişsiz çevreyi arıyor ve kullanım oranını %13 daha yüksek buluyor.
+- **Perde momenti (Eurocode):** AzFire, rapordan %3–5 daha düşük buluyor.
+- **Kolon C1 (Eurocode):** küçük eksenel kuvvette raporun 340,8 kNm değeri, yazdığı donatıyla elde edilemiyor; AzFire 270 kNm buluyor.
+- **Kolon B2 (Eurocode 2 raporu):** donatı tasarım abağından okunduğu için karşılaştırmaya alınmadı.
+
+Bu çalışma programda bir eksik de buldu: ACI'de Grade 550 etriye ve perde yatay donatısının dayanımı, özel deprem sistemlerinde ve sargıda da 420 MPa ile sınırlanıyordu; sonuç güvenli taraftaydı ama gereksiz donatı istiyordu. 3.1.0 sürümünde Tablo 20.2.2.4(a)'ya göre düzeltildi.
 
 ### Bütün bina denemesi
 

@@ -9,6 +9,8 @@ import { mrKolon } from './tipler/kolon.js';
 import { kapasite as kirisKap } from './tipler/kiris.js';
 import { depremYon } from './deprem.js';
 import { binaVeri } from './bina.js';
+import { ORNEK_ACI } from './ornekAci.js';
+import { ORNEK_EC } from './ornekEc.js';
 
 const TF = 9.80665; // 1 tf, kN
 const ayar = (beton, celik) => ({ ...VARSAYILAN, dts: '1', SDS: 1.27, zemin: 'ZC', beton, celik });
@@ -115,4 +117,5 @@ export const ORNEKLER = [
     }
   }
 ];
-export const ornekHesap = () => ORNEKLER.map(o => ({ ...o, satir: o.hesap().map(([ad, birim, az, ref, not]) => ({ ad, birim, az, ref, not, fark: (az / ref - 1) * 100 })) }));
+ORNEKLER.push(...ORNEK_ACI, ...ORNEK_EC);
+export const ornekHesap = () => ORNEKLER.map(o => ({ kod: 'tr', ...o, satir: o.hesap().map(([ad, birim, az, ref, not]) => ({ ad, birim, az, ref, not, fark: (az / ref - 1) * 100 })) }));

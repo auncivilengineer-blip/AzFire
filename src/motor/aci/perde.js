@@ -122,7 +122,7 @@ export function denetle(g, ayar, u, ctx) {
   const kesme = [];
   for (const q of yon) {
     const V = Vu(q), r = Hw / q.Lw; if (!(V > 0)) { L.push(eksik(A + (S ? '18.10.4.1' : '11.5.4.3'), 'Kesme dayanımı' + q.ad, 'Kesme kuvveti girilmedi; kesme denetlenmedi')); continue; }
-    const VnN = sig => q.P.reduce((t, k) => t + k.L * k.b * 100 * (alfaN(Hw / k.L, sig) * m.kfc + k.roY * m.fywk), 0) / 1e3, sg = y => S ? 0 : Math.min(0, y.N * 1e3 / D.Ac);
+    const VnN = sig => q.P.reduce((t, k) => t + k.L * k.b * 100 * (alfaN(Hw / k.L, sig) * m.kfc + k.roY * m.fywd), 0) / 1e3, sg = y => S ? 0 : Math.min(0, y.N * 1e3 / D.Ac);
     const ek = yk.reduce((p, y) => Math.abs(y['V' + q.e]) / VnN(sg(y)) > Math.abs(p['V' + q.e]) / VnN(sg(p)) ? y : p), sig = sg(ek), Vn = VnN(sig); // sıradan perdede çekme αc’yi düşürür: en elverişsiz birleşim
     let Ve = V, Vk = S ? V : Math.abs(ek['V' + q.e]), ac = `Vu = ${tr(Vk, 0)} kN${sig < 0 ? `; ${ek.ad}: net çekme, αc = 0,17(1 + 0,29·Nu/Ag) (11.5.4.4)` : ''}`, phi = PHI_V;
     if (S) {

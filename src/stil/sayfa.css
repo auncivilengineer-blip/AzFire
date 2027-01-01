@@ -42,7 +42,7 @@ td .ln { min-height: 26px; } @media (pointer: coarse) { .ln { min-height: 40px; 
 }
 
 /* Doğrulama: yayımlanmış örneklerle karşılaştırma */
-.dgr > p { max-width: 74ch; margin: 0 0 12px; }
+.dgr > p { max-width: 74ch; margin: 0 0 12px; } .dgr h3 { margin: 22px 0 8px; }
 .dgr details { border-top: 1px solid var(--cizgi); } .dgr summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; cursor: pointer; list-style: none; } .dgr summary::-webkit-details-marker { display: none; }
 .dgr summary .dna::before { content: '+'; display: inline-block; width: 18px; color: var(--soluk); } .dgr details[open] summary .dna::before { content: '–'; } .dgr summary .dna small { padding-left: 18px; }
 .dgr .dgf { color: var(--soluk); font-size: 14px; white-space: nowrap; } .dgr details > p, .dgr details > .kay { margin: 0 0 12px 18px; } .dgr td small { max-width: 52ch; }

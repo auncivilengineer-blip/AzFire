@@ -30,9 +30,11 @@ export const yukari = (x, adim) => Math.ceil(x / adim - 1e-9) * adim;
 
 /* m.sb: eşdeğer basınç bloğu gerilmesi (MPa), m.k1: blok derinliği / tarafsız eksen derinliği */
 function malzemeAci(ayar) {
-  const fck = (BETON_ACI[ayar.beton] || BETON_ACI.F28).fck, fy = (CELIK_ACI[ayar.celik] || CELIK_ACI.G420).fyk, k = Math.sqrt(fck);
+  // ozelMalzeme yalnız yayımlanmış örneklerde (psi'den çevrilmiş dayanımlar) kullanılır; arayüzde yoktur
+  const { fck, fyk: fy } = ayar.ozelMalzeme || { fck: (BETON_ACI[ayar.beton] || BETON_ACI.F28).fck, fyk: (CELIK_ACI[ayar.celik] || CELIK_ACI.G420).fyk }, k = Math.sqrt(fck);
   // 22.2.2.4, 19.2.2.1, 20.2.2. fcd ve fyd burada karakteristik (nominal) değerdir; dayanım katsayısı φ ayrıca uygulanır
-  return { kod: 'aci', beton: ayar.beton, celik: ayar.celik, fck, fcd: fck, kfc: k, fctk: 0.62 * k, fctd: 0.62 * k, Ec: 4700 * k, k1: Math.min(0.85, Math.max(0.65, 0.85 - 0.05 * (fck - 28) / 7)), sb: 0.85 * fck, gmc: 1, fyk: fy, fyd: fy, fywk: Math.min(fy, 420), fywd: Math.min(fy, 420), ety: fy / ES, ecu: 0.003, Es: ES };
+  // Tablo 20.2.2.4(a): fyt sınırı sargıda 550 (özel sistemde 690), kesmede 420; özel çerçevede 550, özel perdede 690 MPa. fywk sargıda, fywd kesmede kullanılır
+  return { kod: 'aci', beton: ayar.beton, celik: ayar.celik, fck, fcd: fck, kfc: k, fctk: 0.62 * k, fctd: 0.62 * k, Ec: 4700 * k, k1: Math.min(0.85, Math.max(0.65, 0.85 - 0.05 * (fck - 28) / 7)), sb: 0.85 * fck, gmc: 1, fyk: fy, fyd: fy, fywk: fy, fywd: !ayar.suneklik || ayar.suneklik === 'yuksek' ? fy : Math.min(fy, 420), ety: fy / ES, ecu: 0.003, Es: ES };
 }
 function malzemeEc(ayar) {
   const fck = (BETON_EC[ayar.beton] || BETON_EC.C30).fck, c = CELIK_EC[ayar.celik] || CELIK_EC.B500C, gmc = +ayar.gammaC || 1.5, acc = +ayar.alfacc || 1;

@@ -26,6 +26,7 @@ export const catlakAra = (m, cc) => { const fs = 2 / 3 * m.fyk; return Math.min(
 export function malzemeSat(L, m, ayar, cerceve = true) {
   L.push(enAz(A + '19.2.1.1', 'Beton dayanımı', m.fck, cerceve && ozel(ayar) ? 21 : 17, 'MPa'));
   if (cerceve && ozel(ayar)) L.push(bilgi(A + '20.2.2.5', 'Donatı çeliği', 'Özel çerçeve ve perdede ASTM A706 ya da eşdeğeri: gerçek akma fy + 125 MPa sınırını aşmaz, fu/fy ≥ 1,25'));
+  if (cerceve && m.fyk > 420) L.push(bilgi(A + '20.2.2.4', 'Enine donatının hesap dayanımı', `Sargıda fyt = ${m.fywk} MPa, kesmede fyt = ${m.fywd} MPa (Tablo 20.2.2.4(a))`));
 }
 // 18.7.5.4: sargı donatısı oranı, Ash/(s·bc). Pu kN, nl: tutulan boyuna çubuk sayısı
 export function sargiOran(m, Ag, Ach, Pu, nl, dai) {

@@ -66,6 +66,11 @@ test('özel perde 300×30: c, Mpr, Ωv·ωv ve φVn (18.10.3, 18.10.4, 18.10.6.2
   const r = sat(h, 'Kesme dayanımı'), Om = Math.max(1.5, Mp / 4000), w = 0.9 + 6 / 10; assert.ok(w <= 1.8); yakin(r.deger, Math.min(3, Om * w) * 480, 0.01, 'Ve');
   yakin(r.sinir, 0.75 * 9e5 * (0.17 * kfc + 2 * A(10) / (300 * 150) * fy) / 1e3, 0.001, 'φVn'); yakin(sat(h, 'Kesme üst sınırı').sinir, 0.75 * 0.66 * kfc * 9e5 / 1e3, 0.001, 'üst sınır');
 });
+test('Grade 550 enine donatı: özel perdede kesmede 550, orta ve sıradan sistemde 420, sargıda 550 (Tablo 20.2.2.4(a))', () => {
+  for (const [s, fk] of [['yuksek', 550], ['sinirli', 420], ['normal', 420]]) { const m = malzeme(ayar(s, { celik: 'G550' })); assert.deepEqual([m.fywk, m.fywd], [550, fk], s); }
+  const g = yeniG('perde', ayar('yuksek')), ro = 2 * A(+g.cy) / (300 * g.sy * 10), r = sat(dene('perde', 'yuksek', {}, { celik: 'G550' }), 'Kesme dayanımı'), ac = 0.17, fi = [0.75, 0.6].map(f => f * 9e5 * (ac * kfc + ro * 550) / 1e3);
+  assert.ok(fi.some(v => Math.abs(r.sinir / v - 1) < 0.002), `φVn ${r.sinir}, beklenen ${fi}`);
+});
 test('perde yer değiştirme kapasitesi (18.10.6.2 b iii) ve net çekmede αc (11.5.4.4)', () => {
   const y = (N, M, V, E = true) => ({ ad: 'E' + N, N, M, V, E }), h = dene('perde', 'yuksek', { Lw: 400, bw: 25, du: 1.5, yukler: [y(4200, 5000, 500), y(1800, 4700, 480)] }), r = sat(h, 'Yer değiştirme');
   const c = +sat(h, 'Özel uç bölgesi').aciklama?.match(/c = ([\d.]+)/)?.[1].replace('.', '') || 1041, Ve = 1500e3; yakin(r.deger, 4 - 4000 / 250 * c / 250 / 50 - Ve / (0.66 * kfc * 1e6), 0.005, 'δc/hwcs'); yakin(r.sinir, 2.25, 1e-6, 'sınır'); assert.equal(r.durum, 'uygunsuz');

@@ -56,11 +56,11 @@ Tam liste: [Kapsam dışında kalanlar](KULLANIM.md#kapsam-dışında-kalanlar).
 
 ## Hesaba ne kadar güvenilir?
 
-- **TBDY ve TS 500:** yayımlanmış 13 örnek AzFire ile yeniden hesaplandı. 63 sonucun 55 tanesi kaynakla en çok %1,5 farkla aynı; kalanlarda yöntem farkı var ve nedeni satırında yazıyor. Karşılaştırmayı programın **Yönetmelik** sayfasında görebilirsiniz; her açılışta yeniden hesaplanır.
-- **ACI ve Eurocode:** yayımlanmış bir örnekle karşılaştırılmadı. 23 test, programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle yapılır. Bu iki seçenek TBDY kadar uzun denenmedi; ilk projelerinizde sonuçları kendi programınızla karşılaştırın.
+- **Yayımlanmış 26 çözümlü örnek** AzFire ile yeniden hesaplandı: TBDY ve TS 500 için 13, ACI 318 için 6, Eurocode için 7. 155 sonucun 133 tanesi kaynakla en çok %1,6 farkla aynı. Kalan 22 sonuçta fark var ve nedeni satırında yazıyor. Karşılaştırma programın **Yönetmelik** sayfasındadır; her açılışta yeniden hesaplanır.
+- **ACI ve Eurocode** örnekleri en çok kesit dayanımını, kesmeyi, zımbalamayı, sargıyı ve deprem yükünü sınar; düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı. Bu iki seçenek TBDY kadar uzun denenmedi; ilk projelerinizde sonuçları kendi programınızla karşılaştırın.
 - **T, I ve kutu perde:** taşıma gücü, bağımsız bir lif çözümüyle karşılaştırılır.
 - **Altı katlı bir bina** (99 eleman) deprem yükünden kesim planına kadar girildi. Kaynak bir ODTÜ yüksek lisans tezi; farklar ve kabuller [kılavuzda](KULLANIM.md#doğrulama) yazılı.
-- **101 otomatik test** her değişiklikte çalışır.
+- **116 otomatik test** her değişiklikte çalışır.
 
 Bunlar programın hatasız olduğunu göstermez. Bağımsız bir kurum ya da meslek odası denetimi yapılmadı. Bir sonucu yanlış bulursanız [hesap hatası bildirin](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose).
 
@@ -70,7 +70,7 @@ Kod bilmeniz gerekmez: kaynağı belli bir çözümlü örnek göndermek de prog
 
 Sırada olabilecek işler:
 
-- ACI ve Eurocode için yayımlanmış çözümlü örnekler
+- ACI ve Eurocode için düğüm, radye ve bağ kirişi örnekleri
 - Eurocode ülke ekleri
 - A2, A3, B1 ve B3 düzensizlikleri
 - Merdiven ve konsol elemanları
