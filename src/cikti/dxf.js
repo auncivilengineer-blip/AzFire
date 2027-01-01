@@ -5,7 +5,7 @@ import { kesimBoyu, pozHesap, metraj, imza, SEKIL } from '../motor/cekirdek.js';
 import { TIP } from '../motor/eleman.js';
 import { etriyeYolu, cirozYolu, cemberYolu } from '../motor/yol.js';
 import { tr } from '../motor/bicim.js';
-import { dikKesen } from '../motor/yol.js';
+import { dikKesen, planTakim } from '../motor/yol.js';
 
 // Katman adı, renk (ACI), çizgi türü
 const KAT_EN = { BETON: 'CONCRETE', BETON_KOMSU: 'CONCRETE_ADJ', DON_BOYUNA: 'REBAR_LONG', DON_FILIZ: 'REBAR_DOWEL', DON_ILAVE: 'REBAR_EXTRA', DON_GOVDE: 'REBAR_SIDE', DON_ETRIYE: 'REBAR_TIE', DON_CIROZ: 'REBAR_CROSSTIE', DON_YATAY: 'REBAR_HORIZ', DON_MONTAJ: 'REBAR_HANGER', DON_KOMSU: 'REBAR_ADJ', DON_PLAN_HEPSI: 'REBAR_PLAN_ALL', YAZI: 'TEXT', OLCU: 'DIM', CIZELGE: 'TABLE', BASLIK: 'TITLE' };
@@ -67,7 +67,7 @@ function kesit(c, k, ayar) {
   if (k.ust) for (const s of [-1, 1]) c.cizgi(X(s * k.ust.b / 2), H, X(s * k.ust.b / 2), H + 34, 'komsu');
   if (k.yatayYol) for (const p of k.yatayYol.yol) c.yol(p.map(q => [X(q[0]), Y(q[1])]), 'yatay', { en: k.yatayYol.cap / 10 });
   if (k.yatay) for (const s of [1, -1]) c.yol([[X(-k.yatay.x), Y(s * k.yatay.y)], [X(k.yatay.x), Y(s * k.yatay.y)]], 'yatay', { en: k.yatay.cap / 10 });
-  if (k.hat) { const y = Y(k.hat.y), g = k.hat.gn || 0; c.yol([...(g ? [[X(-k.hat.x), y + g]] : []), [X(-k.hat.x), y], [X(k.hat.x), y], ...(g ? [[X(k.hat.x), y + g]] : [])], 'boyuna', { en: k.hat.cap / 10 }); }
+  for (const q of [k.hat, k.hat2]) if (q) { const y = Y(q.y), g = q.gn || 0; c.yol([...(g ? [[X(-q.x), y + g]] : []), [X(-q.x), y], [X(q.x), y], ...(g ? [[X(q.x), y + g]] : [])], 'boyuna', { en: q.cap / 10 }); }
   for (const e of k.etriye) c.yol((e.daire ? cemberYolu(e.daire, e.cap, ayar) : etriyeYolu(e.a, e.b, e.cap, ayar)).map(q => [X(q[0] + (e.x || 0)), Y(q[1] + (e.y || 0))]), 'etriye', { en: e.cap / 10 });
   for (const z of k.ciroz) { const L = Math.hypot(z.x2 - z.x1, z.y2 - z.y1), u = [(z.x2 - z.x1) / L, (z.y2 - z.y1) / L], m = [(z.x1 + z.x2) / 2, (z.y1 + z.y2) / 2]; c.yol(cirozYolu(L, z.cap, ayar).map(q => [X(m[0] + q[0] * u[0] - q[1] * u[1]), Y(m[1] + q[0] * u[1] + q[1] * u[0])]), 'ciroz', { en: z.cap / 10 }); }
   for (const b of k.cubuk) c.dolu(X(b.x), Y(b.y), b.cap / 10, b.rol);
@@ -82,15 +82,16 @@ function kesit(c, k, ayar) {
 
 /* Boykesit: x-z izdüşümü. Etriye ve çiroz bu yönde tek çizgidir. */
 function boykesit(c, u) {
-  const o = c.o, gv = u.govde.map(b => b.tip === 'silindir' ? [-b.r, b.z, 2 * b.r, b.dz, b.komsu] : [b.x, b.z, b.dx, b.dz, b.komsu, b.poly]), gor = new Set(), cz = [];
+  const o = c.o, gv = u.govde.map(b => b.tip === 'silindir' ? [(b.x || 0) - b.r, b.z, 2 * b.r, b.dz, b.komsu] : [b.x, b.z, b.dx, b.dz, b.komsu, b.poly]), gor = new Set(), cz = [];
   for (const t of u.takimlar) for (const q of t.yer) for (const p of t.varyant[q[3] || 0]) {
     const n = u.nokta && dikKesen(p, q); if (n) { const k = t.rol + n.map(v => Math.round(v * 2)).join(); if (!gor.has(k)) { gor.add(k); cz.push([[n], t]); } continue; }
     let l = ayrintili(p, q, 0, 2); const s = sinir([l]); if (['etriye', 'ciroz', 'yatay'].includes(t.rol)) { const x = (s[0] + s[2]) / 2, z = (s[1] + s[3]) / 2; if (s[3] - s[1] < 3) l = [[s[0], z], [s[2], z]]; else if (s[2] - s[0] < 3) l = [[x, s[1]], [x, s[3]]]; }
     l = l.filter((n, i) => !i || Math.hypot(n[0] - l[i - 1][0], n[1] - l[i - 1][1]) > .08); if (l.length < 2 || sinir([l])[2] - sinir([l])[0] + sinir([l])[3] - sinir([l])[1] < .6) continue;
     const k = t.rol + l.map(n => n.map(v => Math.round(v * 5)).join()).join(';'); if (!gor.has(k)) { gor.add(k); cz.push([l, t]); }
   }
-  const OL = u.olcu || [], ol = OL.length ? 12 : 0, S = sinir([...cz.map(x => x[0]), ...gv.map(g => [[g[0], g[1]], [g[0] + g[2], g[1] + g[3]]]), ...OL.map(q => [[q[0], q[1]], [q[2], q[3]]])]), dik = u.eksen === 'z', sol = ol, alt = (dik || !u.bolgeler.length ? 4 : 44) + ol; c.o = [o[0] - S[0] + sol, o[1] - S[1] + alt];
+  const OL = u.olcu || [], ol = OL.length ? 12 : 0, S = sinir([...cz.map(x => x[0]), ...gv.map(g => [[g[0], g[1]], [g[0] + g[2], g[1] + g[3]]]), ...OL.map(q => [[q[0], q[1]], [q[2], q[3]]]), ...(u.zemin || [])]), dik = u.eksen === 'z', sol = ol, alt = (dik || !u.bolgeler.length ? 4 : 44) + ol; c.o = [o[0] - S[0] + sol, o[1] - S[1] + alt];
   for (const g of gv) { const k = g[4] ? 'komsu' : 'beton'; if (g[5]) c.yol(g[5], k, { kapali: true }); else c.kutu(g[0], g[1], g[2], g[3], k); } for (const [l, t] of cz) if (l.length === 1) c.dolu(l[0][0], l[0][1], t.cap / 10, t.rol); else c.yol(l, t.hayalet ? 'hayalet' : t.rol);
+  for (const l of u.zemin || []) c.yol(l, 'hayalet');
   for (const [a, b, d, e, ters, t] of OL) { const dk = Math.abs(d - a) < .01; c.olcu(a, b, d, e, t || tr(dk ? Math.abs(e - b) : Math.abs(d - a), 1), 6, dk === !!ters ? 1 : -1); }
   const ce = u.takimlar.find(t => t.rol === 'etriye')?.cap, x = S[2] + 10; let en = 0;
   for (const b of u.bolgeler) { const t = `Ø${ce}/${tr(b.s, 1)}`, L = b.son - b.bas; if (dik) { c.olcu(x, b.bas, x, b.son, ''); if (L > 12) { const m = (b.bas + b.son) / 2, a = `${t}, ${tr(L, 1)} cm`, iki = L > 34; c.yazi(a, x + 8, m + (iki ? 2 : -3), 7); if (iki) c.yazi(b.ad, x + 8, m - 9, 5.5); en = Math.max(en, gen(a, 7), iki ? gen(b.ad, 5.5) : 0); } } else { const y = S[1] - 12; c.olcu(b.bas, y, b.son, y, ''); if (L > 20) { c.yazi(t, (b.bas + b.son) / 2, y - 11, 7, 'yazi', 1); c.yazi(tr(L, 1) + ' cm', (b.bas + b.son) / 2, y - 21, 5.5, 'olcu', 1); } } }
@@ -110,20 +111,21 @@ function acilim(c, u, et, B) {
       const l = p.map(n => [n[a] + q[a], n[y]]), k = [Math.min(...l.map(n => n[0])), Math.max(...l.map(n => n[0]))].map(v => Math.round(v * 2)).join(), s = m.get(k); if (s) s.n++; else m.set(k, { n: 1, l, t }); }
     gr.push(...m.values());
   }
-  let k = 0; c.o = [o[0] + B.ox, o[1] + B.oy]; const bas = dik ? 0 : -B.oy; let w = 0;
+  let k = 0; c.o = [o[0] + B.ox, o[1] + B.oy]; const bas = dik ? 0 : -B.oy, yan = u.acilim === 'yan'; let w = 0, sag = B.w - B.ox + 14;
   for (const { n, l, t } of gr) {
     const s = sinir([l]), e = s[3] - s[1], yz = `${et(t)} ${n}Ø${t.cap} L=${tr(kesimBoyu(t, c.ayar) / 10, 1)}`, h = 7;
-    if (dik) { const x = k + 12; c.yol(l.map(q => [x + q[1] - s[1], q[0]]), t.rol); c.yazi(yz, x - 3, Math.max((s[0] + s[2]) / 2, s[0] + gen(yz, h) / 2), h, 'yazi', 1, 90); k = x + e + 6; w = k; }
+    if (yan && e > s[2] - s[0]) { const x = sag + 12; c.yol(l.map(q => [x + q[0] - s[0], q[1]]), t.rol); c.yazi(yz, x + Math.min(l.at(-1)[0], l.at(-2)[0]) - s[0] - 3, Math.max((s[1] + s[3]) / 2, s[1] + gen(yz, h) / 2), h, 'yazi', 1, 90); sag = x + s[2] - s[0] + 8; }
+    else if (dik) { const x = k + 12; c.yol(l.map(q => [x + q[1] - s[1], q[0]]), t.rol); c.yazi(yz, x - 3, Math.max((s[0] + s[2]) / 2, s[0] + gen(yz, h) / 2), h, 'yazi', 1, 90); k = x + e + 6; w = k; }
     else { const y = bas - k - 14 - e; c.yol(l.map(q => [q[0], y + q[1] - s[1]]), t.rol); c.yazi(yz, (s[0] + s[2]) / 2, (t.a && /^(alt|bottom) /.test(t.ad) ? y : y + e) + 3, h, 'yazi', 1); k += 16 + e; w = k; }
   }
   c.o = o; return dik ? [w + 10, B.h] : [0, w + 8];
 }
 
 /* Plan: her takımdan bir çubuk yatırılmış ve poz yazılı, dağılım çizgisiyle; öteki çubuklar ayrı katmanda */
-function plan(c, u, et, kat) {
-  const p = u.plan, tm = p.temel, x0 = p.x0 ?? (tm && p.cx ? -p.Lx / 2 : 0), y0 = p.y0 ?? (tm && p.cy ? -p.Ly / 2 : 0), o = c.o, gv = u.govde.filter(b => b.tip !== 'silindir'), l = u.takimlar.filter(t => t.yer.length && !t.hayalet && !t.ornek && (kat === 'alt') === /^(alt|bottom) [xy]/.test(t.ad)); if (!l.length) return;
+function plan(c, u, et, kat, ad) {
+  const p = u.plan, tm = p.temel, x0 = p.x0 ?? (tm && p.cx ? -p.Lx / 2 : 0), y0 = p.y0 ?? (tm && p.cy ? -p.Ly / 2 : 0), o = c.o, gv = u.govde.filter(b => b.tip !== 'silindir'), l = planTakim(u, kat).filter(t => !t.hayalet && !t.ornek); if (!l.length) return;
   const G = sinir(gv.map(b => [[b.x, b.y], [b.x + b.dx, b.y + b.dy]])); c.o = [o[0] - G[0] + 26, o[1] - G[1] + 24]; const dolu = [], degen = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], H = 8;
-  gv.sort((a, b) => (a.komsu ? 1 : 0) - (b.komsu ? 1 : 0)).forEach(b => c.kutu(b.x, b.y, b.dx, b.dy, b.komsu ? 'komsu' : 'beton')); for (const q of p.hat || []) c.cizgi(...q, 'beton');
+  gv.sort((a, b) => (a.komsu ? 1 : 0) - (b.komsu ? 1 : 0)).forEach(b => c.kutu(b.x, b.y, b.dx, b.dy, b.komsu ? 'komsu' : 'beton')); for (const q of p.hat || []) c.cizgi(...q, 'beton'); for (const b of u.govde) if (b.tip === 'silindir' && b.x !== undefined) c.daire(b.x, b.y, b.r, 'beton');
   l.forEach((t, ti) => {
     const P = t.varyant[0][0], ex = Math.max(...P.map(q => q[0])) - Math.min(...P.map(q => q[0])), xy = ex > Math.max(...P.map(q => q[1])) - Math.min(...P.map(q => q[1])), al = /^(alt|bottom) /.test(t.ad), z = P.reduce((m, n) => al ? Math.min(m, n[2]) : Math.max(m, n[2]), P[0][2]), yon = (al ? 1 : -1) * (p.duz ? 0 : 1);
     for (const q of t.yer) c.yol(t.varyant[q[3] || 0][0].map(n => [n[0] + q[0], n[1] + q[1]]), 'hepsi');
@@ -135,7 +137,7 @@ function plan(c, u, et, kat) {
   });
   const zx = p.zx || [x0, x0 + p.Lx]; zx.slice(1).forEach((b, i) => c.olcu(zx[i], G[1] - 12, b, G[1] - 12, tr(b - zx[i], 1), 7, -1)); c.olcu(G[0] - 12, y0, G[0] - 12, y0 + p.Ly, tr(p.Ly, 1), 7, -1);
   const ust = Math.max(G[3], ...l.flatMap(t => t.yer.map(q => q[1] + Math.max(...t.varyant[q[3] || 0][0].map(n => n[1])))));
-  c.yazi(kat === 'alt' ? 'Alt donatı planı' : 'Üst donatı planı', G[0], ust + 8, 7, 'baslik'); c.o = o;
+  c.yazi(ad || (kat === 'alt' ? 'Alt donatı planı' : 'Üst donatı planı'), G[0], ust + 8, 7, 'baslik'); c.o = o;
 }
 
 /* Tablo: [baslik, en az genişlik, hiza]; satırda hücre yazı ya da çizen işlev. Sütun, en uzun yazısına göre genişler. (0,0) sol üst köşe */
@@ -147,12 +149,12 @@ function tablo(c, ad, sut, sat, sh = 13, h = 6) {
 }
 // Çubuğun kendi yolu, en geniş iki eksende, hücreye sığdırılmış
 const sekilCiz = (c, t) => (x, y, w, h) => {
-  const p = t.varyant[0][0], u = [0, 1, 2].map(i => [Math.max(...p.map(q => q[i])) - Math.min(...p.map(q => q[i])), i]).sort((a, b) => b[0] - a[0]), i = u[0][1], j = u[1][0] > .3 ? u[1][1] : -1, uz = !['ETR', 'CEMBER'].includes(t.sekil), s = sinir([p.map(q => [q[i], j < 0 ? 0 : q[j]])]), W = w - 12, H = h - 8, L = s[2] - s[0] || 1, B = s[3] - s[1], ox = uz ? W / L : Math.min(W / L, H / (B || 1)), oy = uz ? Math.min(H / (B || 1), Math.max(ox, .25)) : ox;
+  const p = t.sekil === 'SPIRAL' ? t.varyant[0][0].slice(0, 130) : t.varyant[0][0], u = [0, 1, 2].map(i => [Math.max(...p.map(q => q[i])) - Math.min(...p.map(q => q[i])), i]).sort((a, b) => b[0] - a[0]), i = u[0][1], j = u[1][0] > .3 ? u[1][1] : -1, uz = !['ETR', 'CEMBER'].includes(t.sekil), s = sinir([p.map(q => [q[i], j < 0 ? 0 : q[j]])]), W = w - 12, H = h - 8, L = s[2] - s[0] || 1, B = s[3] - s[1], ox = uz ? W / L : Math.min(W / L, H / (B || 1)), oy = uz ? Math.min(H / (B || 1), Math.max(ox, .25)) : ox;
   c.yol(p.map(q => [x + w / 2 + (q[i] - (s[0] + s[2]) / 2) * ox, y + h / 2 + (j < 0 ? 0 : q[j] - (s[1] + s[3]) / 2) * oy]), t.rol);
 };
 function pozTablo(c, P, el, u) {
   const ta = new Map(); for (const t of u.takimlar) if (!t.hayalet && !t.ornek && !ta.has(imza(t))) ta.set(imza(t), t); let kg = 0;
-  const sat = P.pozlar.filter(p => p.el === el.id && p.top > 0).map(p => { const h = pozHesap(p, P.ayar), t = ta.get(imza(p)); kg += h.netKg; const r = [p.poz, 'Ø' + p.cap, t ? sekilCiz(c, t) : '', SEKIL[p.sekil].olcu.map(k => tr(+p[k], 1)).join(' / '), tr(h.L / 10, 1), tr(p.adet, 0), tr(p.benzer, 0), tr(p.top, 0), tr(h.netKg, 1)]; r.sh = ['ETR', 'CEMBER'].includes(p.sekil) ? 26 : 17; return r; });
+  const sat = P.pozlar.filter(p => p.el === el.id && p.top > 0).map(p => { const h = pozHesap(p, P.ayar), t = ta.get(imza(p)); kg += h.netKg; const r = [p.poz, 'Ø' + p.cap, t ? sekilCiz(c, t) : '', SEKIL[p.sekil].olcu.map(k => tr(+p[k], 1)).join(' / '), tr(h.L / 10, 1), tr(p.adet, 0), tr(p.benzer, 0), tr(p.top, 0), tr(h.netKg, 1)]; r.sh = ['ETR', 'CEMBER', 'SPIRAL'].includes(p.sekil) ? 26 : 17; return r; });
   return tablo(c, 'Donatı çizelgesi (cm)', [['Poz', 26], ['Çap', 24], ['Şekil', 74, 1], ['Ölçü', 82], ['Kesim boyu', 54, 2], ['Adet', 32, 2], ['Eleman', 38, 2], ['Toplam', 42, 2], ['kg', 46, 2]], [...sat, ['', '', '', '', '', '', '', '', tr(kg, 1)]]);
 }
 
@@ -161,7 +163,7 @@ function eleman(c, P, el, h) {
   // Alt kenarlar y = 0'da; önce ölçmek için boş çizime, sonra yerine çizilir
   const olc = f => { const d = new Cizim(); d.ayar = c.ayar; f(d); return d.s.length ? [d.x0, d.y0, d.x1, d.y1] : null; }, par = [];
   let B; const boy = d => { B = boykesit(d, u); const e = d.o; d.o = u.eksen === 'z' ? [e[0] + B.w + 8 - B.ox, e[1]] : e; acilim(d, u, et, B); d.o = e; };
-  par.push(boy); if (u.plan) for (const k of ['alt', 'ust']) par.push(d => plan(d, u, et, k)); for (const k of u.kesitler) par.push(d => kesit(d, k, c.ayar)); par.push(d => pozTablo(d, P, el, u));
+  par.push(boy); if (u.plan) for (const k of ['alt', 'ust']) par.push(d => plan(d, u, et, k)); for (const y of u.yuzler || []) par.push(d => plan(d, y.u, et, 'ust', y.ad)); for (const k of u.kesitler) par.push(d => kesit(d, k, c.ayar)); par.push(d => pozTablo(d, P, el, u));
   let x = 0, en = 0; for (const f of par) { const b = olc(f); if (!b) continue; c.o = [o[0] + x - b[0], o[1] - 30 - b[3]]; f(c); x += b[2] - b[0] + 45; en = Math.max(en, b[3] - b[1]); }
   c.o = o; c.yazi(`${el.ad}  ${T.ad}, ${T.mod.etiket(el.g)}`, 0, 0, 12, 'baslik'); c.yazi(`${P.ayar.beton} / ${P.ayar.celik}, ${n} adet, net örtü ${tr(+el.g.pp || 0, 1)} cm`, 0, -13, 7); return en + 30;
 }

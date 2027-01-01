@@ -12,6 +12,9 @@ import { sehimHesap } from './sehim.js';
 import { mrPlak, asBul } from './tipler/plak.js';
 import { mrT } from './tipler/asmolen.js';
 import { olcut } from './tipler/merdiven.js';
+import { agirliklar, duvarDenge, govdeEtki, onEtki, arkaEtki, kAktif, tanB, tasimaKats, tasimaGucu } from './zemin.js';
+import { kazikYer, kazikYuk, kafes } from './kazik.js';
+import { zeminDirenci } from './tipler/kazikli.js';
 
 const EC2 = 'https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf', EC8 = 'https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf', K2 = 'JRC raporu EUR 26566, Eurocode 2', K8 = 'JRC raporu EUR 25204, Eurocode 8';
 const ECP = 'https://www.theconcreteinitiative.eu/images/ECP_Documents/Eurocode2_WorkedExamples.pdf', CC = 'https://www.concretecentre.com/TCC/media/TCCMediaLibrary/Events/Online%20course/CCIP_Worked_Examples_EC2.pdf';
@@ -141,6 +144,45 @@ export const ORNEK_EC = [
     id: 'ec2-disli-jrc', kod: 'ec', ad: 'Dolgu bloklu döşeme, iki açıklık', kaynak: K2, url: EC2,
     girdi: 'C25/30, B500C, h = 23, diş 12, aralık 50, tabla 5 cm; 1 m genişlik için', hesap() {
       const m = mal(); return [['Açıklık donatısı, 39,2 kNm', 'mm²/m', asBul(x => mrT(m, x, 1000, 240, 50, 197).Mr, 39.2), 472], ['VRd,c, mesnet', 'kN/m', vrdc(m, 240, 190, { Asl: 2 * (2 * al(10) + 2 * al(18)) }), 40.2]];
+    }
+  },
+  {
+    id: 'ec7-istinat-jrc', kod: 'ec', ad: 'Konsol istinat duvarı, 6 m, eğimli dolgu, DA1', kaynak: 'JRC raporu EUR 26227, Eurocode 7', url: 'https://publications.jrc.ec.europa.eu/repository/bitstream/JRC85029/lbna26227enn.pdf',
+    girdi: 'H = 6 m, β = 20°, γ = 19 kN/m³, φ′ = 32,5°, q = 5 kPa; temel 3,90 × 0,80 m', hesap() {
+      const w = { Hs: 6, tu: 0.7, ta: 0.7, h: 0.8, on: 0.95, arka: 2.25, yuz: 'on', gc: 25, gz: 19, beta: 20, q: 5, Df: 0, gb: 19 }, a = agirliklar(w), f2 = tanB(32.5, 1.25), D = (phi, b) => duvarDenge(w, a, { phi, del: 20 }, b), r1 = D(32.5, { G: 1.35, H: 1.35, Q: 1.5 }), r2 = D(f2, { Q: 1.3 }), t1 = tasimaKats(32.5), t2 = tasimaKats(f2), z = (phi, B, V, H) => { const k = tasimaGucu({ phi, q: 19 * 0.8, gam: 19, B, V, H }); return { ...k, R: k.qk * B }; }, z1 = z(32.5, 2.05, 716.9, 274.6), z2 = z(f2, 2.63, 557, 274.7);
+      const n = 'Kaynağın yuvarladığı eğim katsayıları küçük bir farkı büyütüyor; AzFire ara değerleri yuvarlamaz';
+      return [['Ağırlık', 'kN/m', a.W, 457], ['Kaβ, DA1-1', '', r1.K, 0.365], ['Kaβ, DA1-2', '', r2.K, 0.486], ['İtki, DA1-1', 'kN/m', r1.ps + r1.pq, 292.2], ['İtki, DA1-2', 'kN/m', r2.ps + r2.pq, 292.3], ['HEd, DA1-1', 'kN/m', r1.V, 274.6], ['NEd, DA1-1', 'kN/m', r1.N, 716.9], ['HEd, DA1-2', 'kN/m', r2.V, 274.7], ['NEd, DA1-2', 'kN/m', r2.N, 557], ['Bileşkenin ön uca uzaklığı, DA1-2', 'm', r2.x, 1.31], ['Nq, DA1-1', '', t1.Nq, 24.6], ['Nγ, DA1-1', '', t1.Ng, 30.1], ['Nq, DA1-2', '', t2.Nq, 13.2], ['Nγ, DA1-2', '', t2.Ng, 12.4],
+        ['Taşıma gücü, DA1-1, B′ = 2,05 m', 'kN/m', z1.R, 574], ['Taşıma gücü, DA1-2, B′ = 2,63 m', 'kN/m', z2.R, 242]];
+    }
+  },
+  {
+    id: 'ec-istinat-donati', kod: 'ec', ad: 'Konsol istinat duvarı, 5,1 m, donatı hesabı', kaynak: 'LEMARG Engineering, proje hesabı (İngiltere)', url: 'https://mycivillinks.com/wp-content/uploads/2022/10/Structural-Design-of-Cantilever-Retaining-Wall-to-Eurocode-1.pdf',
+    girdi: 'C30/37, fyk = 500 MPa; gövde 5,1 m × 30 cm, temel 3,00 × 0,40 m; γ = 17 kN/m³, φ′ = 36°, δ = 18°, ek yük 1 + 10 kPa', hesap() {
+      const w = { Hs: 5.1, tu: 0.3, ta: 0.3, h: 0.4, on: 0.95, arka: 1.75, yuz: 'on', gc: 25, gz: 17, beta: 0, q: 10, Df: 0, gb: 20 }, a = agirliklar(w), c = x => Math.cos(x * Math.PI / 180), K1 = kAktif(36, { del: 18 }), d2 = tanB(18, 1.25), K2 = kAktif(tanB(36, 1.25), { del: d2 });
+      const r1 = duvarDenge(w, a, { K: K1 * c(18), del: 0 }, { G: 1.35, H: 1.35, Q: 1.635, q: 1.635 }), r2 = duvarDenge(w, a, { K: K2 * c(d2), del: 0 }, { G: 1, H: 1, Q: 1.4, q: 1.4 }), m = malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C' }), As = (M, d) => asBul(x => mrPlak(m, x, 1000, d).Mr, M);
+      const n = 'Kaynak moment kolunu 0,95d ile sınırlıyor; AzFire basınç bloğundan hesaplıyor';
+      return [['Ka, DA1-1', '', K1, 0.236], ['Ka, DA1-2', '', K2, 0.3], ['Yatay kuvvet, DA1-1', 'kN/m', r1.V, 98.2], ['Yatay kuvvet, DA1-2', 'kN/m', r2.V, 97], ['Düşey kuvvet, DA1-1', 'kN/m', r1.N, 325.6], ['Bileşkenin ön uca uzaklığı, DA1-1', 'm', r1.x, 1.28], ['Bileşkenin ön uca uzaklığı, DA1-2', 'm', r2.x, 1.081], ['Gövde momenti', 'kNm/m', govdeEtki(w, r2, 5.1).M, 162], ['Gövde kesmesi', 'kN/m', govdeEtki(w, r1, 5.1).V, 85.8], ['Ön ampatman momenti', 'kNm/m', onEtki(w, r1).M, 59.9], ['Arka ampatman momenti', 'kNm/m', arkaEtki(w, a, r2).M, 108.7],
+        ['Gövde donatısı', 'mm²/m', As(162, 242), 1691], ['Ön ampatman donatısı', 'mm²/m', As(59.9, 317), 457, n], ['Arka ampatman donatısı', 'mm²/m', As(108.7, 342), 769, n]];
+    }
+  },
+  {
+    id: 'ec7-kazik-jrc', kod: 'ec', ad: 'Çakma kazık taşıma gücü, 0,45 m', kaynak: 'JRC raporu EUR 26227, Eurocode 7, Ek A.8.2', url: 'https://publications.jrc.ec.europa.eu/repository/bitstream/JRC85029/lbna26227enn.pdf',
+    girdi: 'Gk = 600, Qk = 300 kN; qb = 2430 kPa, qs = 108 kPa, üstteki 3 m sayılmadı; model katsayısı 1,75', hesap() {
+      const R = (yak, kg, Ls) => zeminDirenci({ yak, ksi: 1.75, yap: 'cakma', zemin: [{ t: 3, qs: 0 }, { t: 40, qs: 108 }], qb: 2430 }, { yonetmelik: 'ec', ...KOD_AYAR.ec }, { D: 0.45, L: 3 + Ls, n: 1 }), Rd = (yak, kg, Ls) => R(yak, kg, Ls).al(kg).tek, boy = (yak, kg, F) => (F - Rd(yak, kg, 0)) / (Rd(yak, kg, 1) - Rd(yak, kg, 0)), t = R('da1', 1, 1);
+      return [['Uç direnci Rb;k', 'kN', t.Qb, 386], ['Çevre sürtünmesi, 1 m için', 'kN/m', t.Qs, 153], ['Rd, DA1-1, 11,9 m', 'kN', Rd('da1', 1.35, 11.9), 1261], ['Gereken boy, DA1-1', 'm', boy('da1', 1.35, 1260), 11.9], ['Gereken boy, DA1-2', 'm', boy('da1', 1, 990), 12.2], ['Gereken boy, DA2', 'm', boy('da2', 1.35, 1260), 13.3]];
+    }
+  },
+  {
+    id: 'ec-kazik-iki', kod: 'ec', ad: 'İki kazıklı başlık, çubuk–bağ modeli', kaynak: 'The Concrete Centre, Eurocode 2 Webinar, Lecture 4', url: 'https://www.concretecentre.com/TCC/media/TCCMediaLibrary/PDF%20attachments/Lecture-4-Analysis-cg-12-Oct-2017.pdf',
+    girdi: 'C30/37, αcc = 0,85; N = 2500 kN; kolon 500 × 500, kazık çapı 600, aralık 1800; başlık 2700 × 900 × 1400, d = 1300 mm', hesap() {
+      const m = malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C', alfacc: 0.85 }), y = kazikYer({ nx: 2, ny: 1, sx: 1.8, sy: 0 }), k = kazikYuk(y, 2500), f = kafes(y, k.R, 1.3), n = (1 - m.fck / 250) * m.fcd;
+      return [['Çubuğun düşeyle açısı', '°', 90 - f.aci, 34.7], ['Basınç çubuğu', 'kN', f.cubuk, 1520], ['Çekme bağı', 'kN', f.Tx, 866], ['Bağ donatısı', 'mm²', f.Tx * 1e3 / m.fyd, 1991], ['Kolon altında düğüm gerilmesi', 'MPa', 2500 / 0.25 / 1e3, 10], ['Düğüm sınırı, k1 = 1,0', 'MPa', n, 15], ['Kazık üstünde düğüm gerilmesi', 'MPa', 1250 / al(600) * 1e3, 4.4], ['Düğüm sınırı, k2 = 0,85', 'MPa', 0.85 * n, 12.7], ['Kiriş gibi, donatı', 'mm²', asBul(x => mrPlak(m, x, 900, 1300).Mr, 1125), 2036]];
+    }
+  },
+  {
+    id: 'ec-kazik-dort', kod: 'ec', ad: 'Dört kazıklı başlık, momentli; çekme alan kazık', kaynak: 'European Concrete Platform, Eurocode 2 Worked Examples, 6.12', url: ECP,
+    girdi: 'N = 2000 kN, M = 4000 kNm; 4 kazık, çap 800 mm, aralık 3,0 m; başlık 4,5 × 4,5 × 1,5 m', hesap() {
+      const k = kazikYuk(kazikYer({ nx: 2, ny: 2, sx: 3, sy: 3 }), 2000, 4000); return [['En büyük kazık yükü', 'kN', k.max, 1167], ['En küçük kazık yükü (çekme)', 'kN', k.min, -167]];
     }
   }
 ];

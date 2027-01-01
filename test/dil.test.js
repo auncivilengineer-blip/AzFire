@@ -16,7 +16,7 @@ const dosyalar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.
 
 test('sözlük: Türkçe harf taşıyan her metnin İngilizcesi var', () => {
   const eksik = [];
-  for (const f of dosyalar(path.join(KOK, 'src'))) { if (disarida(f)) continue; for (const y of yerler(fs.readFileSync(f, 'utf8'), f)) if (!y.yok && (TURKCE.test(y.k.replace(OZEL, '')) || /\d,\d/.test(y.k) && !/bina\.js$/.test(f) && !/^IF\(/.test(y.k)) && !S.has(y.k) && !otomatik(y.k)) eksik.push(`${path.relative(KOK, f)}:${y.satir} ${y.k}`); }
+  for (const f of dosyalar(path.join(KOK, 'src'))) { if (disarida(f)) continue; for (const y of yerler(fs.readFileSync(f, 'utf8'), f)) if (!y.yok && (TURKCE.test(y.k.replace(OZEL, '')) || /\d,\d/.test(y.k) && !/^https?:/.test(y.k) && !/bina\.js$/.test(f) && !/^IF\(/.test(y.k)) && !S.has(y.k) && !otomatik(y.k)) eksik.push(`${path.relative(KOK, f)}:${y.satir} ${y.k}`); }
   assert.deepEqual(eksik, []);
 });
 

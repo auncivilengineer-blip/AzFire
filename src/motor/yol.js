@@ -81,6 +81,9 @@ export function dagit(z0, z1, s) {
 }
 /* Kesit düzlemine dik giden çubuk boykesitte nokta görünür */
 const yayilma = (p, i) => Math.max(...p.map(n => n[i])) - Math.min(...p.map(n => n[i]));
+/* Planda hangi takımlar görünür: düşey gövdenin çubukları (yuz) temel planına girmez */
+export const altTakim = t => /^(alt|bottom) [xy]/.test(t.ad);
+export const planTakim = (u, kat) => u.takimlar.filter(t => t.yer.length && !t.yuz && (kat === 'alt') === altTakim(t));
 export const dikKesen = (p, q) => { if (yayilma(p, 1) < 3 * Math.max(yayilma(p, 0), yayilma(p, 2), 1)) return null; const m = p[p.length >> 1]; return [m[0] + q[0], m[2] + q[2]]; };
 // Ardışık bölgeler: ortak sınır bir kez sayılır
 export function bolgeDagit(bol) {

@@ -13,7 +13,7 @@ export const DenetimSatir = ({ x }) => {
   const ic = [x.deger != null && x.metin, x.hesap, x.not].filter(Boolean), o = x.oran != null && isFinite(x.oran) ? x.oran : null;
   const g = <><DurumSim d={x.durum} /><span class="dna">{x.ad}<small>{x.madde}</small></span><span class="dnd">{karsilas(x) || ''}{o != null && <i class="oc" title={`Kullanım %${tr(o * 100, 0)}`}><b style={{ width: Math.min(100, o * 100) + '%' }} /></i>}</span></>;
   if (x.deger == null) return <li class={'dn ' + x.durum}><div class="dns">{g}</div><p>{x.metin}</p>{x.hesap && <p class="soluk">{x.hesap}</p>}{x.not && <p class="soluk">{x.not}</p>}</li>;
-  return <li class={'dn ' + x.durum}>{ic.length ? <details><summary class="dns">{g}</summary>{ic.map((t, i) => <p key={i}>{t}</p>)}</details> : <div class="dns">{g}</div>}</li>;
+  return <li class={'dn ' + x.durum}>{ic.length ? <details open={x.durum === 'uygunsuz'}><summary class="dns">{g}</summary>{ic.map((t, i) => <p key={i}>{t}</p>)}</details> : <div class="dns">{g}</div>}</li>;
 };
 export function DenetimListe({ h }) {
   const s = h.sonuc, sr = h.liste.map((x, i) => [x, i]).sort((a, b) => SIRA[a[0].durum] - SIRA[b[0].durum] || a[1] - b[1]).map(a => a[0]);

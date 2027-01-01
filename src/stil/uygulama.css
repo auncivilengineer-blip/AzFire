@@ -42,6 +42,8 @@ fieldset { border: 0; padding: 14px 0 18px; margin: 0; border-bottom: 1px solid 
 
 /* Çizimler */
 .cz { position: relative; } .czk { min-height: 200px; padding: 8px 0 4px; } .kesitler { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; } .kesitler.alt { display: grid; gap: 12px; } figcaption { text-align: center; font-size: 13px; font-weight: 560; margin-top: 4px; }
+.kir { fill: var(--panel); stroke: none; } .kirc { fill: none; stroke: var(--murekkep); stroke-width: 1.1; }
+.zem { fill: none; stroke: var(--soluk); stroke-width: 1.3; stroke-dasharray: 7 4; }
 .bet rect, .bet circle, .bet path { fill: var(--beton2); stroke: var(--murekkep); stroke-width: 1.3; } .bet .komsu, .bet .km { fill: var(--panel2); stroke: var(--cizgi2); stroke-width: 1; } .bet .km { fill: none; } .bet .hat { fill: none; stroke: var(--cizgi2); stroke-width: 1; }
 .olc path { stroke: var(--mavi); stroke-width: 1.1; fill: none; } .olc text, .yz { fill: var(--murekkep); font-size: 13px; font-weight: 560; font-stretch: 92%; } .olc text.k { font-size: 12px; } .yz .sl { fill: var(--soluk); font-weight: 450; } .hl { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; } svg.bk, .cz svg { max-width: 100%; }
 .gr { position: relative; min-width: 0; } .iz path { stroke: var(--cizgi); stroke-width: 1; fill: none; } .iz .sf { stroke: var(--cizgi2); } .ek text { fill: var(--soluk); font-size: 12px; } .et1 { fill: var(--murekkep); font-size: 13px; font-weight: 580; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }

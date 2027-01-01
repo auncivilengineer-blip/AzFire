@@ -78,7 +78,7 @@ test('800 rastgele elemanda 3B eksen boyu kesim boyuna eşit ve çubuklar betonu
     const ek = u[tip](), h = hes(tip, ek), kim = tip + ' ' + JSON.stringify(ek); assert.ok(!h.hata, kim + ' ' + h.ayrinti);
     assert.ok(h.u.beton > 0 && h.u.kalip > 0, kim); assert.ok(h.liste.length > 5, kim);
     for (const c of h.liste) if ('deger' in c) assert.ok(!Number.isNaN(c.deger) && !Number.isNaN(c.sinir), kim + ' ' + c.ad);
-    const K = h.u.govde, ic = (x, y, z) => K.some(k => k.tip === 'silindir' ? Math.hypot(x, y) <= k.r + 0.01 && z >= k.z - 0.01 && z <= k.z + k.dz + 0.01 : x >= k.x - 0.01 && x <= k.x + k.dx + 0.01 && y >= k.y - 0.01 && y <= k.y + k.dy + 0.01 && z >= k.z - 0.01 && z <= k.z + k.dz + 0.01);
+    const K = h.u.govde, ic = (x, y, z) => K.some(k => k.tip === 'silindir' ? Math.hypot(x - (k.x || 0), y - (k.y || 0)) <= k.r + 0.01 && z >= k.z - 0.01 && z <= k.z + k.dz + 0.01 : x >= k.x - 0.01 && x <= k.x + k.dx + 0.01 && y >= k.y - 0.01 && y <= k.y + k.dy + 0.01 && z >= k.z - 0.01 && z <= k.z + k.dz + 0.01);
     for (const t of h.u.takimlar) {
       const L = kesimBoyu(t, S) / 10; n += t.yer.length;
       for (const v of t.varyant) { const y = v.reduce((s, p) => s + yolBoyu(p), 0); assert.ok(Math.abs(L - y) <= 1.3, `${kim} ${t.ad}: ${L} ${y}`); }

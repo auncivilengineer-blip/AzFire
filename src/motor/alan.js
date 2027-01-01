@@ -14,7 +14,9 @@ const ALAN = {
     perde: perdeA, kperde: perdeA, temel: tmA,
     radye: { qt: { ad: 'Zemin dayanımı', ip: 'qo ile aynı düzeyde: yük katsayılıysa φqn, hizmet yüküyle qa' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
     bagkirisi: { zemin: null }, dugum: { Vkol: { ad: 'Kolon kesmesi Vcol' } },
-    kkonsol: { Vd: { ad: 'Düşey yük Vu' }, Hd: { ad: 'Yatay çekme Nuc', ip: 'Yük katsayılı. Boşsa 16.2.2.3’teki en küçük değer alınır' }, onlem: null }
+    kkonsol: { Vd: { ad: 'Düşey yük Vu' }, Hd: { ad: 'Yatay çekme Nuc', ip: 'Yük katsayılı. Boşsa 16.2.2.3’teki en küçük değer alınır' }, onlem: null },
+    kazikli: { Qks: { ip: 'Tek kazık, son değer' }, Qku: { ip: 'Tek kazık, son değer' }, qb: { ip: 'Son değer, kazık ucunda' }, Qty: { ad: 'Tek kazığın izin verilen yatay yükü', ip: 'Hizmet yüküyle; grup etkisi işlenmiş olmalı' }, yukler: { ekSutun: [TUR], ip: 'Zemin hizmet yüküyle (D+L, D+0,7E), beton yük katsayılı birleşimle denetlenir: her satırın neyi denetleyeceğini Denetim sütunundan seçin' } },
+    istinat: { qt: { ad: 'İzin verilen zemin basıncı qa', ip: 'Hizmet yüküyle karşılaştırılır (IBC 1806.1)' }, tan: { ip: 'Zemin raporundan ya da IBC Tablo 1806.2’den' }, fb: { ip: 'Öndeki zeminin pasif itkisi için' } }
   },
   ec: {
     kolon: { Ndm: { ad: 'NEd, depremli en büyük' }, Rm: null, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Kiriş mafsallarıyla sınırlanan kapasite kesmesi (5.4.2.3); boşsa kolonun kendi MRc’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },
@@ -23,6 +25,8 @@ const ALAN = {
     temel: { qt: { ad: 'Tasarım taşıma gücü Rd/A′', ip: 'EN 1997-1; etkili alan A′ için' }, tan: { ip: 'Yerinde dökme betonda δ = φ′cv (EN 1997-1, 6.5.3)' }, yukler: { ekSutun: [TUR], ip: 'Zemin ve beton için ayrı birleşim kullanıyorsanız (EN 1997-1, DA1) Denetim sütunundan seçin.' } },
     radye: { qt: { ad: 'Tasarım taşıma gücü Rd/A′', ip: 'EN 1997-1' }, kolonlar: { ad: 'Zımbalama denetlenecek kolonlar' } },
     kkonsol: { Vd: { ad: 'Düşey yük FEd' }, Hd: { ad: 'Yatay çekme HEd' }, onlem: null, mu: null },
+    kazikli: { yukler: { ekSutun: [TUR], ip: 'Başlık ve dolgu ağırlığı G katsayısıyla çarpılıp eklenir. DA1’de zemin iki satırla denetlenir: katsayısı 1’den büyük satır R1, 1,0G+1,3Q satırı R4 ile' } },
+    istinat: { qt: { ad: 'Tasarım taşıma gücü Rd/A′', ip: 'EN 1997-1; etkili alan A′ için' }, tan: { ad: 'tan δk', ip: 'Yerinde dökme betonda δ = φ′cv (EN 1997-1, 6.5.3); kısmi katsayı program tarafından uygulanır' } },
     bagkirisi: { SDS: { ad: 'α·S (ag·S/g)' }, zemin: { s: [['', 'Deprem sayfasından'], ...['A', 'B', 'C', 'D', 'E'].map(z => [z, z])] } }, dugum: { Vkol: { ad: 'Kolon kesmesi VC' } }
   }
 };
@@ -58,14 +62,16 @@ const VARS = {
     perde: { bw: 30, lu: 60, nu: 14, cuc: 5, ce: 10, se: 7.5, pp: 4, cd: 12, sd: 20, sy: 15, ekTip: 'manson', du: s === 'yuksek' ? 1 : '', cm2: 18, yukler: yeniAd(PY, ['1,2D+L+E', '0,9D+E']) },
     kperde: { Lg: 300, bg: 30, bk: 30, lu: 60, nu: 12, cuc: 4, ce: 10, se: 7.5, pp: 4, cd: 12, sd: 20, sy: 15, ekTip: 'manson', du: s === 'yuksek' ? 1 : '', cm2: 18, yukler: olcek(yeniAd(PK, ['1,2D+L+Ex', '1,2D+L+Ey', '0,9D+Ex', '0,9D+Ey']), 0.85) },
     kkonsol: { pp: 4, n1: 7 }, balkon: { pp: 4, h: 17, hic: 17, su: 10, sd: 15 }, merdiven: { h: 19, hs: 19, sd: 12.5 }, doseme: { say: 17 }, temel: { pp: 7.5, yukler: yeniAd(TY, ['1,2D+1,6L', '1,2D+L+E(x)', '0,9D−E(x)']) },
-    radye: { pp: 7.5, h: 70, Vd: 200 }, bagkirisi: { ce: 10, pp: 7.5 }
+    radye: { pp: 7.5, h: 70, Vd: 200 }, bagkirisi: { ce: 10, pp: 7.5 }, istinat: { pt: 7.5, ch: 12, sh: 25 },
+    kazikli: { gm: 8, pt: 10, cax: 22, cay: 22, cp: 18, cs: 12, ss: 8, Ls: 195, yukler: [{ ad: 'D+L', N: 2700, Mx: 40, My: 35, Vx: 20, Vy: 15, kg: 1, tur: 'zemin' }, { ad: 'D+0,7E(x)', N: 2300, Mx: 320, My: 90, Vx: 150, Vy: 45, kg: 1, tur: 'zemin' }, { ad: '1,2D+1,6L', N: 3700, Mx: 60, My: 50, Vx: 30, Vy: 25, kg: 1.2, tur: 'kesit' }, { ad: '1,2D+L+E(x)', N: 3200, Mx: 450, My: 130, Vx: 220, Vy: 65, kg: 1.2, tur: 'kesit' }, { ad: '0,9D−E(x)', N: 1900, Mx: 440, My: 120, Vx: 210, Vy: 60, kg: 0.9, tur: 'kesit' }] }
   }),
   ec: s => ({
     kolon: { pp: 3.5, yukler: yeniAd(KY, EA), ...(s === 'yuksek' ? { pp: 4, ce: 12, sc: 7, sj: 6 } : { sc: 8, sj: 8 }) },
     kiris: { pp: 3.5, ui: 140, ...(s === 'yuksek' && { sc: 8, ca: 14, na: 5, cu: 14, nu: 4, ci: 14 }) },
     perde: { bw: 30, lu: 90, nu: 14, cuc: 5, pp: 3, se: 7.5, cy: 12, sy: 20, Ndm: 3600, yukler: yeniAd(PY, ['G+0,3Q+E', 'G+E']), ...(s === 'yuksek' && { bw: 25, lu: 60, nu: 12, cuc: 4, se: 5, pp: 3.5, sy: 15, Ndm: 1350, yukler: [{ ad: 'G+0,3Q+E', N: 1350, M: 2100, V: 230, E: true }, { ad: 'G+E', N: 800, M: 2000, V: 220, E: true }] }) },
     kperde: { bg: 30, bk: 30, lu: 75, nu: 12, cuc: 4, pp: 3, se: 7.5, yukler: yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), ...(s === 'yuksek' && { sekil: 'kutu', Lg: 300, bg: 25, bk: 25, nek: 4, cu: 14, pp: 3.5, se: 5, cd: 12, sd: 15, sy: 12, Ndm: 1060, yukler: olcek(yeniAd(PK, ['G+0,3Q+Ex', 'G+0,3Q+Ey', 'G+Ex', 'G+Ey']), 0.22) }) },
-    doseme: { pp: 2.5 }, balkon: { pp: 3.5, h: 16, hic: 16, su: 10 }, merdiven: { pp: 2.5, h: 16, hs: 16 }, temel: { yukler: yeniAd(TY, ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G−E(x)']).map((y, i) => ({ ...y, kg: ET[i] })) }, radye: { h: 70, Vd: 200 }
+    doseme: { pp: 2.5 }, balkon: { pp: 3.5, h: 16, hic: 16, su: 10 }, merdiven: { pp: 2.5, h: 16, hs: 16 }, temel: { yukler: yeniAd(TY, ['1,35G+1,5Q', 'G+0,3Q+E(x)', 'G−E(x)']).map((y, i) => ({ ...y, kg: ET[i] })) }, radye: { h: 70, Vd: 200 },
+    kazikli: { yukler: [{ ad: '1,35G+1,5Q', N: 4000, Mx: 60, My: 50, Vx: 30, Vy: 25, kg: 1.35, tur: '' }, { ad: 'G+1,3Q', N: 3050, Mx: 45, My: 40, Vx: 25, Vy: 20, kg: 1, tur: 'zemin' }, { ad: 'G+0,3Q+E(x)', N: 3000, Mx: 450, My: 130, Vx: 220, Vy: 65, kg: 1, tur: '' }, { ad: 'G−E(x)', N: 2100, Mx: 440, My: 120, Vx: 210, Vy: 60, kg: 1, tur: '' }] }
   })
 };
 export const kodVars = (tip, ayar) => { const f = VARS[kod(ayar)]; return f ? f(ayar.suneklik)[tip] || {} : {}; };

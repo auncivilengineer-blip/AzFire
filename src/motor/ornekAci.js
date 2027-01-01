@@ -2,7 +2,7 @@
    Yapı ornekler.js ile aynıdır: [büyüklük, birim, AzFire, kaynak, not]. */
 import { malzeme } from './malzeme.js';
 import { dikdortgen, kesitHazirla, icKuvvet, momentN, Npmax, Npmin, phiAci } from './kesit.js';
-import { A, soHx, sargiOran, PHI_V } from './aci/ortak.js';
+import { A, soHx, sargiOran, PHI_V, lamS } from './aci/ortak.js';
 import { alfaC, omegaV } from './aci/perde.js';
 import { yeniG, hesapla } from './eleman.js';
 import { KOD_AYAR } from './kural.js';
@@ -11,8 +11,12 @@ import { sehimHesap } from './sehim.js';
 import { asBul } from './tipler/plak.js';
 import { mrT, etkiler as asmolenEtki } from './tipler/asmolen.js';
 import { olcut, kiris as basitKiris } from './tipler/merdiven.js';
-import { serit as seritMr } from './aci/doseme.js';
+import { serit as seritMr, vcPlak } from './aci/doseme.js';
 import { tasarim } from './serit.js';
+import { agirliklar, duvarDenge, govdeEtki, onEtki, arkaEtki, kAktif, depremAcisi } from './zemin.js';
+import { pasif } from './tipler/istinat.js';
+import { kazikYer, kazikYuk, yanKazik, disPay, kazikCevre } from './kazik.js';
+import { vcZimba } from './aci/temel.js';
 
 const IN = 25.4, KIP = 4.4482216, KFT = 1.3558179, PSI = 0.006894757, SP = 'https://structurepoint.org/publication/pdf/';
 const ayar = (fc, fy, suneklik = 'yuksek') => ({ agrega: 22, yonetmelik: 'aci', ...KOD_AYAR.aci, suneklik, ozelMalzeme: { fck: fc * PSI, fyk: fy * PSI } });
@@ -142,6 +146,40 @@ export const ORNEK_ACI = [
     girdi: 'f’c = 4.000 psi, fy = 60.000 psi, diş 6, aralık 36, d = 18,25 inç; net açıklık 27,5 ve 27 ft; D = 130, L = 60 psf', hesap() {
       const a = ayar(4000, 60000), m = malzeme(a), psf = 0.04788026, k = { bw: 6 * IN / 10, e0: 30 * IN / 10, h: 19.5 * IN / 10, hf: 3.5 * IN / 10, bk: 30 * IN / 10, dol: 'yok', q: 60 * psf, g: 0 }, oz = asmolenEtki({ ...k, ln: 800, sol: 'kenar', sag: 'surekli' }, 'aci').G, kenar = asmolenEtki({ ...k, g: 130 * psf - oz, ln: 27.5 * 30.48, sol: 'kenar', sag: 'surekli' }, 'aci'), ic = asmolenEtki({ ...k, g: 130 * psf - oz, ln: 27 * 30.48, sol: 'surekli', sag: 'surekli' }, 'aci'), b = 6 * IN, A = M => asBul(As => mrT(m, As, b, b, 3.5 * IN, 18.25 * IN).Mr, M * KFT) / IN ** 2;
       return [['Çarpanlı yük', 'kip/ft', kenar.p / KIP * 0.3048, 0.756], ['Mu, dış mesnet', 'kip-ft', kenar.mes[0] / KFT, 23.8], ['Mu, kenar açıklık', 'kip-ft', kenar.ac / KFT, 40.8], ['Mu, iç mesnet', 'kip-ft', ic.mes[0] / KFT, 50.1], ['Mu, iç açıklık', 'kip-ft', ic.ac / KFT, 34.4], ['Donatı, kenar açıklık', 'inç²', A(40.8), 0.51], ['Donatı, ilk iç mesnet', 'inç²', A(56.1), 0.72], ['Donatı, iç mesnet', 'inç²', A(50.1), 0.65], ['Donatı, iç açıklık', 'inç²', A(34.4), 0.44]];
+    }
+  },
+  {
+    id: 'aci-istinat', kod: 'aci', ad: 'Konsol istinat duvarı, 15 ft, dişli', kaynak: 'StructurePoint, ACI 318-19', url: SP + 'DE-Cantilever-Retaining-Wall-ACI-19-spWall-v1050.pdf',
+    girdi: 'f’c = 4.500 psi, fy = 60.000 psi; gövde 13,5 ft, 8/16 inç; temel 9,75 ft × 18 inç; γ = 120 pcf, φ = 30°, ek yük 400 psf', hesap() {
+      const ft = 0.3048, k1 = KIP / ft, psf = 0.04788026, pcf = 0.1570875, w = { Hs: 13.5 * ft, tu: 8 / 12 * ft, ta: 16 / 12 * ft, h: 1.5 * ft, on: 3.75 * ft, arka: 14 / 3 * ft, yuz: 'arka', gc: 150 * pcf, gz: 120 * pcf, beta: 0, q: 400 * psf, dk: 1.25 * ft, dg: 4 / 3 * ft, dx: 3.75 * ft, Df: 3.5 * ft, gb: 120 * pcf, ona: true };
+      const a = agirliklar(w), D = b => duvarDenge(w, a, { phi: 30, del: 0 }, b), r = D({}), rq = D({ q: 1 }), y = { G: 1.2, H: 1.6, Q: 1.6, q: 1.6 }, k = D(y), gv = govdeEtki(w, k, w.Hs), m = malzeme(ayar(4500, 60000)), d = 13.5 * IN, As = M => asBul(x => seritMr(m, x, 304.8, d).Mr, M * KFT) / IN ** 2, Rp = pasif({ ona: true, hy: 45.72 }, w, 30);
+      const top = D({ G: 0.9, H: 1.6, Q: 1.6 });
+      return [['Toplam ağırlık', 'kip/ft', a.W / k1, 13.49], ['Tutan moment', 'kip-ft/ft', r.MR / KIP, 81], ['Yatay itki, temel tabanında', 'kip/ft', r.V / k1, 6.49], ['Deviren moment', 'kip-ft/ft', r.MO / KIP, 37.46], ['Devrilme güvenliği', '', r.MR / r.MO, 2.16], ['En büyük taban basıncı', 'psf', r.t.qmax / psf, 2784], ['Taban basıncı, ek yük topuğun da üstünde', 'psf', rq.t.qmax / psf, 2710], ['Pasif direnç, üst 1,5 ft sayılmadan', 'kip/ft', Rp / k1, 1.9],
+        ['Kayma direnci', 'kip/ft', (0.5 * r.N + Rp) / k1, 9.34, 'Kaynak ön ampatmanın altında 0,577, geri kalanında 0,5 alıyor; AzFire bütün tabanda tek katsayı (0,5) kullanır'], ['Mu, gövde dibi', 'kip-ft/ft', gv.M / KIP, 45.7], ['Donatı, gövde dibi', 'inç²/ft', As(45.7), 0.78], ['Vu, gövde dibi', 'kip/ft', gv.V / k1, 8.27, 'Kaynak ek yükün kesmesini 12,5 ft, dolgunun kesmesini 13,5 ft yükseklikle alıyor; AzFire ikisinde de 13,5 ft kullanır'],
+        ['φVc, gövde', 'kip/ft', vcPlak(m, 0.9 * IN * IN, 304.8, d, lamS(d)) / KIP, 10.98, 'Kaynak gövdenin kendi ağırlığından gelen basıncın katkısını da sayıyor; AzFire bu küçük katkıyı saymaz'], ['Mu, ön ampatman', 'kip-ft/ft', onEtki(w, top).M / KIP, 24.3, 'Kaynak katsayısız dengeden bulduğu basıncı 1,6 ile çarpıyor; AzFire dengeyi katsayılı yüklerle (0,9D + 1,6H) yeniden kurar'], ['Mu, arka ampatman', 'kip-ft/ft', arkaEtki(w, a, k).M / KIP, 29.9, 'Kaynak topuk üstündeki dolgunun ağırlığını 1,6, zemin tepkisini 0,9 ile çarpıyor; AzFire bütün dengeyi 1,2D + 1,6L + 1,6H ile kurar']];
+    }
+  },
+  {
+    id: 'aci-istinat-nz', kod: 'aci', ad: 'Konsol istinat duvarı, Mononobe–Okabe', kaynak: 'Yeni Zelanda MBIE ve NZGS, Modül 6, Örnek 2', url: 'https://www.building.govt.nz/assets/Uploads/building-code-compliance/b-stability/b1-structure/geotechnical-guidelines/module6.pdf',
+    girdi: 'Yeni Zelanda kılavuzu; deprem itkisinin bağıntısı aynıdır. Gövde 2,5 m × 20 cm, temel 1,85 × 0,25 m, φ = 30°, γ = 18 kN/m³, kh = 0,2', hesap() {
+      const w = { Hs: 2.5, tu: 0.2, ta: 0.2, h: 0.25, on: 0.65, arka: 1, yuz: 'on', gc: 24.5, gz: 18, beta: 0, q: 4, dk: 0.2, dg: 0.2, dx: 1.65, Df: 0, gb: 18 }, a = agirliklar(w), th = depremAcisi(0.2), K = kAktif(30, { del: 30 }), Kt = kAktif(30, { del: 30, th }), s = { ...w, q: 5 }, d = duvarDenge(s, agirliklar(s), { phi: 30, del: 0 }, { H: 1.5, Q: 1.5 }), e = duvarDenge(w, a, { phi: 30, del: 0 }, { E: 1, kh: 0.2 });
+      return [['Ka, δ = φ', '', K, 0.3], ['Deprem açısı θ', '°', th, 11.31], ['KAE, δ = φ', '', Kt, 0.471], ['KAE, δ = 0', '', e.Kt, 0.473], ['Dolgunun deprem itkisi', 'kN/m', Kt * 9 * 2.95 ** 2, 36.89], ['Ek yükün deprem itkisi', 'kN/m', Kt * 4 * 2.95, 5.558], ['Toplam ağırlık', 'kN/m', a.W, 69.806], ['Gövde dibi momenti, statik', 'kNm/m', govdeEtki(s, d, 2.5).M, 30.938],
+        ['Gövde dibi momenti, deprem', 'kNm/m', govdeEtki(w, e, 2.5).M, 31.028, 'Kaynak bütün itkiyi yüksekliğin üçte birinde alıyor; AzFire depremden gelen parçayı yarı yüksekliğe koyar (TBDY 16.12.2.8, EN 1998-5)']];
+    }
+  },
+  {
+    id: 'aci-kazik', kod: 'aci', ad: 'Kazık başlığı, 8 kazık', kaynak: 'StructurePoint, Pile Cap Analysis and Design; Fanella Ex. 10.13 (ACI 318-14)', url: SP + 'Pile-Supported-Foundation-(Pile-Cap)-Analysis-Design-ACI318-14.pdf',
+    girdi: 'fc = 4 ksi, fy = 60 ksi; kolon 22 × 22 in; başlık 8 ft 6 in × 7 ft 9 in × 33 in, d = 26 in; 8 kazık, çap 12 in; D = 425, L = 250 kip', hesap() {
+      const m = malzeme(ayar(4000, 60000)), y = [[0, 31.5], [0, -31.5], [36, 31.5], [36, -31.5], [-36, 31.5], [-36, -31.5], [18, 0], [-18, 0]], Pu = 1.2 * 425 + 1.6 * 250, k = kazikYuk(y, Pu), d = 26, pay = u => disPay(u, 12), dis = (22 + d) / 2, bo = 4 * (22 + d), V = y.reduce((t, p, i) => t + k.R[i] * pay(Math.max(Math.abs(p[0]), Math.abs(p[1])) - dis), 0);
+      const K = (e, f) => yanKazik(y, k.R, e, 11 + f, pay), cv = kazikCevre({ D: 12, a: d / 2, ax: 15, ay: 15 }), vc = (b, be, kn) => vcZimba(m, be, d * IN, b * IN, kn) * b * d * IN * IN / 1e3 / KIP, As = (M, b) => asBul(x => seritMr(m, x, b * IN, d * IN).Mr, M * KFT) / IN ** 2;
+      const n = 'Kaynak kazık yükünün kesitte kalan payını 5 kip’e yuvarlıyor', Mx = yanKazik(y, k.R, 1, 11).M / 12, My = yanKazik(y, k.R, 0, 11).M / 12;
+      return [['En büyük kazık yükü', 'kip', k.max, 114], ['Kolonda zımbalama Vu', 'kip', V, 684], ['Kolonda zımbalama φVc, λs = 1', 'kip', vc(bo, 1), 947], ['Kesme, kuzey–güney', 'kip', K(1, d).V, 15, n], ['Kesme, doğu–batı', 'kip', K(0, d).V, 96], ['Köşe kazığı, çevre', 'in', cv, 59.8], ['Köşe kazığı φVc, λs = 1', 'kip', vc(cv, 1, 'kose'), 295], ['Eğilme, kuzey–güney', 'kip·ft', Mx, 584.3], ['Eğilme, doğu–batı', 'kip·ft', My, 541.5], ['Donatı, kuzey–güney', 'in²', As(584.3, 102), 5.08], ['Donatı, doğu–batı', 'in²', As(541.5, 93), 4.71]];
+    }
+  },
+  {
+    id: 'aci-kazik-dort', kod: 'aci', ad: 'Dört kazıklı başlık, iki yönde moment', kaynak: 'R. R. Setiadi, Simplified Pile Caps Design (ACI 318)', url: 'https://ryanrakhmats.wordpress.com/wp-content/uploads/2021/07/simplified-pile-caps-design-with-strut-and-tie.pdf',
+    girdi: '4 kazık, çap 800 mm, aralık 2400 mm; Pu = 9500 kN, Mx = 600, My = 350 kNm', hesap() {
+      const k = kazikYuk(kazikYer({ nx: 2, ny: 2, sx: 2.4, sy: 2.4 }), 9500, 600, 350); return [['En büyük kazık yükü', 'kN', k.max, 2573], ['En küçük kazık yükü', 'kN', k.min, 2177]];
     }
   }
 ];

@@ -32,10 +32,10 @@ Your project stays in the browser you use and is not sent anywhere. Use **File >
 
 | Does | Does not |
 |---|---|
-| Checks isolated footings, rafts, tie beams, columns, walls, flanged walls (L, U, T, I and box), beams, slabs, beam-column joints, stairs, balconies, corbels and ribbed slabs | Analyze the structure in 3D |
+| Checks isolated footings, rafts, tie beams, columns, walls, flanged walls (L, U, T, I and box), beams, slabs, beam-column joints, stairs, balconies, corbels, ribbed slabs, retaining walls and pile foundations | Analyze the structure in 3D |
 | Imports an internal force table from ETABS, SAP2000 or another program, from Excel or by copy and paste | Assess existing buildings or design strengthening |
 | Combines dead, live, snow, wind and seismic loads with the factors of the code you selected | Cover high-rise, base-isolated, precast or prestressed buildings |
-| Shows the clause number, the limit and the working on every line | Design retaining walls or piles |
+| Shows the clause number, the limit and the working on every line | Calculate settlement, liquefaction, slopes or overall stability; water pressure behind retaining walls is not included |
 | Calculates the equivalent lateral force and story drift; checks torsional and soft-story irregularity with ASCE 7 and TBDY | Check the other irregularities, or the regularity criteria of Eurocode 8 |
 | Shows the rebar in 3D; produces quantities and the bending list | Calculate torsion in walls, or coupling beams with diagonal reinforcement |
 | Calculates the deflection of beams, slabs, stairs, balconies and ribbed slabs with cracking, creep and shrinkage, and torsion reinforcement in beams | Calculate crack width |
@@ -53,12 +53,13 @@ The **Design code** page in the program lists what is outside the scope for the 
 
 ## How far can you trust the results?
 
-- **52 published worked examples** were recalculated with AzFire: 14 for ACI 318, 16 for Eurocode and 22 for TBDY and TS 500. 272 of 311 results match the source within 2%. The other 39 differ, and the reason is written on the line. The comparison is on the **Design code** page of the program and is recalculated every time you open it.
+- **64 published worked examples** were recalculated with AzFire: 18 for ACI 318, 21 for Eurocode and 25 for TBDY and TS 500. 369 of 422 results match the source within 2%. The other 53 differ, and the reason is written on the line. The comparison is on the **Design code** page of the program and is recalculated every time you open it.
 - **ACI and Eurocode** examples mostly cover section strength, shear, punching, confinement, torsion, deflection and seismic load. No published example was found for joints, rafts and coupling beams. These two options are newer than the Turkish one, so compare your first projects with your own software.
 - **Load combinations** use the factors in the code text. Only one gravity combination (ACI, 1.2D + 1.6L) could be compared with a published example.
 - **Stairs, balconies, corbels and ribbed slabs** were compared with published examples for all three codes. No published example was found that gives the reinforcement of a balcony with a railing load at the tip; only its moment and shear were compared.
+- **Retaining walls and pile foundations** were compared with 11 published examples. None was found for a pile cap to ACI 318-19 or TS 500, for the reinforcement of a retaining wall to TBDY, or for a cantilever wall under seismic load to ASCE 7 or EN 1998-5.
 - **T, I and box walls:** the axial-moment strength is compared with an independent fiber solution.
-- **161 automated tests** run on every change.
+- **186 automated tests** run on every change.
 
 None of this proves that the program is free of errors. It has not been reviewed by an independent body. Published worked examples for ACI or Eurocode joints, rafts and coupling beams are the most useful contribution you can make.
 

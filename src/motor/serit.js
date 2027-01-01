@@ -19,7 +19,7 @@ export const kqOku = g => g.kq === '' || g.kq == null ? 0.3 : Math.min(1, Math.m
 export function serit(ayar, L) {
   const m = malzeme(ayar), kk = kod(ayar), T = kk === 'tr', C = kk === 'aci', satir = [], kesmeler = []; let et = 1, ro = 0, sik = 1e9;
   const S = {
-    m, kk, satir,
+    m, kk, satir, kesmeler,
     kapasite: bilgi => ({ ad: 'Dayanım, 1 m şerit', genel: [{ tur: 'M', birim: 'kNm/m', satir }, { tur: 'V', birim: 'kN/m', satir: kesmeler }], bilgi }),
     beton() { if (T) L.push(enAz('TBDY 7.2.5.1', 'Beton sınıfı', m.fck, 25, 'MPa')); else if (C) malzemeSat(L, m, ayar, false); else L.push(enAz(E2 + '3.1.2', 'Beton sınıfı', m.fck, 12, 'MPa')); },
     /* dis: yüzey hava koşullarına açık */
@@ -57,10 +57,10 @@ export function serit(ayar, L) {
       else L.push(dayanim(E2 + '6.2.2', 'Kesme (etriyesiz)', V, Vr, 'kN/m', { hesap: `${yer}; VRd,c = CRd,c·k·(100ρl·fck)^⅓·b·d ≥ vmin·b·d, As = ${tr(As, 0)} mm²/m` }));
     },
     /* Kritik kesitten sonraki boy (cm). ust: üst çubuk, h: kesit, kanca: ucu 90° kancalı, oran: Md/Mr (TS 500 ve EC’de boyu kısaltır) */
-    kenetle(ad, boy, cap, { ust, h, kanca, oran = 1, s = 20, ek = '' } = {}) {
+    kenetle(ad, boy, cap, { ust, h, kanca, oran = 1, s = 20, ek = '', fazla } = {}) {
       const U = !!ust && (T || h > (C ? 30 : 25)), o = Math.min(1, Math.max(0, oran)), p = ek ? ek + '; ' : '';
       if (T) { const lb = kenet(cap, ayar, U), t = kenet(cap, ayar), ger = Math.max(o * lb, lb / 2, 2 * cap) * (kanca ? 0.75 : 1); L.push(enAz('TS 500 9.1.2', ad, boy, ger, 'cm', { hesap: `${p}ℓb = ${tr(t, 0)} cm${U ? '·1,4 (Konum I)' : ''}${o < 1 ? `, Md/Mr = ${tr(o, 2)} (en az ½)` : ''}${kanca ? ', kanca ile ¾' : ''}` })); }
-      else if (C) { const g = kanca ? ldh(m, cap, { dar: s * 10 < 6 * cap }) / 10 : kenet(cap, ayar, U); L.push(enAz(A + (kanca ? '25.4.3.1' : '25.4.2'), ad, boy, g, 'cm', { hesap: p + (kanca ? 'ℓdh' : 'ℓd') + `, Ø${cap}` + (U && !kanca ? ', ψt = 1,3' : '') })); }
+      else if (C) { const g = kanca ? ldh(m, cap, { dar: s * 10 < 6 * cap }) / 10 : kenet(cap, ayar, U), az = fazla && !kanca && o < 1; L.push(enAz(A + (kanca ? '25.4.3.1' : az ? '25.4.10.1' : '25.4.2'), ad, boy, az ? Math.max(o * g, 30) : g, 'cm', { hesap: p + (kanca ? 'ℓdh' : 'ℓd') + `, Ø${cap}` + (az ? `, Mu/φMn = ${tr(o, 2)}, en az 30 cm` : '') + (U && !kanca ? ', ψt = 1,3' : '') })); }
       else { const t = kenet(cap, ayar, U), g = Math.max((kanca ? 0.7 : 1) * o * t, 0.3 * t, cap, 10); L.push(enAz(E2 + '8.4.4', ad, boy, g, 'cm', { hesap: `${p}lb,rqd = ${tr(t, 0)} cm${U ? ', η1 = 0,7' : ''}${o < 1 ? `, MEd/MRd = ${tr(o, 2)}` : ''}${kanca ? ', α1 = 0,7' : ''}` })); }
     },
     gerek: (cap, ust, h) => kenet(cap, ayar, !!ust && (T || h > (C ? 30 : 25))),

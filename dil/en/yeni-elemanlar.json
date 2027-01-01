@@ -480,7 +480,6 @@
   "Balkonda korkuluk ya da duvar yükünü uçtaki çizgisel yük olarak girin. Üst donatının içerideki döşemeye ne kadar uzanacağı denetlenir.": "For a balcony, enter the railing or wall as a line load at the tip. The program checks how far the top bars must run into the slab inside.",
   "Kısa konsolda düşey kuvvetle birlikte yatay kuvveti de girin. Çekme donatısının uçtaki kenetlenmesi ve yük plakasının altındaki beton ayrıca denetlenir.": "For a corbel, enter the horizontal force together with the vertical one. The anchorage of the tension bars at the tip and the concrete under the bearing plate are checked separately.",
   "Asmolende bir diş tablalı kesit olarak çözülür. Dolgu bloğunun ağırlığını kendi ürününüzün değeriyle değiştirin.": "In a ribbed slab, one rib is solved as a T-section. Replace the weight of the filler block with the value of your own product.",
-  "On üç eleman türü, her satırda madde numarası": "Thirteen member types, a clause number on every line",
   ", T {0} kNm": ", T {0} kNm",
   "Mevcut": "Provided",
   "{0} gerekli ({1}) {2} mevcut": "{0} required ({1}) {2} provided",

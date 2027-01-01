@@ -14,6 +14,7 @@ import { tr, ozetKisa, ozetYazi } from '../motor/bicim.js';
 import { Durum, DurumSim, Kroki, cm, ton, bugun } from '../ui/parcalar.jsx';
 import { CapBolum, Cubuk, adHarita, parcaMetni, artanMetni, stokM } from '../ui/PlanCiz.jsx';
 import { Kesit, Boykesit, Plan } from '../ui/Cizim.jsx';
+import { planTakim } from '../motor/yol.js';
 import { Kapasite, karsilas } from '../ui/Denetim.jsx';
 import { Spektrum, Cubuklar } from '../ui/Grafik.jsx';
 import { GOMULU, ver, dosyaAd } from './dosya.js';
@@ -54,7 +55,8 @@ export function ElBolum({ D, P, e, sec }) {
     {h.hata ? <p>{h.hata}</p> : <>
       {sec.cizim && <div class="bol"><h3>Kesit</h3><div class="kesitler">{u.kesitler.map(k => <figure key={k.ad}><Kesit k={k} gen={k.b > k.h * 3 ? 640 : u.kesitler.length > 1 ? 210 : 330} yuk={k.b > k.h * 3 ? 170 : 250} />{u.kesitler.length > 1 && <figcaption>{k.ad}</figcaption>}</figure>)}</div></div>}
       {sec.cizim && e.tip !== 'dugum' && <div class="bol"><h3>Boykesit</h3><Boykesit u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={u.eksen === 'z' ? 400 : 260} /></div>}
-      {sec.cizim && u.plan && ['alt', 'ust'].filter(k => u.takimlar.some(t => t.yer.length && (k === 'alt') === /^(alt|bottom) [xy]/.test(t.ad))).map(k => <div class="bol" key={k}><h3>{k === 'alt' ? 'Alt' : 'Üst'} donatı planı</h3><Plan u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(u.plan.Lx, u.plan.Ly) > 1000 ? 540 : 350} kat={k} /></div>)}
+      {sec.cizim && u.plan && ['alt', 'ust'].filter(k => planTakim(u, k).length).map(k => <div class="bol" key={k}><h3>{k === 'alt' ? 'Alt' : 'Üst'} donatı planı</h3><Plan u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(u.plan.Lx, u.plan.Ly) > 1000 ? 540 : 350} kat={k} /></div>)}
+      {sec.cizim && (u.yuzler || []).map(y => <div class="bol" key={y.ad}><h3>{y.ad}</h3><Plan u={y.u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(y.u.plan.Lx, y.u.plan.Ly) > 1000 ? 540 : 350} kat="ust" /></div>)}
       {sec.kapasite && <div class="bol"><Kapasite el={e} h={h} ayar={D.ayar} yuk={250} rapor /></div>}
       {sec.denetim && <><h3>Denetimler</h3><DenTablo l={h.liste} /></>}
       {sec.donati && l.length > 0 && <><h3>Donatı</h3><table class="t2"><thead><tr><th>Poz</th><th>Yeri</th><th>Çap</th><th>Şekil (cm)</th><th class="s">Kesim boyu (cm)</th><th class="s">Birinde</th><th class="s">Toplam</th><th class="s">kg</th></tr></thead><tbody>{l.map(p => { const y = A.pozHesap(p, P.ayar); return <tr key={p.id}><td><b>{p.poz}</b></td><td>{p.not.slice(e.ad.length + 1)}</td><td>Ø{p.cap}</td><td><Kroki p={p} w={104} h={42} olcu /></td><td class="s">{cm(y.L)}</td><td class="s">{tr(p.adet, 0)}</td><td class="s">{tr(y.adet, 0)}</td><td class="s">{tr(y.netKg, 1)}</td></tr>; })}</tbody></table></>}</>}

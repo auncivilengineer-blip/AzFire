@@ -13,6 +13,8 @@ import { kapasite as kirisKap } from './tipler/kiris.js';
 import { depremYon } from './deprem.js';
 import { binaVeri } from './bina.js';
 import { sehimHesap } from './sehim.js';
+import { agirliklar, duvarDenge, kAktif, kPasif, depremAcisi } from './zemin.js';
+import { zeminDirenci } from './tipler/kazikli.js';
 import { ORNEK_ACI } from './ornekAci.js';
 import { ORNEK_EC } from './ornekEc.js';
 
@@ -186,6 +188,30 @@ export const ORNEKLER = [
       const a = ayar('C25', 'B420C'), m = malzeme(a), g = { ln: 570, nd: 6, e0: 40, bw: 10, h: 32, hf: 7, bk: 50, pp: 0.5, dol: 'blok', gam: 5, g: 2.05, q: 3.5, cu: 14, ca: 14, ce: 8 }, E = asmolenEtki({ ...g, sol: 'kenar', sag: 'surekli' }, 'tr'), T = asmolenEtki({ ...g, sol: 'kenar', sag: 'kenar' }, 'tr'), A = (M, b) => asBul(As => mrT(m, As, b, 100, 70, 300).Mr, M), r = hes('asmolen', { ...g, sol: 'kenar', sag: 'surekli' }, a);
       return [['Bir dişin yükü', 'kN/m', E.p, 7], ['Açıklık momenti', 'kNm', E.ac, 24.5], ['Orta mesnet momenti, eksende', 'kNm', E.mesE[1], 33.6], ['Dış mesnet momenti, eksende', 'kNm', E.mesE[0], 11.2], ['Orta mesnet momenti, azaltılmış', 'kNm', E.mes[1], 29.4], ['Dış mesnet momenti, azaltılmış', 'kNm', E.mes[0], 8.2], ['Tek açıklıkta moment', 'kNm', T.ac, 33.6], ['Kesme, orta mesnet yüzünde', 'kN', E.V[1], 23.5],
         ['Açıklık donatısı', 'mm²', A(E.ac, 500), 226], ['Orta mesnet donatısı', 'mm²', A(E.mes[1], 100), 312], ['Dış mesnet donatısı', 'mm²', A(E.mes[0], 100), 78], ['Tek açıklıkta donatı', 'mm²', A(T.ac, 500), 317], ['Vcr = 0,65·fctd·bw·d', 'kN', 0.65 * m.fctd * 100 * 300 / 1e3, 23.4, 'Kaynak C25 için fctd’yi 1,2 MPa’ya yuvarlıyor; AzFire 1,17 MPa kullanıyor'], ['0,22·fcd·bw·d', 'kN', 0.22 * m.fcd * 100 * 300 / 1e3, 110], ['Gereken enine diş', '', bul(r, 'Enine diş sayısı').sinir, 1]];
+    }
+  },
+  {
+    id: 'istinat-imo', ad: 'Konsol istinat duvarı, 6 m, depremli', kaynak: 'İMO Ankara Şubesi, TBDY 2018 Bölüm 16 örnek hesapları, Örnek 1', url: 'https://www.imo.org.tr/Eklenti/8164,16-examples-imo-ankarapdf.pdf',
+    girdi: 'Gövde 6 m, 50/70 cm; temel 4,00 × 0,70 m; γ = 18 kN/m³, φ = 30°, β = 10°; SDS = 0,5, r = 2', hesap() {
+      const w = { Hs: 6, tu: 0.5, ta: 0.7, h: 0.7, on: 0.7, arka: 2.6, yuz: 'on', gc: 23.6, gz: 18, beta: 10, q: 0, Df: 1.5, gb: 18 }, a = agirliklar(w), kh = 0.4 * 0.5 / 2, kv = kh / 2, th = [kv, -kv].map(v => depremAcisi(kh, v)), Kt = th.map(t => kAktif(30, { beta: 10, th: t })), [u, d] = [kv, -kv].map(v => duvarDenge(w, a, { phi: 30, del: 10 }, { E: 1, kh, kv: v })), K = kAktif(30, { beta: 10 }), Pa = K * 9 * a.H ** 2;
+      const n = 'Kaynak statik itkiyi kv ile değiştirmiyor; AzFire Denk. 16.23’ü yazıldığı gibi, toplam itkiye uyguluyor';
+      return [['Ka', '', K, 0.374], ['Statik itki Pa', 'kN/m', Pa, 172.46], ['Duvar ve topuk üstü dolgu ağırlığı', 'kN/m', a.W, 442.56], ['Deprem açısı θ, kv yukarı', '°', th[0], 6.01], ['Deprem açısı θ, kv aşağı', '°', th[1], 5.44], ['Toplam K, kv yukarı', '', Kt[0], 0.462], ['Toplam K, kv aşağı', '', Kt[1], 0.452], ['Kp, kv yukarı', '', kPasif(30, { th: th[0] }), 2.81], ['Kp, kv aşağı', '', kPasif(30, { th: th[1] }), 2.83],
+        ['Deviren moment, kv yukarı', 'kNm/m', u.MO, 684.3, n], ['Tutan moment, kv yukarı', 'kNm/m', u.MR, 1110.2], ['Yatay kuvvet, kv yukarı', 'kN/m', u.V, 252.1, n], ['Düşey kuvvet, kv yukarı', 'kN/m', u.N, 456.6], ['Kayma direnci, kv yukarı', 'kN/m', u.N * 0.6 / 1.1, 249.1],
+        ['Deviren moment, kv aşağı', 'kNm/m', d.MO, 681.6, n], ['Tutan moment, kv aşağı', 'kNm/m', d.MR, 1211.6], ['Yatay kuvvet, kv aşağı', 'kN/m', d.V, 251.4], ['Düşey kuvvet, kv aşağı', 'kN/m', d.N, 500.4], ['Kayma direnci, kv aşağı', 'kN/m', d.N * 0.6 / 1.1, 272.9]];
+    }
+  },
+  {
+    id: 'kazik-imo', ad: 'Fore kazık taşıma gücü, negatif sürtünmeli', kaynak: 'İMO Ankara Şubesi, TBDY 2018 Bölüm 16 örnek hesapları, Örnek 5', url: 'https://www.imo.org.tr/Eklenti/8164,16-examples-imo-ankarapdf.pdf',
+    girdi: 'Çap 1,00 m, boy 22 m; 4–10 m arası −24,3 kPa, 10–18 m 51, 18–20 m 43, 20–22 m 780 kPa; uçta 24 MPa; yükleme deneyi yok', hesap() {
+      const r = zeminDirenci({ zemin: [{ t: 4, qs: 0 }, { t: 6, qs: -24.3 }, { t: 8, qs: 51 }, { t: 2, qs: 43 }, { t: 2, qs: 780 }], qb: 24000 }, ayar('C30', 'B420C'), { D: 1, L: 22, n: 1 });
+      return [['Çevre sürtünmesi Qks', 'kN', r.Qs, 6452], ['Uç direnci Qku', 'kN', r.Qb, 18849], ['Negatif sürtünme', 'kN', r.Qn, 458], ['Tasarım dayanımı Qtv', 'kN', r.al(1).tek, 13267]];
+    }
+  },
+  {
+    id: 'temel-itu', ad: 'Tekil temelde zımbalama, momentli kolon', kaynak: 'İTÜ, Betonarme II uygulaması, tekil temel', url: 'https://web.itu.edu.tr/mdaskiran/wp-content/uploads/2014/11/BAII_Uyg_Tekil-_Temel.doc',
+    girdi: 'Kolon 60 × 30 cm, temel 3,20 × 2,00 × 0,90 m (üstü eğimli); fctd = 1,0 MPa; N = 1711,9 kN, M = 188,8 kNm', hesap() {
+      const N = 1711.9, z = zimba({ fctd: 1 }, { c1: 600, c2: 300, d: 840, N, M1: 188.8 }), n = 'Kaynak momentsiz doğrultuda da 15 + 0,03h = 24 mm dışmerkezlik alıyor; AzFire yalnız girilen momentleri kullanır';
+      return [['Zımbalama çevresi up', 'm', z.up / 1e3, 5.16], ['Zımbalama kuvveti Vpd', 'kN', N - z.Ap / 1e6 * 267.5, 1272.9], ['Eğilme etkisi γ', '', z.g, 0.926, n], ['Dayanım Vpr, d = 0,64 m', 'kN', z.Vpr * 640 / 840, 3058, n]];
     }
   }
 ];

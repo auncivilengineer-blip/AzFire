@@ -6,6 +6,7 @@ import { tr, ozetYazi } from '../motor/bicim.js';
 import { Ikon, Durum, DurumSim, Sayi, Secim, CapSec, Alan, Acma, Parca, Pencere, Kroki, cm, sor, bildir } from '../ui/parcalar.jsx';
 import Goruntu3B from '../ui/Goruntu3B.jsx';
 import { Kesit, Boykesit, Plan, useGen } from '../ui/Cizim.jsx';
+import { planTakim } from '../motor/yol.js';
 import { DenetimListe, Kapasite } from '../ui/Denetim.jsx';
 import { TipSimge } from '../ui/TipSimge.jsx';
 import { dxfVer } from '../ui/dxfVer.js';
@@ -51,11 +52,11 @@ function Form({ el, D }) {
 }
 function Cizimler({ u, sekme, P, el }) {
   const [r, w] = useGen(), pz = useMemo(() => { const m = new Map(P.pozlar.filter(p => p.el === el.id).map(p => [imza(p), p.poz])); return t => m.get(imza(t)); }, [P, el.id]);
-  const [kat, setKat] = useState('alt'), k = u.kesitler, dar = w < 620, g = k.length === 1 || dar ? Math.min(w, 620) : Math.floor((w - 24 * (Math.min(3, k.length) - 1)) / Math.min(3, k.length)) - 1, genis = k.some(x => x.b > x.h * 3);
+  const [katS, setKat] = useState('alt'), yz = u.yuzler || [], kat = katS === 'alt' || katS === 'ust' || yz[katS] ? katS : 'alt', k = u.kesitler, dar = w < 620, g = k.length === 1 || dar ? Math.min(w, 620) : Math.floor((w - 24 * (Math.min(3, k.length) - 1)) / Math.min(3, k.length)) - 1, genis = k.some(x => x.b > x.h * 3);
   return <div ref={r} class="czk">
     {sekme === 'kesit' && <div class={'kesitler' + (genis ? ' alt' : '')}>{k.map(x => <figure key={x.ad}><Kesit k={x} gen={genis ? w : g} yuk={genis ? 250 : 420} />{k.length > 1 && <figcaption>{x.ad}</figcaption>}</figure>)}</div>}
     {sekme === 'boy' && <Boykesit u={u} ayar={P.ayar} poz={pz} gen={w} enY={u.eksen === 'z' ? 620 : 420} />}
-    {sekme === 'plan' && <><div class="ara1"><Parca ad="Donatı katı" v={kat} l={[['alt', 'Alt donatı'], ['ust', 'Üst donatı']]} onV={setKat} /></div>{u.takimlar.some(t => (kat === 'alt') === /^(alt|bottom) [xy]$/.test(t.ad)) ? <Plan u={u} ayar={P.ayar} poz={pz} gen={w} kat={kat} /> : <p class="soluk">Bu elemanda {kat === 'alt' ? 'alt' : 'üst'} donatı yok.</p>}</>}
+    {sekme === 'plan' && <><div class="ara1"><Parca ad="Donatı katı" v={kat} l={[['alt', 'Alt donatı'], ['ust', 'Üst donatı'], ...yz.map((y, i) => [i, y.kisa])]} onV={setKat} /></div>{yz[kat] ? <Plan u={yz[kat].u} ayar={P.ayar} poz={pz} gen={w} kat="ust" /> : planTakim(u, kat).length ? <Plan u={u} ayar={P.ayar} poz={pz} gen={w} kat={kat} /> : <p class="soluk">Bu elemanda {kat === 'alt' ? 'alt' : 'üst'} donatı yok.</p>}</>}
   </div>;
 }
 export function ElDonati({ P, id }) {

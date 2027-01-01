@@ -34,7 +34,7 @@ function Elle({ l, D, P }) {
         <td style="min-width:84px"><CapSec ad="Çap" v={p.cap} onV={v => pozDegis(k, 'cap', v)} /></td><td style="min-width:112px"><Secim ad="Şekil" v={p.sekil} l={Object.entries(A.SEKIL).map(([x, s]) => [x, s.ad])} onV={v => pozDegis(k, 'sekil', v)} /></td><td><Kroki p={p} /></td>
         {['a', 'b', 'c', ...(kirik ? ['d'] : [])].map(x => <td key={x}>{ol.includes(x) && <Sayi ad={x} v={p[x]} min={0} style="min-width:64px;width:70px" onV={v => pozDegis(k, x, v)} />}</td>)}<td><Sayi ad="Adet" v={p.adet} min={0} style="min-width:64px;width:70px" onV={v => pozDegis(k, 'adet', v)} /></td><td><Sayi ad="Benzer" v={p.benzer} min={0} style="min-width:58px;width:62px" onV={v => pozDegis(k, 'benzer', v)} /></td>
         <td class="s">{h.length ? (ilk ? '' : <span class="durum uygunsuz" title={h.join(', ')}><DurumSim d="uygunsuz" />{h[0]}</span>) : cm(A.kesimBoyu(p, P.ayar))}</td><td><button class="yalin kare" aria-label="Satırı sil" onClick={() => degistir(D => ({ ...D, pozlar: D.pozlar.filter(x => x.id !== k) }))}><Ikon ad="sil" /></button></td></tr>; })}</tbody></table><datalist id="imler">{im.map(x => <option key={x} value={x} />)}</datalist></div>
-      : <p class="soluk">Elemanlar dışında kalan donatı (istinat duvarı, bahçe duvarı, sehpa) için satır ekleyin ya da listeyi Excel’den alın.</p>}</section>;
+      : <p class="soluk">Elemanlar dışında kalan donatı (bahçe duvarı, lento, sehpa) için satır ekleyin ya da listeyi Excel’den alın.</p>}</section>;
 }
 export default function Donati() {
   const { D, P } = kullan(), [ara, setAra] = useState(''), [sim, setSim] = useState(''), [al, setAl] = useState(false), im = [...new Set(P.pozlar.map(p => p.imalat || 'Genel'))], k = ara.trim().toLocaleLowerCase('tr');

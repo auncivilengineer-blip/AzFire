@@ -13,6 +13,7 @@ export const SEKIL = {
   CIROZ: { ad: 'Çiroz',          olcu: ['a'],           kisa: 'İki ucu 135° kancalı' },
   CEMBER:{ ad: 'Çember etriye',  olcu: ['a'],           kisa: 'Dairesel etriye (a: dış çap), 135° kanca' },
   KIRIK: { ad: 'Kırık (merdiven)', olcu: ['a', 'b', 'c', 'd'], ist: ['a', 'c'], kisa: 'Eğik kol b, uçlarda yatay a ve c; d: eğik kolun yükselmesi' },
+  SPIRAL:{ ad: 'Spiral',         olcu: ['a', 'b', 'c'], ist: ['c'], kisa: 'Sürekli helis; a: dış çap, b: adım, c: çubuğun toplam boyu' },
   OZEL:  { ad: 'Özel (hazır boy)', olcu: ['a'],         kisa: 'Boyu projeden alınmış özel şekil' }
 };
 
@@ -71,6 +72,7 @@ export function kesimBoyu(p, ayar) {
     case 'ETR':   L = 2 * (a + b) - 3 * dE + 2 * uc; break;
     case 'CIROZ': L = a + 2 * uc; break;
     case 'CEMBER': L = Math.PI * (a - cap) + 2 * kanca135(cap, icE, ayar); break;
+    case 'SPIRAL': L = c; break;
     case 'KIRIK': L = a + b + c - ((a > 0) + (c > 0)) * (d && b > 0 ? dusumKirik(cap, ayar.icCapBoyuna || 6, Math.asin(Math.min(1, mm(p.d) / b))) : 0); break;
     default:      L = a;
   }
@@ -402,7 +404,7 @@ export function sutunTani(baslik) {
 function sekilTani(v) {
   const s = sade(v);
   if (SEKIL[String(v).trim().toUpperCase()]) return String(v).trim().toUpperCase();
-  if (/cember|daire|circular|ring/.test(s)) return 'CEMBER'; if (/ciroz|cross ?tie/.test(s)) return 'CIROZ'; if (/^kirik|^cranked/.test(s)) return 'KIRIK'; if (/etriye|stirrup|hoop|\btie/.test(s)) return 'ETR';
+  if (/spiral|fret|helis|helix/.test(s)) return 'SPIRAL'; if (/cember|daire|circular|ring/.test(s)) return 'CEMBER'; if (/ciroz|cross ?tie/.test(s)) return 'CIROZ'; if (/^kirik|^cranked/.test(s)) return 'KIRIK'; if (/etriye|stirrup|hoop|\btie/.test(s)) return 'ETR';
   if (/^u|cift/.test(s)) return 'U'; if (/^l|gonye/.test(s)) return 'L'; if (/ozel|special|custom/.test(s)) return 'OZEL';
   return 'DUZ';
 }

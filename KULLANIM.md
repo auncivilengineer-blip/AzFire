@@ -40,7 +40,7 @@ Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil y�
 1. **Ayarlar:** yönetmelik, beton, çelik, süneklik düzeyi, çubuk boyu.
 2. **Deprem:** tehlike haritasından aldığınız değerler (TBDY ve ASCE 7'de SS ve S1, Eurocode'da agR), zemin sınıfı, taşıyıcı sistem, kat ağırlıkları. X ve Y için ayrı periyot ve kat ötelemesi girilir, sayfanın üstünden yön seçilir. Deprem sınıfı elemanlara buradan geçer.
 3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Birleşik kuvvetleri elle yazabilir, tablodan alabilir ya da yalın yüklerden [birleştirebilirsiniz](#yük-birleşimleri). Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
-4. **Donatı:** elemanlardan gelen pozlar. İstinat duvarı, bahçe duvarı gibi parçaları elle ya da Excel'den ekleyin.
+4. **Donatı:** elemanlardan gelen pozlar. Bahçe duvarı, lento gibi parçaları elle ya da Excel'den ekleyin.
 5. **Kesim:** planı alın, föyü demirciye, etiketleri demetlere verin. Kesilince **Kesildi olarak işle** deyin; artıklar stoğa girer ve sonraki planda kullanılır.
 6. **Rapor:** bölümleri seçip yazdırın ya da PDF kaydedin. Döşeme, radye ve temelin alt ve üst donatı planları da basılır.
 7. **AutoCAD (DXF):** eleman sayfasındaki **DXF** düğmesi o elemanı, Rapor sayfasındaki **AutoCAD çizimleri** düğmesi bütün projeyi çizer.
@@ -94,7 +94,7 @@ Kirişte **Td** girilince burulma, kesmeyle birlikte denetlenir; gereken etriye 
 
 ## Eleman türleri
 
-Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L, U, T, I ve kutu kesit), kiriş, döşeme, kolon–kiriş birleşimi, merdiven, balkon, kısa konsol, asmolen döşeme.
+Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L, U, T, I ve kutu kesit), kiriş, döşeme, kolon–kiriş birleşimi, merdiven, balkon, kısa konsol, asmolen döşeme, istinat duvarı, kazıklı temel.
 
 ### Merdiven, balkon, kısa konsol ve asmolen
 
@@ -106,6 +106,15 @@ Merdiven, balkon ve asmolende iç kuvvet girilmez: kaplama ve hareketli yükü y
 | Balkon | Konsol plak. Uçtaki korkuluk ve parapet yükü ile korkuluğa gelen yatay yük de momente girer | İçeride aynı kotta döşeme yoksa **Moment nereye aktarılıyor** alanında kirişi seçin; kirişi bu burulmayla denetleyin |
 | Kısa konsol | TS 500 8.4 ve ACI 318 16.5'te kesme sürtünmesi, Eurocode'da çubuk modeli | Yatay çekme boşsa TS 500 ve ACI'de yönetmeliğin en az değerini program alır (TS 500'de 0,2·Vd). Eurocode'da program uyarır, değeri siz girersiniz |
 | Asmolen | Bir diş, tablalı kesit olarak çözülür. Sürekli açıklıkta yönetmeliğin moment katsayıları kullanılır | Tek açıklık girilir; komşu açıklıklar çok farklıysa katsayılar geçerli değildir |
+
+### İstinat duvarı ve kazıklı temel
+
+Zemin bilgisini zemin raporundan siz girersiniz. Yeni elemanda gelen değerler yalnız örnektir.
+
+| Eleman | Nasıl hesaplanır | Dikkat |
+|---|---|---|
+| İstinat duvarı | Konsol duvar, 1 metrelik şerit olarak çözülür. Toprak itkisini, ek yükü ve depremli itkiyi program bulur; devrilme, kayma, taşıma gücü, gövde ve ampatman donatısı denetlenir. Devrilme, kayma ya da taşıma gücü tutmuyorsa yeterli olacak arka ampatman boyu yazılır | Duvar arkasında su basıncı hesaba girmez: drenaj yapılacağı kabul edilir |
+| Kazıklı temel | Kolon yükleri rijit başlıkla kazıklara dağıtılır. Tek kazığın ve grubun zemin dayanımı, başlığın eğilmesi, kesmesi ve zımbalaması, kazık gövdesi denetlenir. Boy yetmiyorsa gereken kazık boyu yazılır | Oturan zemin tabakasında sürtünmeyi eksi girin. Üçgen dizilişli üç kazık girilemez |
 
 ### Bütün bina girerken
 
@@ -166,13 +175,13 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 52 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 64 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
 | Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
 |---|---|---|---|---|---|
-| TBDY 2018, TS 500 | 22 | 125 | 110 | %2,0 | 15 |
-| ACI 318-19 | 14 | 95 | 87 | %1,7 | 8 |
-| Eurocode 2 ve 8 | 16 | 91 | 75 | %1,7 | 16 |
+| TBDY 2018, TS 500 | 25 | 152 | 132 | %2,0 | 20 |
+| ACI 318-19 | 18 | 132 | 117 | %1,7 | 15 |
+| Eurocode 2, 7 ve 8 | 21 | 138 | 120 | %1,7 | 18 |
 
 ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı, burulma, sehim ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Yük birleşimlerinin katsayıları yönetmelik metninden alındı; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi. Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
@@ -201,6 +210,15 @@ ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı
 | Eurocode 2: iki kısa konsol | [Avrupa Beton Platformu](https://www.theconcreteinitiative.eu/images/ECP_Documents/Eurocode2_WorkedExamples.pdf) |
 | Eurocode 2: merdiven, dişli döşeme | [The Concrete Centre](https://www.concretecentre.com/TCC/media/TCCMediaLibrary/Events/Online%20course/CCIP_Worked_Examples_EC2.pdf), JRC raporu EUR 26566 |
 | Eurocode 2: konsol döşeme | [eurocodedesign](http://eurocodedesign.blogspot.com/2011/03/cantilever-slab-design.html); uçtaki yükte yalnız iç kuvvetler, [CalcTree](https://www.calctree.com/resources/cantilever-beam-formulas) |
+| TBDY: istinat duvarı, kazık taşıma gücü | [İMO Ankara Şubesi, Bölüm 16 örnekleri](https://www.imo.org.tr/Eklenti/8164,16-examples-imo-ankarapdf.pdf) |
+| TS 500: tekil temelde momentli zımbalama | [İTÜ, Betonarme II uygulaması](https://web.itu.edu.tr/mdaskiran/wp-content/uploads/2014/11/BAII_Uyg_Tekil-_Temel.doc) |
+| ACI 318: iki istinat duvarı | StructurePoint; [Yeni Zelanda MBIE, Modül 6](https://www.building.govt.nz/assets/Uploads/building-code-compliance/b-stability/b1-structure/geotechnical-guidelines/module6.pdf) |
+| ACI 318: iki kazık başlığı | StructurePoint (ACI 318-14); [R. R. Setiadi](https://ryanrakhmats.wordpress.com/wp-content/uploads/2021/07/simplified-pile-caps-design-with-strut-and-tie.pdf) |
+| Eurocode 7: istinat duvarı, çakma kazık | [Avrupa Komisyonu JRC raporu EUR 26227](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC85029/lbna26227enn.pdf) |
+| Eurocode 2: istinat duvarı donatısı | [LEMARG Engineering](https://mycivillinks.com/wp-content/uploads/2022/10/Structural-Design-of-Cantilever-Retaining-Wall-to-Eurocode-1.pdf) |
+| Eurocode 2: iki ve dört kazıklı başlık | [The Concrete Centre](https://www.concretecentre.com/TCC/media/TCCMediaLibrary/PDF%20attachments/Lecture-4-Analysis-cg-12-Oct-2017.pdf), Avrupa Beton Platformu |
+
+İstinat duvarı ve kazıkta yayımlanmış örneği bulunamayan yerler: TS 500 ve ACI 318-19 kazık başlığı, TBDY istinat duvarının donatısı, ASCE 7 ve EN 1998-5 ile depremli konsol duvar. Bunlar bağımsız denge hesaplarıyla sınanır (`test/zemin.test.js`).
 
 ACI ve Eurocode'da bilinmesi gereken farklar:
 
@@ -239,7 +257,8 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 - Eurocode ülke ekleri; ACI'de 18.12 (diyafram), 18.14 (deprem çerçevesine katılmayan elemanlar) ve 18.10.8 (düşey perde parçaları).
 - ABD birimleri ve inç çubuklar.
 - Yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler.
-- Kazıklı temel, şev, istinat duvarı ve sıvılaşma hesabı.
+- Şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı, kazıkta zeminin eğmesi (kinematik etkileşim).
+- İstinat duvarının tepe ötelenmesi; Eurocode 7'de tasarım yaklaşımı DA3.
 - Dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme.
 - Çatlak genişliği; radye ve bağ kirişinde sehim.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.

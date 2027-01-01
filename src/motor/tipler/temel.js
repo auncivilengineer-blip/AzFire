@@ -28,6 +28,13 @@ export const alanlar = [
   ['Tasarım etkileri', [{ k: 'yukler', t: 'yuk', ad: 'Yük birleşimleri (kolon altında)', sutun: [['ad', 'Birleşim'], ['N', 'N', 'kN'], ['Mx', 'M (x yönü)', 'kNm'], ['My', 'M (y yönü)', 'kNm'], ['Vx', 'Vx', 'kN'], ['Vy', 'Vy', 'kN'], ['kg', 'G katsayısı', '']] }]]
 ];
 
+/* Üst ızgaranın kesitteki yeri: y 0 x kesiti (kesilen çubuklar üst y), 1 y kesiti (üst x). L: kesitin boyu */
+export function ustIzgara(g, L, h, yer, y, gn = 0) {
+  if (!g.ustVar) return { cubuk: [], hat: null };
+  const pp = n0(g.pp), cu = n0(g.cu), k = n0(g.cax) / 10 + 0.5, z = s => h / 2 - pp - cu / 20 - s * cu / 10;
+  return { cubuk: yer(L - 2 * k - 8, n0(g.su)).map(x => ({ x, y: z(y ? 0 : 1), cap: cu, rol: 'boyuna' })), hat: { x: L / 2 - k - pp, y: z(y ? 1 : 0), cap: cu, gn: -gn } };
+}
+
 export function uret(g, ayar) {
   const Bx = n0(g.Bx), By = n0(g.By), h = n0(g.h), pp = n0(g.pp), cax = n0(g.cax), cay = n0(g.cay), gn = ucGonye(n0(g.gon), Math.max(cax, cay), h - 2 * pp), T = [], X = [1, 0, 0], Y = [0, 1, 0], U = [0, 0, 1], A = [0, 0, -1];
   const xAlt = Bx >= By, z1 = pp + (xAlt ? 0 : cay / 10), z2 = pp + (xAlt ? cax / 10 : 0), yer = (L, s) => dagit(-L / 2 + pp + 4, L / 2 - pp - 4, s || 25), sek = gn > 0 ? 'U' : 'DUZ';
@@ -35,10 +42,10 @@ export function uret(g, ayar) {
   izg('alt x', cax, Bx, X, z1, U, yer(By, n0(g.sax)), gn); izg('alt y', cay, By, Y, z2, U, yer(Bx, n0(g.say)), gn);
   if (g.ustVar) { const c = n0(g.cu), k = cax / 10 + 0.5; const G2 = gn; const y2 = yer(By - 2 * k - 8, n0(g.su)), x2 = yer(Bx - 2 * k - 8, n0(g.su)); izg('üst x', c, Bx - 2 * k, X, h - pp, A, y2, G2); izg('üst y', c, By - 2 * k, Y, h - pp - c / 10, A, x2, G2); }
   const cx = n0(g.cx), cy = n0(g.cy), govde = [{ tip: 'kutu', x: -Bx / 2, y: -By / 2, z: 0, dx: Bx, dy: By, dz: h }, { tip: 'kutu', komsu: true, x: -cx / 2, y: -cy / 2, z: h, dx: cx, dy: cy, dz: n0(g.hKol) || 80 }];
-  const kes = (ad, L, c, s, z, cD, zD) => ({ ad, b: L, h, plak: true, cubuk: yer(L, s).map(x => ({ x, y: z + c / 20 - h / 2, cap: c, rol: 'boyuna' })), hat: { x: L / 2 - pp, y: zD + cD / 20 - h / 2, cap: cD, gn }, etriye: [], ciroz: [], ust: { b: 0 } });
+  const kes = (ad, L, c, s, z, cD, zD, y) => ({ ad, b: L, h, plak: true, cubuk: [...yer(L, s).map(x => ({ x, y: z + c / 20 - h / 2, cap: c, rol: 'boyuna' })), ...ustIzgara(g, L, h, yer, y).cubuk], hat2: ustIzgara(g, L, h, yer, y, gn).hat, hat: { x: L / 2 - pp, y: zD + cD / 20 - h / 2, cap: cD, gn }, etriye: [], ciroz: [], ust: { b: 0 } });
   return {
     takimlar: T, govde, beton: Bx * By * h / 1e6, kalip: 2 * (Bx + By) * h / 1e4, eksen: 'x', boy: Bx, bolgeler: [], plan: { temel: true, Lx: Bx, Ly: By, cx, cy },
-    kesitler: [{ ...kes('x kesiti', Bx, cay, n0(g.say), z2, cax, z1), ust: { b: cx } }, { ...kes('y kesiti', By, cax, n0(g.sax), z1, cay, z2), ust: { b: cy } }],
+    kesitler: [{ ...kes('x kesiti', Bx, cay, n0(g.say), z2, cax, z1, 0), ust: { b: cx } }, { ...kes('y kesiti', By, cax, n0(g.sax), z1, cay, z2, 1), ust: { b: cy } }],
     ozet: { dx: h - z1 - cax / 20, dy: h - z2 - cay / 20, nx: yer(By, n0(g.sax)).length, ny: yer(Bx, n0(g.say)).length, gn }
   };
 }

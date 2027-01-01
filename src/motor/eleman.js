@@ -18,6 +18,8 @@ import * as asmolen from './tipler/asmolen.js';
 import * as merdiven from './tipler/merdiven.js';
 import * as balkon from './tipler/balkon.js';
 import * as kkonsol from './tipler/kkonsol.js';
+import * as istinat from './tipler/istinat.js';
+import * as kazikli from './tipler/kazikli.js';
 
 export const TIP = {
   kolon: { ad: 'Kolon', on: onEk('S'), mod: kolon, imalat: 'Kolonlar', ne: 'Dikdörtgen ya da daire kesit, bindirme ya da manşon, sarılma bölgeleri' },
@@ -27,15 +29,17 @@ export const TIP = {
   doseme: { ad: 'Döşeme', on: onEk('D'), mod: doseme, imalat: 'Döşemeler', ne: 'Tek ve çift doğrultuda çalışan kirişli plak' },
   temel: { ad: 'Tekil temel', on: onEk('T'), mod: temel, imalat: 'Temeller', ne: 'Taban basıncı, zımbalama, eğilme, kayma' },
   radye: { ad: 'Radye temel', on: onEk('R'), mod: radye, imalat: 'Temeller', ne: 'Alt ve üst donatı, kolon altı zımbalama' },
+  kazikli: { ad: 'Kazıklı temel', on: onEk('KT'), mod: kazikli, imalat: 'Temeller', ne: 'Tek kolon altında kazık başlığı ve yuvarlak kazıklar: kazık yükleri, taşıma gücü, zımbalama, kazık donatısı' },
   bagkirisi: { ad: 'Bağ kirişi', on: onEk('BK'), mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, depremde çekme ve basınç' },
   asmolen: { ad: 'Asmolen döşeme', on: onEk('AD'), mod: asmolen, imalat: 'Döşemeler', ne: 'Bir doğrultuda dişli döşeme: tek dişin tablalı kesiti, kesme, tabla hasırı, enine dişler' },
   merdiven: { ad: 'Merdiven', on: onEk('M'), mod: merdiven, imalat: 'Merdivenler', ne: 'Kol ve sahanlıklarıyla kırık plak: basamak ağırlığı, eğilme, dönüşlerde çubukların kesişmesi, sehim' },
   balkon: { ad: 'Balkon', on: onEk('BL'), mod: balkon, imalat: 'Döşemeler', ne: 'Bir kenarından tutulu konsol plak: uçta korkuluk yükü, üst donatının içeride kenetlenmesi, uç sehimi' },
   kkonsol: { ad: 'Kısa konsol', on: onEk('KK'), mod: kkonsol, imalat: 'Kolonlar', ne: 'Kolondan çıkan, mesnet yükü taşıyan konsol: ana çekme donatısı, yatay etriye, kenetlenme' },
+  istinat: { ad: 'İstinat duvarı', on: onEk('IP'), mod: istinat, imalat: 'İstinat duvarları', ne: 'Betonarme konsol duvar: toprak ve deprem itkisi, devrilme, kayma, zemin gerilmesi, gövde ve temel donatısı' },
   dugum: { ad: 'Kolon–kiriş birleşimi', on: onEk('B'), mod: dugum, imalat: '', sayimsiz: true, ne: 'Güçlü kolon koşulu ve birleşim kesmesi' }
 };
 /* Listelerde ve menülerde sıra */
-export const TIP_SIRA = ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'asmolen', 'merdiven', 'balkon', 'kkonsol', 'dugum'].filter(t => TIP[t]);
+export const TIP_SIRA = ['temel', 'radye', 'kazikli', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'asmolen', 'merdiven', 'balkon', 'kkonsol', 'istinat', 'dugum'].filter(t => TIP[t]);
 const kopya = x => JSON.parse(JSON.stringify(x));
 export const yeniG = (tip, ayar) => ({ ...kopya(TIP[tip].mod.varsayilan), ...kopya(kodVars(tip, ayar)) });
 
