@@ -45,5 +45,11 @@
   .dyn li { grid-template-columns: minmax(0, 1fr); gap: 5px; } .dyn a { text-align: left; padding: 10px 0; } .dsl { grid-template-columns: minmax(0, 1fr); gap: 12px; } .dsl ul { columns: 1; }
 }
 @media (max-width: 860px) { .yk3.sol span { right: auto; left: 30px; text-align: left; } .yk3.sol i { right: auto; left: 0; width: 30px; } }
-@media (min-width: 861px) { .kahr3 canvas { mask-image: linear-gradient(to right, transparent 34%, #000 45%); } }
+@media (min-width: 861px) {
+  .kahr3 canvas { mask-image: linear-gradient(to right, transparent 34%, #000 45%); }
+  /* Soldaki etiket (bağlandığı nokta --ax) yazı bloğunun sağ kenarına varmadan alt satıra iner */
+  .yk3.sol span { white-space: normal; text-wrap: balance; width: max-content; max-width: max(104px, calc(var(--ax) - 72px - max(0px, 50vw - var(--en) / 2 - var(--yan)) - var(--yan) - min(540px, 44vw))); }
+  .kahy .kds b { text-wrap: balance; } .yk3.sol:has(+ .sol) span { transform: translateY(-76%); } .yk3.sol + .sol span { transform: translateY(-24%); }
+}
+@media (min-width: 861px) and (max-width: 980px) { .yk3.sol span { right: 24px; } .yk3.sol i { width: 24px; } }
 @media (max-width: 620px) { .dng { grid-template-columns: minmax(0, 1fr); } .dng > * { padding: 18px 16px; } .dng > * + * { border-left: 0; border-top: 1px solid var(--cizgi); } .kahy .ara1 { width: 100%; } .kahy .ara1 button { flex: 1 1 auto; } .yk3.ust, .yk3.alt { display: none; } }

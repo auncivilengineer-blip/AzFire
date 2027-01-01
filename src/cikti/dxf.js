@@ -136,8 +136,9 @@ function plan(c, u, et, kat) {
   c.yazi(kat === 'alt' ? 'Alt donatı planı' : 'Üst donatı planı', G[0], ust + 8, 7, 'baslik'); c.o = o;
 }
 
-/* Tablo: [baslik, genişlik, hiza]; satırda hücre yazı ya da çizen işlev. (0,0) sol üst köşe */
+/* Tablo: [baslik, en az genişlik, hiza]; satırda hücre yazı ya da çizen işlev. Sütun, en uzun yazısına göre genişler. (0,0) sol üst köşe */
 function tablo(c, ad, sut, sat, sh = 13, h = 6) {
+  sut = sut.map(([b, w, hz], i) => [b, Math.max(w, ...[b, ...sat.map(r => r[i])].map(v => typeof v === 'function' ? 0 : Math.ceil(gen(v, h)) + 7)), hz]);
   const W = sut.reduce((t, s) => t + s[1], 0); c.yazi(ad, 0, 6, 7, 'baslik'); let y = 0;
   const yaz = (r, sh) => { let x = 0; r.forEach((v, i) => { const [, w, hz] = sut[i]; if (typeof v === 'function') v(x, y - sh, w, sh); else if (v !== '') c.yazi(v, hz === 2 ? x + w - 4 : hz === 1 ? x + w / 2 : x + 4, y - sh / 2 - h / 2, h, 'yazi', hz || 0); x += w; }); y -= sh; c.cizgi(0, y, W, y, 'cizelge'); };
   c.cizgi(0, 0, W, 0, 'cizelge'); yaz(sut.map(s => s[0]), 13); for (const r of sat) yaz(r, r.sh || sh); let x = 0; for (const s of [...sut, [, 0]]) { c.cizgi(x, 0, x, y, 'cizelge'); x += s[1]; } return [W, -y + 14];

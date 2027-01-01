@@ -1,6 +1,9 @@
 /* DXF dosyası: biçim kuralları, çizilen çubukların listeyle tutarlılığı, Türkçe yazı */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import * as P from '../src/motor/proje.js';
 import { bina } from '../src/motor/bina.js';
 import { projeHesap, TIP } from '../src/motor/eleman.js';
@@ -44,3 +47,7 @@ test('dxf: Türkçe harf, çap imi ve kod sayfası dışı harf', () => {
   const D = P.ornek(); D.ayar.proje = 'Çağrı Işık Şantiyesi'; assert.ok(ic(D).n.some(x => x.k[1]?.startsWith('Çağrı Işık Şantiyesi')));
 });
 test('dxf: altı katlı bina tek dosyada', () => { const D = bina(), { n } = ic(D); assert.equal(n.filter(x => x.tur === 'TEXT' && x.k[40] === '12').length, D.elemanlar.filter(e => !TIP[e.tip].sayimsiz).length); });
+test('dxf: çizelgede her yazı sütununa sığar, Türkçe ve İngilizce', async () => {
+  const KOK = fileURLToPath(new URL('..', import.meta.url)), kos = (dil, ek) => promisify(execFile)(process.execPath, [...ek, 'test/dxf-tablo.mjs'], { cwd: KOK, env: { ...process.env, AZ_DIL: dil, NODE_TEST_CONTEXT: '' } });
+  for (const { stdout } of await Promise.all([kos('tr', []), kos('en', ['--import', './arac/dil-yukle.mjs'])])) { const { sayi, tasan } = JSON.parse(stdout); assert.ok(sayi > 1000); assert.deepEqual(tasan, []); }
+});

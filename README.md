@@ -58,7 +58,7 @@ Tam liste: [Kapsam dışında kalanlar](KULLANIM.md#kapsam-dışında-kalanlar).
 - **ACI ve Eurocode** örnekleri en çok kesit dayanımını, kesmeyi, zımbalamayı, sargıyı ve deprem yükünü sınar; düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı. Bu iki seçenek TBDY kadar uzun denenmedi; ilk projelerinizde sonuçları kendi programınızla karşılaştırın.
 - **T, I ve kutu perde:** taşıma gücü, bağımsız bir lif çözümüyle karşılaştırılır.
 - **Altı katlı bir bina** (99 eleman) deprem yükünden kesim planına kadar girildi. Kaynak bir ODTÜ yüksek lisans tezi; farklar ve kabuller [kılavuzda](KULLANIM.md#doğrulama) yazılı.
-- **116 otomatik test** her değişiklikte çalışır.
+- **117 otomatik test** her değişiklikte çalışır.
 
 Bunlar programın hatasız olduğunu göstermez. Bağımsız bir kurum ya da meslek odası denetimi yapılmadı. Bir sonucu yanlış bulursanız [hesap hatası bildirin](https://github.com/auncivilengineer-blip/AzFire/issues/new/choose).
 
