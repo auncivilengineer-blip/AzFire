@@ -9,7 +9,7 @@ import { spektrum, dtsBul, bysBul, depremHesap, depremYon, varsayilanDeprem } fr
 import { tabanBasinci, zimba } from '../src/motor/tipler/plak.js';
 import { mrKolon } from '../src/motor/tipler/kolon.js';
 import * as P from '../src/motor/proje.js';
-import { cevre, ikiEksenliOran } from '../src/motor/kesit.js';
+import { cevre, ikiEksenliOran, mr } from '../src/motor/kesit.js';
 import { eslestir } from '../src/motor/sureklilik.js';
 const S = { ...VARSAYILAN, dts: '1', SDS: 1.27, zemin: 'ZC' };
 const yakin = (x, y, oran, ad = '') => assert.ok(Math.abs(x - y) <= Math.abs(y) * oran + 1e-9, `${ad} ${x} ≈ ${y}`);
@@ -68,7 +68,7 @@ test('800 rastgele elemanda 3B eksen boyu kesim boyuna eşit ve çubuklar betonu
     kolon: () => ({ kesit: sec(['dik', 'dik', 'daire']), b: ar(30, 80), h: ar(30, 120), D: ar(35, 90), H: ar(260, 450), hk: ar(40, 80), nx: ar(2, 6, 1), ny: ar(2, 8, 1), n: ar(6, 14, 1), cb: sec([14, 16, 20, 25, 28]), ce: sec([8, 10, 12]), cx: ar(0, 3, 1), cy: ar(0, 3, 1), sc: ar(5, 12, 1), so: ar(10, 20, 1), konum: sec(['ara', 'temel', 'son']), ekTip: sec(['bindirme', 'manson']) }),
     kiris: () => ({ bw: ar(25, 60), h: ar(30, 90), ln: ar(250, 900), ms: ar(30, 80), md: ar(30, 80), sol: sec(['kenar', 'orta', 'orta', 'kiris']), sag: sec(['kenar', 'orta', 'orta', 'kiris']), ekyok: r() < 0.2, usSol: sec(['', '', -90, 200]), usSag: sec(['', '', -90, 300]), tabla: sec(['T', 'L', 'yok']), na: ar(2, 6, 1), nu: ar(2, 5, 1), ca: sec([12, 14, 16, 20]), cu: sec([12, 14, 16, 20]), nis: ar(0, 4, 1), nid: ar(0, 4, 1), nia: ar(0, 3, 1), ng: ar(0, 3, 1), sc: ar(6, 12, 1), so: ar(10, 25, 1) }),
     perde: () => ({ Lw: ar(200, 700), bw: ar(25, 40), H: ar(270, 400), Hw: ar(300, 3000), konum: sec(['ara', 'temel', 'son']), ht: ar(60, 120), lu: ar(50, 120), nu: sec([6, 8, 10, 12]), cu: sec([14, 16, 20]), bagK: false }),
-    kperde: () => ({ sekil: sec(['U', 'U', 'L']), Lg: ar(200, 600), bg: ar(25, 40), Lk: ar(170, 400), Lk2: sec(['', '', ar(170, 400)]), bk: ar(25, 40), H: ar(270, 400), Hw: ar(300, 3000), konum: sec(['ara', 'temel', 'son']), ht: ar(60, 120), ek: ar(30, 45), nek: ar(1, 3, 1), lu: ar(30, 55), nu: sec([4, 6, 8, 10]), cu: sec([14, 16, 20]), cuc: ar(0, 3, 1) }),
+    kperde: () => ({ sekil: sec(['U', 'L', 'T', 'I', 'kutu']), Lg: ar(200, 600), bg: ar(25, 40), Lk: ar(170, 400), Lk2: sec(['', '', ar(170, 400)]), bk: ar(25, 40), H: ar(270, 400), Hw: ar(300, 3000), konum: sec(['ara', 'temel', 'son']), ht: ar(60, 120), ek: ar(30, 45), nek: ar(1, 3, 1), lu: ar(30, 55), nu: sec([4, 6, 8, 10]), cu: sec([14, 16, 20]), cuc: ar(0, 3, 1) }),
     doseme: () => ({ Lx: ar(250, 700), Ly: ar(250, 1200), h: ar(12, 20, 1), sol: sec(['kenar', 'surekli', 'komsu']), sag: sec(['kenar', 'surekli', 'komsu']), alt: sec(['kenar', 'surekli', 'komsu']), ust: sec(['kenar', 'surekli', 'komsu']) }),
     temel: () => ({ Bx: ar(150, 450), By: ar(150, 450), h: ar(40, 90), gon: ar(0, 30) }), radye: () => ({ Lx: ar(600, 2500), Ly: ar(600, 2500), h: ar(40, 120), gon: ar(0, 35), bolge: [['ax', 100, 400], ['uy', 900, 1200]].map(([yer, x, y]) => ({ ad: yer, yer, c: 20, s: ar(10, 25), boy: ar(200, 900), gen: ar(100, 600), x, y, M: 300 })) }),
     bagkirisi: () => ({ b: ar(30, 50), h: ar(40, 80), ln: ar(200, 700), ms: ar(60, 200), nu: ar(2, 5, 1), na: ar(2, 5, 1) })
@@ -91,6 +91,28 @@ test('800 rastgele elemanda 3B eksen boyu kesim boyuna eşit ve çubuklar betonu
     }
   }
   console.log('   denetlenen çubuk: ' + n);
+});
+
+/* T, I ve kutu kesitli perdeler */
+const lif = (o, m, teta, N) => { // bağımsız lif çözümü: 1 cm'lik kareler
+  const nx = Math.cos(teta), ny = Math.sin(teta), L = []; const ic = (p, x, y) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
+  for (let x = 0.5; x < 400; x++) for (let y = 0.5; y < 400; y++) if (ic(o.P, x, y) && !(o.bosluk || []).some(b => ic(b, x, y))) L.push([x * 10, y * 10]);
+  const xo = L.reduce((t, p) => t + p[0], 0) / L.length, yo = L.reduce((t, p) => t + p[1], 0) / L.length, ust = Math.max(...o.P.map(p => p[0] * 10 * nx + p[1] * 10 * ny)); let a = 1, b = 1e5, M = 0;
+  const f = c => { let n = 0; M = 0; for (const [x, y] of L) { const s = ust - x * nx - y * ny; const w = Math.min(1, Math.max(0, (m.k1 * c - s) / 10 + 0.5)); if (w) { const F = m.sb * 100 * w; n += F; M += F * ((x - xo) * nx + (y - yo) * ny); } } for (const q of o.cubuk) { const s = ust - q.x * 10 * nx - q.y * 10 * ny, e = Math.max(-m.fyd, Math.min(m.fyd, 600 * (c - s) / c)) - (s <= m.k1 * c ? m.sb : 0), F = alan(q.cap) * Math.max(-m.fyd, e); n += F; M += F * ((q.x * 10 - xo) * nx + (q.y * 10 - yo) * ny); } return n / 1e3; };
+  for (let i = 0; i < 50; i++) { const c = (a + b) / 2; if (f(c) < N) a = c; else b = c; } f(a); return M / 1e6;
+};
+test('T, I ve kutu perde: alan, çubuk sayısı ve taşıma gücü bağımsız lif çözümüyle aynı', () => {
+  const A = { T: 200 * 25 + 235 * 25, I: 2 * 200 * 25 + 210 * 25, kutu: 260 * 200 - 210 * 150 }, kalip = { T: 2 * (260 + 200), I: 2 * 260 + 4 * 200 - 2 * 25, kutu: 2 * (260 + 200) + 2 * (210 + 150) };
+  for (const sekil of ['T', 'I', 'kutu']) {
+    const h = hes('kperde', { sekil }), m = malzeme(S), o = h.u.ozet, k = h.kapasite.kesit; yakin(h.u.beton, A[sekil] * 300 / 1e6, 1e-9); yakin(k.Ac, A[sekil] * 100, 1e-6); yakin(h.u.kalip, kalip[sekil] * (300 - 14) / 1e4, 1e-6);
+    for (const t of [0, Math.PI, Math.PI / 2]) yakin(mr(k, t, 3000).Mr, lif(o, m, t, 3000), 0.005);
+    for (let i = 0; i < o.cubuk.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(o.cubuk[i].x - o.cubuk[j].x, o.cubuk[i].y - o.cubuk[j].y) > 2.5, sekil + ' çubukları üst üste');
+  }
+  const kisa = hes('kperde', { sekil: 'T', Lk: 120 }); assert.equal(kisa.u.ozet.K[1].blg[0].tip, 'tam'); assert.ok(!kisa.hata);
+  // kesme: x yönünde kutu kesitin iki gövdesi, y yönünde iki kolu çalışır
+  const b = hes('kperde', { sekil: 'kutu' }), m = malzeme(S), ro = 2 * alan(12) / (250 * 200), Vr = A => A * (0.65 * m.fctd + ro * m.fywd) / 1e3; yakin(satir(b, /^Kesme dayanımı, x/).sinir, Vr(2 * 2600 * 250), 1e-6); yakin(satir(b, /^Kesme dayanımı, y/).sinir, Vr(2 * 2000 * 250), 1e-6);
+  const t = hes('kperde', { sekil: 'T' }); yakin(satir(t, /^Kesme dayanımı, x/).sinir, Vr(2600 * 250), 1e-6); yakin(satir(t, /^Kesme dayanımı, y/).sinir, Vr(2000 * 250), 1e-6);
+  yakin(satir(t, /^Yatay donatının başlıkta/).sinir, 0.12 * m.fyd / m.fctd * 1.2, 1e-6); assert.equal(satir(t, /^Yatay donatının başlıkta/).durum, 'uygun');
 });
 
 test('kiriş kapasite kesmesi elle: Ve = Vdy + (Mpi + Mpj)/ℓn', () => {

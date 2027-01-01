@@ -58,7 +58,7 @@ function kesit(c, k, ayar) {
   const tb = k.tabla ? Math.min(60, Math.max(26, k.b)) : 0, sol = k.tabla && k.tablaYon !== 'L' ? tb : 0, sag = k.tabla ? tb : 0, ux = k.b / 2 + sol, uy = k.h / 2, X = x => x + ux, Y = y => y + uy, H = k.h, o = c.o, pay = 22;
   c.o = [o[0] + pay, o[1] + pay];
   if (k.daire) c.daire(X(0), Y(0), k.b / 2, 'beton');
-  else if (k.poly) c.yol(k.poly.map(p => [X(p[0]), Y(p[1])]), 'beton', { kapali: true });
+  else if (k.poly) for (const q of [k.poly, ...(k.bosluk || [])]) c.yol(q.map(p => [X(p[0]), Y(p[1])]), 'beton', { kapali: true });
   else if (k.tabla) { const a = sol, b = sol + k.b, t = H - k.tabla; if (sol) c.yol([[0, H], [b + sag, H]], 'beton'); else c.yol([[a, H], [b + sag, H]], 'beton'); if (sol) c.yol([[0, t], [a, t], [a, 0], [b, 0], [b, t], [b + sag, t]], 'beton'); else c.yol([[a, H], [a, 0], [b, 0], [b, t], [b + sag, t]], 'beton'); }
   else c.kutu(0, 0, k.b, H, 'beton');
   if (k.ust) for (const s of [-1, 1]) c.cizgi(X(s * k.ust.b / 2), H, X(s * k.ust.b / 2), H + 34, 'komsu');
