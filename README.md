@@ -2,7 +2,7 @@
 
 Betonarme elemanın ölçülerini, donatısını ve iç kuvvetlerini girersiniz. AzFire bunları TBDY 2018 ve TS 500'e göre madde madde denetler, donatıyı üç boyutlu kurar, metrajı, kesim planını, AutoCAD çizimini ve hesap raporunu çıkarır. Tarayıcıda çalışır; üyelik, sunucu ve kurulum istemez.
 
-[![AzFire tanıtım videosu, 84 saniye](belgeler/tanitim.gif)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
+[![AzFire tanıtım videosu, 84 saniye](belgeler/tanitim.webp)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4)
 
 [Programı indir (AzFire.html)](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire.html) · [84 saniyelik videoyu izle](https://github.com/auncivilengineer-blip/AzFire/releases/latest/download/AzFire-tanitim.mp4) · [Kullanım kılavuzu](KULLANIM.md) · [English](#english)
 
