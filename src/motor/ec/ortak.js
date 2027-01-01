@@ -1,0 +1,39 @@
+/* EN 1992-1-1 ve EN 1998-1 ortak bağıntılar, önerilen değerlerle. Gerilme MPa, boy mm; kuvvet kN. */
+import { enAz, sart, bilgi } from '../bicim.js';
+
+export const E2 = 'EN 1992-1-1 ', E8 = 'EN 1998-1 ';
+export const dch = a => a.suneklik === 'yuksek' || !a.suneklik, dcm = a => a.suneklik === 'sinirli', dcl = a => a.suneklik === 'normal';
+export const nu1 = m => 0.6 * (1 - m.fck / 250);                                   // 6.6N, 6.11.aN'de ν1 = ν
+export const vmin = (m, d) => 0.035 * Math.pow(kd(d), 1.5) * Math.sqrt(m.fck);      // 6.3N
+export const kd = d => Math.min(2, 1 + Math.sqrt(200 / d));
+/* 6.2.2(1) donatısız kesme dayanımı. Asl mm², N kN (basınç +) */
+export function vrdc(m, bw, d, { Asl = 0, N = 0, Ac = 1 } = {}) {
+  const ro = Math.min(0.02, Asl / (bw * d)), s = Math.min(0.2 * m.fcd, N * 1e3 / Ac), t = 0.18 / m.gmc * kd(d) * Math.cbrt(100 * ro * m.fck);
+  return Math.max(0, Math.max(t, vmin(m, d)) + 0.15 * s) * bw * d / 1e3;
+}
+/* 6.2.3(3) düşey etriyeli kesme dayanımı. cot verilmezse 1–2,5 arasında dayanımı en büyük yapan değer seçilir.
+   N kN basınç +; αcw 6.11.aN–cN */
+export function vrd(m, bw, z, Asw, s, { cot, N = 0, Ac = 1, verim = 1 } = {}) {
+  const sc = Math.max(0, N * 1e3 / Ac) / m.fcd, ac = sc <= 0.25 ? 1 + sc : sc <= 0.5 ? 1.25 : Math.max(0, 2.5 * (1 - sc)), R = ac * bw * z * nu1(m) * m.fcd / 1e3, q = verim * Asw / s * z * m.fywd / 1e3;
+  const c = cot || (q > 0 ? Math.min(2.5, Math.max(1, Math.sqrt(Math.max(0, R / q - 1)))) : 2.5), max = R / (c + 1 / c);
+  return { s: q * c, max, cot: c, V: Math.min(q * c, max), ust: R / 2 };
+}
+export const roWmin = m => 0.08 * Math.sqrt(m.fck) / m.fywk;                        // 9.5N
+export const asMin = (m, b, d) => Math.max(0.26 * m.fctm / m.fyk, 0.0013) * b * d;   // 9.1N
+/* 5.2.3.4(3): gerekli eğrilik sünekliği. carp: q0'ın çarpanı (MEd/MRd ya da 2/3) */
+export function muFi(ayar, m, carp = 1) {
+  const q = Math.max(1, (+ayar.q0 || (dch(ayar) ? 5.85 : 3.9)) * carp), T1 = +ayar.T1 || 0, TC = +ayar.TC || 0;
+  const mu = T1 && TC && T1 < TC ? 1 + 2 * (q - 1) * TC / T1 : 2 * q - 1;
+  return mu * (m.sinif === 'B' ? 1.5 : 1);
+}
+export const muYaz = (ayar, mu) => `μφ = ${mu}` + (+ayar.q0 ? '' : ' (q0 deprem sayfasından gelmedi, çerçeve değeri alındı)');
+export function malzemeSat(L, m, ayar) {
+  L.push(enAz(dcl(ayar) ? E2 + '3.1.2' : E8 + (dch(ayar) ? '5.5.1.1' : '5.4.1.1'), 'Beton sınıfı', m.fck, dch(ayar) ? 20 : dcm(ayar) ? 16 : 12, 'MPa'));
+  if (dch(ayar)) L.push(sart(E8 + '5.5.1.1', 'Donatı çeliği', m.sinif === 'C', m.sinif === 'C' ? `${ayar.celik}, C sınıfı` : 'DCH kritik bölgelerinde C sınıfı çelik gerekir'));
+  else if (dcm(ayar)) L.push(bilgi(E8 + '5.4.1.1', 'Donatı çeliği', `${m.sinif} sınıfı çelik${m.sinif === 'B' ? '; μφ 1,5 kat alınır' : ''}`));
+}
+// 4.4.1: cnom = max(φ; cmin,dur = 15 (XC1, S4); 10) + Δcdev 10 mm
+export const cnom = (cap, dur = 15) => Math.max(cap, dur, 10) + 10;
+export const netAra = (cap, ayar) => Math.max(cap, (+ayar.agrega || 22) + 5, 20);     // 8.2(2)
+/* 5.4.3.2.2(8): sargı etkinliği. bi: tutulan çubuk aralıkları (mm), b0, h0 etriye ekseninden çekirdek, s aralık */
+export const sargiAlfa = (bi, b0, h0, s) => Math.max(0, 1 - bi.reduce((t, x) => t + x * x, 0) / (6 * b0 * h0)) * Math.max(0, 1 - s / (2 * b0)) * Math.max(0, 1 - s / (2 * h0));

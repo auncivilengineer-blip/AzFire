@@ -2,6 +2,7 @@
 import { kesimBoyu, pozHesap, metraj, dogrula, adetToplam, VARSAYILAN } from './cekirdek.js';
 import { denetimOzeti, n0 } from './bicim.js';
 import { depremHesap, SISTEM } from './deprem.js';
+import { denetle } from './yonet.js';
 import * as kolon from './tipler/kolon.js';
 import * as kiris from './tipler/kiris.js';
 import * as perde from './tipler/perde.js';
@@ -40,7 +41,7 @@ export function hesapla(el, ayar, elemanlar) {
   if (b && b.anah === anah) return b.r;
   let r;
   try {
-    const ctx = { elemanlar, ayar, ust }, u = T.mod.uret(el.g, ayar, ctx), d = T.mod.denetle(el.g, ayar, u, ctx);
+    const ctx = { elemanlar, ayar, ust }, u = T.mod.uret(el.g, ayar, ctx), d = denetle(el.tip, T.mod, el.g, ayar, u, ctx);
     r = { u, liste: d.liste, kapasite: d.kapasite, sonuc: denetimOzeti(d.liste) };
   } catch (e) { r = { hata: 'Ölçülerle kesit kurulamadı. Boyutları, örtüyü ve çubuk sayılarını gözden geçirin.', ayrinti: String(e && e.message || e), liste: [], sonuc: { uygun: 0, uygunsuz: 1, uyari: 0, bilgi: 0, eksik: 0, sonuc: 'uygunsuz' } }; }
   bellek.set(el.g, { anah, r });

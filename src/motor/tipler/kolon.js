@@ -77,14 +77,14 @@ const ortakEk = (g, alt, ayar) => g.ekTip === 'manson' ? 0 : Math.max(ekBoy(g, a
 export function uret(g, ayar, ctx) {
   const D = dai(g), b = D ? n0(g.D) : n0(g.b), h = D ? b : n0(g.h), H = n0(g.H), hk = n0(g.hk), pp = n0(g.pp), ln = Math.max(1, H - hk);
   const cb = n0(g.cb), ce = n0(g.ce), fe = ce / 10, fb = cb / 10, sc = n0(g.sc) || 10, so = n0(g.so) || 20, sj = n0(g.sj) || sc;
-  const cub = cubuklar(g), n = cub.length, bmin = Math.min(b, h);
+  const cub = cubuklar(g), n = cub.length, bmin = Math.min(b, h), kk = kod(ayar);
   const lb = kenet(cb, ayar), manson = g.ekTip === 'manson';
   const alt = altBul(g, ctx, 'kolon'), l0 = ortakEk(g, alt, ayar);
   const lc = kolonSarilma(ayar, b * 10, h * 10, ln * 10) / 10, zs = ekKot(g, l0);
   // Çubuk, üst kattaki bindirmenin sonuna kadar uzar; üst katın boyu ve çapı farklıysa oradaki yere göre kesilir
   const ust = (ctx && ctx.ust) || [], tepe = ust.length ? Math.max(...ust.map(e => { const l = ortakEk(e.g, { g }, ayar); return ekKot(e.g, l) + l; })) : zs + l0;
-  const slSinir = Math.min(bmin / 3, 15), sl = manson ? so : Math.min(so, Math.floor(slSinir * 10) / 10);
-  const T = [], sonA = n0(g.hk) - pp, sonKanca = Math.ceil(Math.max(12 * fb, 15, 1.5 * lb - sonA, 40 * fb - sonA)), filKanca = Math.max(16 * fb, 30); // TBDY Şekil 7.2: a + b ≥ 1,5ℓb ve 40φ, b ≥ 12φ
+  const slSinir = kk === 'tr' ? Math.min(bmin / 3, 15) : kk === 'aci' ? (ayar.suneklik === 'normal' || ayar.suneklik === 'sinirli' ? so : sc) : ayar.suneklik === 'normal' ? 0.6 * Math.min(2 * cb, bmin, 40) : Math.min(bmin / 4, 10), sl = manson ? so : Math.min(so, Math.floor(slSinir * 10) / 10);
+  const T = [], sonA = n0(g.hk) - pp, sonKanca = Math.ceil(kk === 'aci' ? Math.max(16 * fb, 15) : kk === 'ec' ? Math.max(12 * fb, 15, lb - sonA) : Math.max(12 * fb, 15, 1.5 * lb - sonA, 40 * fb - sonA)), filKanca = Math.max(16 * fb, 30); // TBDY Şekil 7.2: a + b ≥ 1,5ℓb ve 40φ, b ≥ 12φ
 
   /* Boyuna donatı */
   const ic = c => { const u = Math.hypot(c.x, c.y) || 1; return D ? [-Math.sin(c.aci), Math.cos(c.aci)] : Math.abs(c.x) > Math.abs(c.y) - 1e-6 && !c.kose && Math.abs(Math.cos(c.aci)) > 0.5 ? [0, -Math.sign(c.y || 1)] : [-Math.sign(c.x || 1), 0]; };

@@ -21,7 +21,7 @@ const yok = (g, ctx, madde, ne) => g.alt && !altBul(g, ctx, ne) ? uyari(madde, '
 const konumlar = (alt, L, madde) => { if (alt.g.konum === 'son') L.push(uyari(madde, 'Alt katla süreklilik', `${alt.ad} son kat olarak tanımlı, donatısı gönyeyle bitiyor; kat konumunu “Ara kat” yapın`)); };
 
 /* o, a: uret() özetleri; lb: alttaki çubuğun kenetlenme boyu (cm) */
-export function kolonSurek(g, o, ctx, { a, alt, lb, madde, oran }) {
+export function kolonSurek(g, o, ctx, { a, alt, lb, madde, oran, ust = 6, ken: kenY, manson }) {
   const L = [];
   if (g.konum === 'temel') return L;
   if (!alt) return [yok(g, ctx, madde, 'kolon')];
@@ -29,13 +29,13 @@ export function kolonSurek(g, o, ctx, { a, alt, lb, madde, oran }) {
   const kx = n0(g.kx), ky = n0(g.ky), hk = Math.max(1, n0(alt.g.hk)), cu = n0(g.cb), ca = n0(alt.g.cb), e = eslestir(o.cub, a.cub, kx, ky, d => d / hk <= 1 / 6 + 1e-9), fazlaU = Math.max(0, o.cub.length - a.cub.length), don = e.acik.length - fazlaU, fazlaA = e.bosA - Math.max(0, don);
   const mk = Math.max(0, ...e.cift.map(p => p.d)), As = o.cub.length * alan(cu) + a.cub.length * alan(ca), tasma = Math.max(o.b / 2 + Math.abs(kx) - a.b / 2, o.h / 2 + Math.abs(ky) - a.h / 2);
   if (tasma > 0.05) L.push(uyari(madde, 'Kesitin alt kolona oturması', `Kolon ${alt.ad} kesitinden ${tr(tasma, 1)} cm taşıyor. Taşan kısmın donatısı altta yok; yükün alt kolona nasıl geçtiği ayrıca gösterilmeli`));
-  const ken = `alttaki çubuk karşı kirişin içinde en az ${tr(Math.max(1.5 * lb, 4 * ca), 0)} cm (1,5ℓb ve 40φ) kenetlenir, üst kat çubuğu ayrı filizle başlar`;
+  const ken = kenY || `alttaki çubuk karşı kirişin içinde en az ${tr(Math.max(1.5 * lb, 4 * ca), 0)} cm (1,5ℓb ve 40φ) kenetlenir, üst kat çubuğu ayrı filizle başlar`;
   if (don <= 0) L.push(enCok(madde, 'Birleşimde çubuk eğimi', mk / hk, 1 / 6, '', { hesap: `En büyük kayma ${tr(mk, 1)} cm, birleşim derinliği ${tr(hk, 0)} cm (${alt.ad})` }));
   else L.push(uyari(madde, 'Birleşimde çubuk eğimi', `${don} çubuk 1/6 eğimle geçemiyor (en büyük kayma ${tr(Math.max(...e.acik.map(p => p.d)), 1)} cm, birleşim ${tr(hk, 0)} cm): ${ken}`));
   if (fazlaU) L.push(uyari(madde, 'Alt katta karşılığı olmayan çubuk', `${fazlaU}Ø${cu} çubuğun altında ${alt.ad} donatısı yok; alt kolona kenetlenen ayrı filiz gerekir`));
   if (fazlaA > 0) L.push(bilgi(madde, 'Bu katta biten çubuk', `${alt.ad} donatısından ${fazlaA}Ø${ca} çubuk bu kata geçmiyor; kirişin içinde kenetlenir`));
-  if (g.ekTip === 'manson') { if (cu !== ca) L.push(uyari(madde.replace(/7\.3\.3\.2|7\.7\.3/, x => x === '7.7.3' ? x : '7.3.3.3'), 'Manşon çapı', `Alttaki çubuk Ø${ca}, bu kattaki Ø${cu}: çap geçişli (redüksiyon) manşon gerekir`)); }
-  else L.push(enCok(oran, 'Bindirmede gerçek donatı oranı', As / (o.Ac * 100) * 100, 6, '%', { hesap: `${alt.ad} ${a.cub.length}Ø${ca} + bu kat ${o.cub.length}Ø${cu}` }));
+  if (g.ekTip === 'manson') { if (cu !== ca) L.push(uyari(manson || madde.replace(/7\.3\.3\.2|7\.7\.3/, x => x === '7.7.3' ? x : '7.3.3.3'), 'Manşon çapı', `Alttaki çubuk Ø${ca}, bu kattaki Ø${cu}: çap geçişli (redüksiyon) manşon gerekir`)); }
+  else L.push(enCok(oran, 'Bindirmede gerçek donatı oranı', As / (o.Ac * 100) * 100, ust, '%', { hesap: `${alt.ad} ${a.cub.length}Ø${ca} + bu kat ${o.cub.length}Ø${cu}` }));
   return L;
 }
 
