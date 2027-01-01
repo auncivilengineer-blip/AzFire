@@ -125,7 +125,7 @@ export function denetle(g, ayar, u) {
   L.push(dayanim('TS 500 8.1.3', 'Kesme (etriyesiz)', Vd, Vcr, 'kN/m', { hesap: 'Vd mesnet yüzünden d uzakta; Vcr = 0,65·fctd·b·d' }));
   const nK = (K === 'x' ? sr.slice(0, 2) : sr.slice(2)).filter(Boolean).length, snr = tek ? [20, 25, 30][nK] : [25, 30, 35][nK], hl = h / ls;
   if (hl >= 1 / snr && !g.kirik) L.push(enAz('TS 500 13.2', 'Sehim hesabı gerekmez: h/ℓn', hl * 100, 100 / snr, '%', { hesap: `Çizelge 13.1: 1/${snr}` })); else L.push(...dosemeSehim(g, ayar, o, M, D, sr).satir);
-  if (g.sol === 'kenar' || g.sag === 'kenar' || g.alt === 'kenar' || g.ust === 'kenar') { const lm = n0(g.bk) - n0(g.pp); L.push(enAz(tek ? 'TS 500 11.2.1' : 'TS 500 11.4.1', 'Dış kenarda kenetlenme boyu', lm * 10, 150, 'mm', { hesap: `Kiriş genişliği − örtü; tam ℓb (Ø${g.cux}) = ${tr(kenet(n0(g.cux), ayar) * 10, 0)} mm, kanca ile` })); }
+  if (g.sol === 'kenar' || g.sag === 'kenar' || g.alt === 'kenar' || g.ust === 'kenar') { const lm = n0(g.bk) - n0(g.pp); L.push(enAz(tek ? 'TS 500 11.2.1' : 'TS 500 11.4.1', 'Dış kenarda kenetlenme boyu', lm * 10, 150, 'mm', { hesap: `Kiriş genişliği − örtü; tam ℓb (Ø${g.cux}, Konum I) = ${tr(kenet(n0(g.cux), ayar, true) * 10, 0)} mm, kanca ile` })); }
   L.push(bilgi('TBDY 7.11.4', 'Deprem yükü aktarımı', 'Düzlem içi aktarma bu ekranda hesaplanmaz; boşluklu döşemede ayrıca gösterilmeli'));
   if (tek && n0(g.q) > 2 * (25 * h / 100 + n0(g.g))) L.push(uyari(b2, 'Katsayı yöntemi', 'Hareketli yük kalıcı yükün 2 katını aşıyor; yaklaşık katsayılar geçerli değil'));
   return { liste: L, kapasite: P };

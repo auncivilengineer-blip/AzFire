@@ -1,4 +1,5 @@
-/* Seçilen yönetmeliğin denetim modülü. TBDY 2018 + TS 500 denetimleri tipler/ altında, ACI ve Eurocode denetimleri aci/ ve ec/ altında. */
+/* Seçilen yönetmeliğin denetim modülü. TBDY 2018 + TS 500 denetimleri tipler/ altında, ACI ve Eurocode denetimleri aci/ ve ec/ altında.
+   Kısa konsol, balkon, merdiven ve dişli döşeme gibi türlerde üç yönetmeliğin denetimi tek dosyadadır (tipler/). */
 import { kod } from './kural.js';
 import * as aKolon from './aci/kolon.js';
 import * as eKolon from './ec/kolon.js';
@@ -21,4 +22,4 @@ const MOD = {
   aci: { kolon: aKolon, kiris: aKiris, perde: aPerde, kperde: aPerde, doseme: aDoseme, temel: aTemel, radye: aRadye, bagkirisi: aBag, dugum: aDugum },
   ec: { kolon: eKolon, kiris: eKiris, perde: ePerde, kperde: ePerde, doseme: eDoseme, temel: eTemel, radye: eRadye, bagkirisi: eBag, dugum: eDugum }
 };
-export const denetle = (tip, trMod, g, ayar, u, ctx) => { const M = MOD[kod(ayar)]; return (M ? M[tip] : trMod).denetle(g, ayar, u, ctx); };
+export const denetle = (tip, trMod, g, ayar, u, ctx) => { const M = MOD[kod(ayar)]; return (M && M[tip] || trMod).denetle(g, ayar, u, ctx); };

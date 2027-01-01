@@ -49,7 +49,7 @@ export function yukle(girdi) {
   const say = new Set();
   j.pozlar.forEach((p, i) => {
     if (!p || !CAPLAR.includes(+p.cap)) return; let id = +p.id; if (!(id > 0) || say.has(id)) id = 1e6 + i; say.add(id);
-    D.pozlar.push({ id, poz: metin(p.poz, 20), imalat: metin(p.imalat, 80), not: metin(p.not, 160), cap: +p.cap, sekil: Object.hasOwn(SEKIL, p.sekil) ? p.sekil : 'DUZ', a: sayiMi(p.a), b: sayiMi(p.b), c: sayiMi(p.c), adet: sayiMi(p.adet), benzer: sayiMi(p.benzer) === '' ? 1 : +p.benzer });
+    D.pozlar.push({ id, poz: metin(p.poz, 20), imalat: metin(p.imalat, 80), not: metin(p.not, 160), cap: +p.cap, sekil: Object.hasOwn(SEKIL, p.sekil) ? p.sekil : 'DUZ', a: sayiMi(p.a), b: sayiMi(p.b), c: sayiMi(p.c), ...(p.sekil === 'KIRIK' && { d: sayiMi(p.d) }), adet: sayiMi(p.adet), benzer: sayiMi(p.benzer) === '' ? 1 : +p.benzer });
   });
   D.stok = dizi(j.stok).filter(a => a && CAPLAR.includes(+a.cap) && +a.boy > 0 && +a.adet > 0).map(a => ({ id: metin(a.id, 20), cap: +a.cap, boy: +a.boy, adet: Math.floor(+a.adet), kaynak: metin(a.kaynak, 60) }));
   D.partiler = dizi(j.partiler).filter(p => p && Array.isArray(p.sonuc) && p.ozet).map(p => partiOku(p, j)).filter(Boolean);
@@ -112,7 +112,7 @@ export function ornek(y = 'tr') {
   const s1 = ekle('kolon', 'S101', 'Zemin kat kolonları', 12, { konum: 'temel' }), s2 = ekle('kolon', 'S201', '1. kat kolonları', 12, { alt: s1 });
   ekle('perde', 'P101', 'Zemin kat perdeleri', 2); ekle('kperde', 'PK101', 'Zemin kat perdeleri', 1);
   const k1 = ekle('kiris', 'K101', 'Zemin kat kirişleri', 8), k2 = ekle('kiris', 'K102', 'Zemin kat kirişleri', 8, { sol: 'orta', sag: 'kenar', ln: 430, Msol: 170, Msag: 145, Msolp: 65, Msagp: 70, nis: 3, nid: 2, ...(y === 'ec' && { so: 7.5, sc: 7.5 }) });
-  ekle('doseme', 'D101', 'Zemin kat döşemesi', 6);
+  ekle('doseme', 'D101', 'Zemin kat döşemesi', 6); ekle('merdiven', 'M1', 'Merdivenler', 2); ekle('balkon', 'BL101', 'Balkonlar', 4);
   ekle('dugum', 'S101–K101', '', 1, { alt: s1, ust: s2, sol: k1, sag: k2, Vkol: 90 });
   D.stok = [{ id: 'A1', cap: 16, boy: 420, adet: 9, kaynak: 'Önceki kesim' }, { id: 'A2', cap: 8, boy: 310, adet: 24, kaynak: 'Önceki kesim' }, { id: 'A3', cap: 20, boy: 375, adet: 6, kaynak: 'Önceki kesim' }]; D.sayac.stok = 4;
   return D;

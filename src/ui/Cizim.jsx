@@ -5,14 +5,15 @@ import { kesimBoyu } from '../motor/cekirdek.js';
 import { tr } from '../motor/bicim.js';
 import { ROL } from './rol.js';
 import { useIpucu } from './parcalar.jsx';
+import { dikKesen } from '../motor/yol.js';
 
 export function useGen(ilk = 640) { const r = useRef(), [w, set] = useState(ilk); useLayoutEffect(() => { const e = r.current; if (!e) return; const f = () => e.clientWidth && set(e.clientWidth); f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect(); }, []); return [r, w]; }
 const b1 = x => tr(x, 1);
 /* Ölçü çizgisi: uçlarda eğik çentik. yatay: y sabit, dikey: x sabit */
-export function Olcu({ x1, y1, x2, y2, t, alt, kucuk }) {
+export function Olcu({ x1, y1, x2, y2, t, alt, kucuk, sag }) {
   const d = Math.abs(x2 - x1) < .01, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, c = 4;
   return <g class="olc"><path d={`M${x1} ${y1}L${x2} ${y2}M${x1 - c} ${y1 + c}l${2 * c} ${-2 * c}M${x2 - c} ${y2 + c}l${2 * c} ${-2 * c}`} />
-    {d ? <text x={mx - 6} y={my} text-anchor="middle" transform={`rotate(-90 ${mx - 6} ${my})`} class={kucuk ? 'k' : ''}>{t}</text> : <text x={mx} y={alt ? my + 15 : my - 6} text-anchor="middle" class={kucuk ? 'k' : ''}>{t}</text>}</g>;
+    {d ? <text x={mx + (sag ? 15 : -6)} y={my} text-anchor="middle" transform={`rotate(-90 ${mx + (sag ? 15 : -6)} ${my})`} class={kucuk ? 'k' : ''}>{t}</text> : <text x={mx} y={alt ? my + 15 : my - 6} text-anchor="middle" class={kucuk ? 'k' : ''}>{t}</text>}</g>;
 }
 const renk = r => `var(--r-${r})`;
 
@@ -37,23 +38,26 @@ export function Kesit({ k, gen = 420, yuk = 330, olcu = true }) {
 }
 
 /* Bir takımdaki aralık (cm), eşit aralıklıysa */
-const araliklar = t => { const d = new Set(), e = [0, 1, 2].find(i => new Set(t.yer.map(y => Math.round(y[i] * 10))).size > 1); if (e == null) return ''; const v = [...new Set(t.yer.map(y => Math.round(y[e] * 100) / 100))].sort((a, b) => a - b); for (let i = 1; i < v.length; i++) d.add(Math.round((v[i] - v[i - 1]) * 10) / 10); const l = [...d]; return l.length && Math.max(...l) - Math.min(...l) < .35 ? b1(Math.max(...l)) : ''; };
+const araliklar = t => { const d = new Set(), e = [0, 1, 2].find(i => new Set(t.yer.map(y => Math.round(y[i] * 10))).size > 1); if (e == null) return ''; const v = [...new Set(t.yer.map(y => Math.round(y[e] * 100) / 100))].sort((a, b) => a - b); for (let i = 1; i < v.length; i++) d.add(Math.round((v[i] - v[i - 1]) * 10) / 10); const l = [...d]; return v.length > 2 && Math.max(...l) - Math.min(...l) < .35 ? b1(Math.max(...l)) : ''; };
 const dMetni = (t, ayar) => { const a = t.rol === 'montaj' ? '' : araliklar(t); let L = ''; if (!t.ornek) try { L = ` L=${b1(kesimBoyu(t, ayar) / 10)}`; } catch { /* boy yok */ } return `${a ? '' : t.yer.length}Ø${t.cap}${a ? '/' + a : ''}${L}`; };
 
 export function Boykesit({ u, ayar, poz, gen = 760, enY = 520 }) {
-  const dik = u.eksen === 'z', gv = u.govde.map(b => b.tip === 'silindir' ? { a0: -b.r, a1: b.r, z0: b.z, z1: b.z + b.dz, komsu: b.komsu } : { a0: b.x, a1: b.x + b.dx, z0: b.z, z1: b.z + b.dz, komsu: b.komsu });
+  const dik = u.eksen === 'z', gv = u.govde.map(b => b.tip === 'silindir' ? { a0: -b.r, a1: b.r, z0: b.z, z1: b.z + b.dz, komsu: b.komsu } : { a0: b.x, a1: b.x + b.dx, z0: b.z, z1: b.z + b.dz, komsu: b.komsu, poly: b.poly });
   let A0 = 1e9, A1 = -1e9, Z0 = 1e9, Z1 = -1e9; const gor = new Set(), cz = [];
   for (const t of u.takimlar) for (const q of t.yer) for (const p of t.varyant[q[3] || 0]) {
+    const n = u.nokta && dikKesen(p, q); if (n) { const k = t.rol + n.map(v => Math.round(v * 2)).join(); if (!gor.has(k)) { gor.add(k); cz.push({ n, t }); } continue; }
     const l = []; for (const n of p) { const s = [Math.round((n[0] + q[0]) * 10) / 10, Math.round((n[2] + q[2]) * 10) / 10], e = l.at(-1); if (!e || Math.abs(e[0] - s[0]) + Math.abs(e[1] - s[1]) > .15) l.push(s); }
     if (l.length < 2) continue; const k = t.rol + l.join(); if (gor.has(k)) continue; gor.add(k); cz.push({ l, t }); for (const [a, z] of l) { A0 = Math.min(A0, a); A1 = Math.max(A1, a); Z0 = Math.min(Z0, z); Z1 = Math.max(Z1, z); }
   }
   for (const g of gv) { A0 = Math.min(A0, g.a0); A1 = Math.max(A1, g.a1); Z0 = Math.min(Z0, g.z0); Z1 = Math.max(Z1, g.z1); }
-  const sol = dik ? 20 : 16, sagP = dik ? Math.min(230, gen * .42) : 16, altP = dik ? 20 : 62, o = Math.min((gen - sol - sagP) / (A1 - A0), (enY - altP - 16) / (Z1 - Z0)), H = (Z1 - Z0) * o + altP + 16, kay = Math.max(0, ((gen - sol - sagP) - (A1 - A0) * o) / 2) * (dik ? .6 : 1), X = a => sol + kay + (a - A0) * o, Y = z => 16 + (Z1 - z) * o;
+  const OL = u.olcu || [], ol = OL.length > 0; for (const [a, b, c, d] of OL) { A0 = Math.min(A0, a, c); A1 = Math.max(A1, a, c); Z0 = Math.min(Z0, b, d); Z1 = Math.max(Z1, b, d); }
+  const sol = dik ? 20 : ol ? 26 : 16, sagP = dik ? Math.min(230, gen * .42) : ol ? 26 : 16, ustP = ol ? 24 : 16, altP = dik ? 20 : u.bolgeler.length ? 62 : ol ? 26 : 16, o = Math.min((gen - sol - sagP) / (A1 - A0), (enY - altP - ustP) / (Z1 - Z0)), H = (Z1 - Z0) * o + altP + ustP, kay = Math.max(0, ((gen - sol - sagP) - (A1 - A0) * o) / 2) * (dik ? .6 : 1), X = a => sol + kay + (a - A0) * o, Y = z => ustP + (Z1 - z) * o;
   const ce = u.takimlar.find(t => t.rol === 'etriye')?.cap, sagX = X(A1) + 14, altY = Y(Z0) + 16, sira = { boyuna: 2, filiz: 3, ilave: 4 }; cz.sort((a, b) => (sira[a.t.rol] || 0) - (sira[b.t.rol] || 0));
   const dar = u.bolgeler.some(b => !dik && (b.son - b.bas) * o < 74);
   return <svg width={gen} height={H} viewBox={`0 0 ${gen} ${H}`} class="bk" role="img" aria-label="Boykesit">
-    <g class="bet">{gv.map((g, i) => <rect key={i} class={g.komsu ? 'komsu' : ''} x={X(g.a0)} y={Y(g.z1)} width={(g.a1 - g.a0) * o} height={(g.z1 - g.z0) * o} />)}</g>
-    <g fill="none" stroke-linejoin="round" stroke-linecap="round">{cz.map(({ l, t }, i) => <path key={i} d={'M' + l.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')} stroke={renk(t.rol)} stroke-width={Math.max(t.rol === 'etriye' || t.rol === 'ciroz' ? 1.1 : 1.7, t.cap / 10 * o * .9)} stroke-dasharray={t.hayalet ? '5 4' : undefined} opacity={t.hayalet ? .55 : t.rol === 'ciroz' ? .8 : 1} />)}</g>
+    <g class="bet">{gv.map((g, i) => g.poly ? <path key={i} class={g.komsu ? 'komsu' : ''} d={'M' + g.poly.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L') + 'Z'} /> : <rect key={i} class={g.komsu ? 'komsu' : ''} x={X(g.a0)} y={Y(g.z1)} width={(g.a1 - g.a0) * o} height={(g.z1 - g.z0) * o} />)}</g>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">{cz.map(({ l, t, n }, i) => n ? <circle key={i} cx={X(n[0])} cy={Y(n[1])} r={Math.max(1.6, t.cap / 20 * o)} fill={renk(t.rol)} /> : <path key={i} d={'M' + l.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')} stroke={renk(t.rol)} stroke-width={Math.max(t.rol === 'etriye' || t.rol === 'ciroz' ? 1.1 : 1.7, t.cap / 10 * o * .9)} stroke-dasharray={t.hayalet ? '5 4' : undefined} opacity={t.hayalet ? .55 : t.rol === 'ciroz' ? .8 : 1} />)}</g>
+    {OL.map(([a, b, c, d, ters, t], i) => <Olcu key={'o' + i} x1={X(a)} y1={Y(b)} x2={X(c)} y2={Y(d)} t={t || b1(Math.abs(c - a) < .01 ? Math.abs(d - b) : Math.abs(c - a))} alt={ters} sag={ters} />)}
     {u.bolgeler.map((b, i) => dik ? <g key={i}><Olcu x1={sagX} x2={sagX} y1={Y(b.bas)} y2={Y(b.son)} t="" />{(b.son - b.bas) * o > 15 && <text class="yz" x={sagX + 10} y={Y((b.bas + b.son) / 2) + ((b.son - b.bas) * o > 34 ? -3 : 4)}>Ø{ce}/{b1(b.s)}, {b1(b.son - b.bas)} cm{(b.son - b.bas) * o > 34 && <tspan class="sl" x={sagX + 10} dy="16">{b.ad}</tspan>}</text>}</g>
       : <g key={i}><Olcu x1={X(b.bas)} x2={X(b.son)} y1={altY} y2={altY} t="" /><text class="yz" x={(X(b.bas) + X(b.son)) / 2} y={altY + 17} text-anchor="middle">Ø{ce}/{b1(b.s)}{!dar && <tspan class="sl" x={(X(b.bas) + X(b.son)) / 2} dy="16">{b1(b.son - b.bas)} cm</tspan>}</text></g>)}
   </svg>;
@@ -61,12 +65,13 @@ export function Boykesit({ u, ayar, poz, gen = 760, enY = 520 }) {
 
 /* Döşeme, radye, temel: her takımdan bir çubuk yatırılmış çizilir, ötekiler ince */
 export function Plan({ u, ayar, poz, gen = 760, enY = 560, kat }) {
-  const p = u.plan, tm = p.temel, x0 = tm && p.cx ? -p.Lx / 2 : 0, y0 = tm && p.cy ? -p.Ly / 2 : 0, ek = tm ? 0 : p.bk / 2, pay = 44, o = Math.min((gen - pay - 20) / (p.Lx + 2 * ek), (enY - pay - 20) / (p.Ly + 2 * ek)), kay = (gen - pay - 20 - (p.Lx + 2 * ek) * o) / 2, X = x => pay + kay + (x - x0 + ek) * o, Y = y => 16 + (p.Ly + ek - (y - y0)) * o, H = (p.Ly + 2 * ek) * o + pay + 16;
+  const p = u.plan, tm = p.temel, x0 = p.x0 ?? (tm && p.cx ? -p.Lx / 2 : 0), y0 = p.y0 ?? (tm && p.cy ? -p.Ly / 2 : 0), ek = p.ek ?? (tm ? 0 : p.bk / 2), pay = 44, o = Math.min((gen - pay - 20) / (p.Lx + 2 * ek), (enY - pay - 20) / (p.Ly + 2 * ek)), kay = (gen - pay - 20 - (p.Lx + 2 * ek) * o) / 2, X = x => pay + kay + (x - x0 + ek) * o, Y = y => 16 + (p.Ly + ek - (y - y0)) * o, H = (p.Ly + 2 * ek) * o + pay + 16;
   const l = u.takimlar.filter(t => t.yer.length && (kat === 'alt') === /^(alt|bottom) [xy]/.test(t.ad)).sort((a, b) => (b.rol === 'montaj') - (a.rol === 'montaj')), kutu = [], degen = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const yat = p.duz ? 0 : 1; // kırık çubuk planda izdüşümüyle çizilir, yana yatırılmaz
   return <svg width={gen} height={H} viewBox={`0 0 ${gen} ${H}`} class="bk" role="img" aria-label="Donatı planı">
-    <g class="bet">{u.govde.filter(b => b.tip !== 'silindir').sort((a, b) => (a.komsu ? 1 : 0) - (b.komsu ? 1 : 0)).map((b, i) => <rect key={i} class={b.komsu ? 'komsu' : ''} x={X(b.x)} y={Y(b.y + b.dy)} width={b.dx * o} height={b.dy * o} />)}</g>
+    <g class="bet">{u.govde.filter(b => b.tip !== 'silindir').sort((a, b) => (a.komsu ? 1 : 0) - (b.komsu ? 1 : 0)).map((b, i) => <rect key={i} class={b.komsu ? 'komsu' : ''} x={X(b.x)} y={Y(b.y + b.dy)} width={b.dx * o} height={b.dy * o} />)}{p.hat && <path class="hat" d={p.hat.map(([a, b, c, d]) => `M${X(a).toFixed(1)} ${Y(b).toFixed(1)}L${X(c).toFixed(1)} ${Y(d).toFixed(1)}`).join('')} />}</g>
     {l.map((t, ti) => {
-      const P = t.varyant[0][0], xy = Math.abs(P.at(-1)[0] - P[0][0]) + Math.max(...P.map(q => q[0])) - Math.min(...P.map(q => q[0])) > 1, a0 = P[Math.floor(P.length / 2)], w = Math.max(2, t.cap / 10 * o), yz = (poz?.(t) ? poz(t) + ' ' : '') + dMetni(t, ayar), ters = /^alt/.test(t.ad) ? 1 : -1, zz = xy ? P.reduce((m, n) => /^alt/.test(t.ad) ? Math.min(m, n[2]) : Math.max(m, n[2]), a0[2]) : P.reduce((m, n) => /^alt/.test(t.ad) ? Math.min(m, n[2]) : Math.max(m, n[2]), a0[2]);
+      const P = t.varyant[0][0], xy = Math.abs(P.at(-1)[0] - P[0][0]) + Math.max(...P.map(q => q[0])) - Math.min(...P.map(q => q[0])) > 1, a0 = P[Math.floor(P.length / 2)], w = Math.max(2, t.cap / 10 * o), yz = (poz?.(t) ? poz(t) + ' ' : '') + dMetni(t, ayar), ters = (/^(alt|bottom)/.test(t.ad) ? 1 : -1) * yat, zz = xy ? P.reduce((m, n) => /^(alt|bottom)/.test(t.ad) ? Math.min(m, n[2]) : Math.max(m, n[2]), a0[2]) : P.reduce((m, n) => /^(alt|bottom)/.test(t.ad) ? Math.min(m, n[2]) : Math.max(m, n[2]), a0[2]);
       const dene = (f, h) => { const q = t.yer[Math.min(t.yer.length - 1, Math.floor(t.yer.length * f))], nokta = P.map(n => xy ? [X(n[0] + q[0]), Y(n[1] + q[1] + (n[2] - zz) * ters)] : [X(n[0] + q[0] - (n[2] - zz) * ters), Y(n[1] + q[1])]), uz = xy ? [Math.min(...nokta.map(n => n[0])), Math.max(...nokta.map(n => n[0]))] : [Math.min(...nokta.map(n => n[1])), Math.max(...nokta.map(n => n[1]))], ort = h > 1 ? uz[1] + yz.length * 3.4 + 6 : h < 0 ? uz[0] - yz.length * 3.4 - 6 : uz[0] + (uz[1] - uz[0]) * h, sx = xy ? ort : nokta[Math.floor(nokta.length / 2)][0], sy = xy ? nokta[Math.floor(nokta.length / 2)][1] : ort, en = yz.length * 3.4, r = xy ? [sx - en, sy - w / 2 - 18, sx + en, sy] : [sx - w / 2 - 18, sy - en, sx, sy + en]; return { nokta, sx, sy, r, c: xy ? [uz[0], sy - w / 2, uz[1], sy + w / 2] : [sx - w / 2, uz[0], sx + w / 2, uz[1]] }; };
       // Etiket, çizim sınırı içinde, önceki etiketlere ve kalın çubuklara değmeyen ilk yere konur
       const sn = [X(x0) - ek * o, 16, X(x0 + p.Lx) + ek * o, H - 44], ic = d => d.r[0] >= sn[0] && d.r[2] <= sn[2] && d.r[1] >= sn[1] && d.r[3] <= sn[3] && (xy ? d.sy > sn[1] && d.sy < sn[3] : d.sx > sn[0] && d.sx < sn[2]);
@@ -77,6 +82,6 @@ export function Plan({ u, ayar, poz, gen = 760, enY = 560, kat }) {
         <path d={'M' + nokta.map(n => n[0].toFixed(1) + ' ' + n[1].toFixed(1)).join('L')} fill="none" stroke={renk(t.rol)} stroke-width={w} stroke-linejoin="round" stroke-linecap="round" />
         <text class="yz hl" text-anchor="middle" x={sx} y={sy - w / 2 - 5} transform={xy ? undefined : `rotate(-90 ${sx} ${sy}) translate(0 0)`}>{yz}</text></g>;
     })}
-    <Olcu x1={X(x0)} x2={X(x0 + p.Lx)} y1={H - 26} y2={H - 26} t={b1(p.Lx)} alt /><Olcu x1={X(x0) - ek * o - 16} x2={X(x0) - ek * o - 16} y1={Y(y0)} y2={Y(y0 + p.Ly)} t={b1(p.Ly)} />
+    {(p.zx || [x0, x0 + p.Lx]).slice(1).map((b, i) => { const a = (p.zx || [x0])[i]; return <Olcu key={'z' + i} x1={X(a)} x2={X(b)} y1={H - 26} y2={H - 26} t={b1(b - a)} alt />; })}<Olcu x1={X(x0) - ek * o - 16} x2={X(x0) - ek * o - 16} y1={Y(y0)} y2={Y(y0 + p.Ly)} t={b1(p.Ly)} />
   </svg>;
 }

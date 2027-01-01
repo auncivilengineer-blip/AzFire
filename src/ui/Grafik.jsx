@@ -21,10 +21,10 @@ export function Etkilesim({ egri, noktalar, ad = 'M', sinir, enKotu, yuk = 330 }
 }
 
 /* İstem / dayanım çubukları: çubuk istem, çentik dayanım */
-export function Oranlar({ satir, birim = 'kNm', ist = 'Md', day = 'Mr' }) {
+export function Oranlar({ satir, birim = 'kNm', ist = 'Md', day = 'Mr', donati }) {
   const mx = Math.max(...satir.flatMap(s => [s.Md, s.Mr])) * 1.02 || 1, [ver, kutu] = useIpucu();
   return <div class="orl">{satir.map(s => { const o = s.Mr ? s.Md / s.Mr : 0, k = o > 1.0001; return <div key={s.ad} class="or1" {...ver(<><b>{s.ad}</b>{s.ist || ist} = {tr(s.Md, 1)}, {s.day || day} = {tr(s.Mr, 1)} {birim}</>)}><span class="or1a">{s.ad}</span><span class="or1b"><i style={{ width: s.Md / mx * 100 + '%', background: k ? 'var(--kotu)' : 'var(--mavi)' }} /><u style={{ left: s.Mr / mx * 100 + '%' }} /></span><span class="or1c">{tr(s.Md, 0)} / {tr(s.Mr, 0)}</span></div>; })}
-    <p class="soluk orn"><i class="k1" /> istem ({birim}) <u class="k2" /> dayanım</p>{kutu}</div>;
+    {donati ? <p class="soluk orn"><i class="k1" /> gerekli ({birim}) <u class="k2" /> mevcut</p> : <p class="soluk orn"><i class="k1" /> istem ({birim}) <u class="k2" /> dayanım</p>}{kutu}</div>;
 }
 
 export function Spektrum({ d, yuk = 320 }) {

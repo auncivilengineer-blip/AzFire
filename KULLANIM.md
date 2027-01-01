@@ -40,7 +40,7 @@ Sayfanın üstündeki **English / Türkçe** düğmesi dili değiştirir. Dil y�
 1. **Ayarlar:** yönetmelik, beton, çelik, süneklik düzeyi, çubuk boyu.
 2. **Deprem:** tehlike haritasından aldığınız değerler (TBDY ve ASCE 7'de SS ve S1, Eurocode'da agR), zemin sınıfı, taşıyıcı sistem, kat ağırlıkları. X ve Y için ayrı periyot ve kat ötelemesi girilir, sayfanın üstünden yön seçilir. Deprem sınıfı elemanlara buradan geçer.
 3. **Elemanlar:** ölçü, donatı ve iç kuvvetler. Birleşik kuvvetleri elle yazabilir, tablodan alabilir ya da yalın yüklerden [birleştirebilirsiniz](#yük-birleşimleri). Her denetim satırına tıklayınca madde numarası ve hesabın yolu açılır.
-4. **Donatı:** elemanlardan gelen pozlar. Merdiven, istinat duvarı gibi parçaları elle ya da Excel'den ekleyin.
+4. **Donatı:** elemanlardan gelen pozlar. İstinat duvarı, bahçe duvarı gibi parçaları elle ya da Excel'den ekleyin.
 5. **Kesim:** planı alın, föyü demirciye, etiketleri demetlere verin. Kesilince **Kesildi olarak işle** deyin; artıklar stoğa girer ve sonraki planda kullanılır.
 6. **Rapor:** bölümleri seçip yazdırın ya da PDF kaydedin. Döşeme, radye ve temelin alt ve üst donatı planları da basılır.
 7. **AutoCAD (DXF):** eleman sayfasındaki **DXF** düğmesi o elemanı, Rapor sayfasındaki **AutoCAD çizimleri** düğmesi bütün projeyi çizer.
@@ -94,7 +94,18 @@ Kirişte **Td** girilince burulma, kesmeyle birlikte denetlenir; gereken etriye 
 
 ## Eleman türleri
 
-Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L, U, T, I ve kutu kesit), kiriş, döşeme, kolon–kiriş birleşimi.
+Tekil temel, radye, bağ kirişi, kolon (dikdörtgen ve daire), perde, kollu perde (L, U, T, I ve kutu kesit), kiriş, döşeme, kolon–kiriş birleşimi, merdiven, balkon, kısa konsol, asmolen döşeme.
+
+### Merdiven, balkon, kısa konsol ve asmolen
+
+Merdiven, balkon ve asmolende iç kuvvet girilmez: kaplama ve hareketli yükü yazarsınız, program öz ağırlığı ekleyip momenti ve kesmeyi kendisi bulur. Kısa konsolda yük katsayılı girilir.
+
+| Eleman | Nasıl hesaplanır | Dikkat |
+|---|---|---|
+| Merdiven | Düz kol ve sahanlıklar tek açıklıklı, iki ucu basit mesnetli plaktır. Kırıklarda çubukların kenetlenmesi ayrıca denetlenir | Dönel ve konsol basamaklı merdiven kapsam dışıdır. Merdivenin bina depremine etkisi çözüm programında modellenir |
+| Balkon | Konsol plak. Uçtaki korkuluk ve parapet yükü ile korkuluğa gelen yatay yük de momente girer | İçeride aynı kotta döşeme yoksa **Moment nereye aktarılıyor** alanında kirişi seçin; kirişi bu burulmayla denetleyin |
+| Kısa konsol | TS 500 8.4 ve ACI 318 16.5'te kesme sürtünmesi, Eurocode'da çubuk modeli | Yatay çekme boşsa TS 500 ve ACI'de yönetmeliğin en az değerini program alır (TS 500'de 0,2·Vd). Eurocode'da program uyarır, değeri siz girersiniz |
+| Asmolen | Bir diş, tablalı kesit olarak çözülür. Sürekli açıklıkta yönetmeliğin moment katsayıları kullanılır | Tek açıklık girilir; komşu açıklıklar çok farklıysa katsayılar geçerli değildir |
 
 ### Bütün bina girerken
 
@@ -155,13 +166,13 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 33 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 52 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
 | Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
 |---|---|---|---|---|---|
-| TBDY 2018, TS 500 | 16 | 82 | 69 | %2,0 | 13 |
-| ACI 318-19 | 8 | 59 | 55 | %1,6 | 4 |
-| Eurocode 2 ve 8 | 9 | 61 | 50 | %1,0 | 11 |
+| TBDY 2018, TS 500 | 22 | 125 | 110 | %2,0 | 15 |
+| ACI 318-19 | 14 | 95 | 87 | %1,7 | 8 |
+| Eurocode 2 ve 8 | 16 | 91 | 75 | %1,7 | 16 |
 
 ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı, burulma, sehim ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Yük birleşimlerinin katsayıları yönetmelik metninden alındı; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi. Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
@@ -182,6 +193,14 @@ ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı
 | ACI 318: bağlı perde | [CED Engineering](https://www.cedengineering.com/userfiles/S03-031%20-%20Design%20of%20RC%20Ductile%20Coupled%20Shear%20Wall%20System%20According%20to%20ACI%20318-19%20and%20ASCE-SEI%207-22%20Codes%20-%20US.pdf) |
 | Eurocode 8: deprem yükü, kiriş, kolon, perde, temel | [Avrupa Komisyonu JRC raporu EUR 25204](https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf) |
 | Eurocode 2: döşeme, kiriş, zımbalama, sehim | [Avrupa Komisyonu JRC raporu EUR 26566](https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf) |
+| TS 500: iki kısa konsol | [C. Dündar ve ark., Çukurova Üniversitesi](https://abs.cu.edu.tr/Dokumanlar/2015/IMZ303/241760414_ornek_problemlerle_betonarme.pdf) |
+| TS 500: merdiven | [K. Darılmaz, İTÜ](https://web.itu.edu.tr/~darilmazk/file/BetonarmeKitapOrnekSayfalar.pdf), [B. Doran ders notu](https://silo.tips/download/1-perdeli-sistemler-statik-ve-betonarme-kesit-hesaplar) |
+| TS 500: balkon, asmolen | [M. Hüsem, KTÜ](https://muyendisler.wordpress.com/wp-content/uploads/2018/11/betonarmeii-dc3b6c59femeler.pdf); [A. Topçu](https://atopcu.osmanmuratkaya.com/index_dosyalar/Dersler/Betonarme2/Sunular/Betonarme_2_7.pdf) |
+| ACI 318: kısa konsol, dişli döşeme | [VCmaster](http://www.vcmaster.com/documents/Templates-PDF-Files/VCmaster_US_Catalog.pdf), [Maplesoft](https://www.maplesoft.com/products/MapleFlow/civil-engineering-software/PDFs/Concrete/CorbelDesign.flow.pdf) |
+| ACI 318: merdiven, dolgu bloklu döşeme; konsol döşeme | [Filistin Politeknik Üniversitesi](https://scholar.ppu.edu/bitstreams/c3221f93-2be1-4b88-9bb3-d64fa1a59acc/download); [Tekla Tedds](https://help.trimble.com/doc/tekla-tedds/2026/ver_verification_example_rc_one_way_slab_design_aci) |
+| Eurocode 2: iki kısa konsol | [Avrupa Beton Platformu](https://www.theconcreteinitiative.eu/images/ECP_Documents/Eurocode2_WorkedExamples.pdf) |
+| Eurocode 2: merdiven, dişli döşeme | [The Concrete Centre](https://www.concretecentre.com/TCC/media/TCCMediaLibrary/Events/Online%20course/CCIP_Worked_Examples_EC2.pdf), JRC raporu EUR 26566 |
+| Eurocode 2: konsol döşeme | [eurocodedesign](http://eurocodedesign.blogspot.com/2011/03/cantilever-slab-design.html); uçtaki yükte yalnız iç kuvvetler, [CalcTree](https://www.calctree.com/resources/cantilever-beam-formulas) |
 
 ACI ve Eurocode'da bilinmesi gereken farklar:
 
@@ -221,7 +240,7 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 - ABD birimleri ve inç çubuklar.
 - Yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler.
 - Kazıklı temel, şev, istinat duvarı ve sıvılaşma hesabı.
-- Merdiven, konsol, kısa konsol, asmolen döşeme.
+- Dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme.
 - Çatlak genişliği; radye ve bağ kirişinde sehim.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.
 - DWG, DXF ve PDF okuma.

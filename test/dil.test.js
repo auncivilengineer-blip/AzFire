@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { yerler, cevir, sozlukOku, otomatik, disarida } from '../arac/dil.mjs';
 import { doldur, dizi } from '../src/dil.js';
 
-const OZEL = /ÇŞB|İMO|İ\. Asgarov|ODTÜ|Ü\. Ersoy|G\. Özcebe|K\. Darılmaz|A\. Topçu|ESOGÜ|Türkiye|Türkçe( sürüm)?|Vü/g; // özel adlar İngilizcede de aynı kalır
+const OZEL = /ÇŞB|İMO|İ\. Asgarov|ODTÜ|Ü\. Ersoy|G\. Özcebe|K\. Darılmaz|A\. Topçu|Çukurova|Dündar|M\. Hüsem|Eskişehir|ESOGÜ|Türkiye|Türkçe( sürüm)?|Vü/g; // özel adlar İngilizcede de aynı kalır
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), S = sozlukOku(KOK), TURKCE = /[çğıöşüÇĞİÖŞÜ]/, yerTut = s => [...s.matchAll(/\{(\d+)(?:\|[^}]*)?\}/g)].map(m => m[1]);
 const dosyalar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? dosyalar(path.join(d, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
 

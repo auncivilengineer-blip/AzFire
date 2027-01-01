@@ -31,7 +31,8 @@ test('dxf: poz numarası, adet ve kg listeden gelir; enkesitte her çubuk çizil
     const H = projeHesap(D), b = dxf(D, H, [e.id]); if (TIP[e.tip].sayimsiz) { assert.equal(b, null); continue; }
     const { n } = oku(b), yz = new Set(n.filter(x => x.tur === 'TEXT').map(x => x.k[1])), u = H.H.get(e.id).u;
     for (const p of H.pozlar.filter(p => p.el === e.id)) assert.ok(yz.has(p.poz), e.ad + ' ' + p.poz);
-    const dolu = n.filter(x => x.tur === 'POLYLINE' && x.k[70] === '1' && +x.k[40] > 0).length; assert.equal(dolu, u.kesitler.reduce((t, k) => t + k.cubuk.length, 0), e.ad);
+    const dolu = n.filter(x => x.tur === 'POLYLINE' && x.k[70] === '1' && +x.k[40] > 0).length; const bek = u.kesitler.reduce((t, k) => t + k.cubuk.length, 0);
+    if (u.nokta) assert.ok(dolu > bek, e.ad); else assert.equal(dolu, bek, e.ad); // boy kesitte dik çubuklar da nokta çizilir
   }
 });
 test('dxf: açılımdaki çubuk sayısı eleman donatısıyla aynı', () => {

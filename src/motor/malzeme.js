@@ -55,7 +55,7 @@ export function malzeme(ayar) {
 }
 
 /* TS 500 9.1.2 temel kenetlenme boyu, cm.
-   ustKonum: çubuk Konum I'de (kesitin üst yarısında ve altında 300 mm'den çok beton var) ise 1,4 ile büyütülür. */
+   ustKonum: çubuk Konum I'de ise 1,4 ile büyütülür (9.1.1: kesitin üst yarısında ve serbest üst yüzden 300 mm'den yakında). */
 export function kenet(cap, ayar, ustKonum) {
   const m = malzeme(ayar);
   if (m.kod === 'aci') {

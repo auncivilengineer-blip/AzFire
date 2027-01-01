@@ -1,5 +1,5 @@
 /* Eleman türleri ve projeden türetilen her şey: çizim, denetim, donatı listesi, toplamlar. */
-import { kesimBoyu, pozHesap, metraj, dogrula, adetToplam, VARSAYILAN } from './cekirdek.js';
+import { kesimBoyu, pozHesap, metraj, dogrula, adetToplam, imza, VARSAYILAN } from './cekirdek.js';
 import { denetimOzeti, n0 } from './bicim.js';
 import { etkinAyar, sistemUyumu } from './sismik.js';
 import { kodVars } from './alan.js';
@@ -14,6 +14,10 @@ import * as temel from './tipler/temel.js';
 import * as radye from './tipler/radye.js';
 import * as bagkirisi from './tipler/bagkirisi.js';
 import * as dugum from './tipler/dugum.js';
+import * as asmolen from './tipler/asmolen.js';
+import * as merdiven from './tipler/merdiven.js';
+import * as balkon from './tipler/balkon.js';
+import * as kkonsol from './tipler/kkonsol.js';
 
 export const TIP = {
   kolon: { ad: 'Kolon', on: onEk('S'), mod: kolon, imalat: 'Kolonlar', ne: 'Dikdörtgen ya da daire kesit, bindirme ya da manşon, sarılma bölgeleri' },
@@ -24,8 +28,14 @@ export const TIP = {
   temel: { ad: 'Tekil temel', on: onEk('T'), mod: temel, imalat: 'Temeller', ne: 'Taban basıncı, zımbalama, eğilme, kayma' },
   radye: { ad: 'Radye temel', on: onEk('R'), mod: radye, imalat: 'Temeller', ne: 'Alt ve üst donatı, kolon altı zımbalama' },
   bagkirisi: { ad: 'Bağ kirişi', on: onEk('BK'), mod: bagkirisi, imalat: 'Temeller', ne: 'Tekil temelleri bağlayan kiriş, depremde çekme ve basınç' },
+  asmolen: { ad: 'Asmolen döşeme', on: onEk('AD'), mod: asmolen, imalat: 'Döşemeler', ne: 'Bir doğrultuda dişli döşeme: tek dişin tablalı kesiti, kesme, tabla hasırı, enine dişler' },
+  merdiven: { ad: 'Merdiven', on: onEk('M'), mod: merdiven, imalat: 'Merdivenler', ne: 'Kol ve sahanlıklarıyla kırık plak: basamak ağırlığı, eğilme, dönüşlerde çubukların kesişmesi, sehim' },
+  balkon: { ad: 'Balkon', on: onEk('BL'), mod: balkon, imalat: 'Döşemeler', ne: 'Bir kenarından tutulu konsol plak: uçta korkuluk yükü, üst donatının içeride kenetlenmesi, uç sehimi' },
+  kkonsol: { ad: 'Kısa konsol', on: onEk('KK'), mod: kkonsol, imalat: 'Kolonlar', ne: 'Kolondan çıkan, mesnet yükü taşıyan konsol: ana çekme donatısı, yatay etriye, kenetlenme' },
   dugum: { ad: 'Kolon–kiriş birleşimi', on: onEk('B'), mod: dugum, imalat: '', sayimsiz: true, ne: 'Güçlü kolon koşulu ve birleşim kesmesi' }
 };
+/* Listelerde ve menülerde sıra */
+export const TIP_SIRA = ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'asmolen', 'merdiven', 'balkon', 'kkonsol', 'dugum'].filter(t => TIP[t]);
 const kopya = x => JSON.parse(JSON.stringify(x));
 export const yeniG = (tip, ayar) => ({ ...kopya(TIP[tip].mod.varsayilan), ...kopya(kodVars(tip, ayar)) });
 
@@ -44,7 +54,6 @@ export function hesapla(el, ayar, elemanlar) {
   return r;
 }
 
-const imza = p => [p.cap, p.sekil, p.a, p.b, p.c].join('|');
 /* Elemandan donatı satırları: aynı çubuklar birleşir, hayalet ve örnek takımlar sayılmaz */
 export function elemanPoz(el, h) {
   if (!h.u) return [];
@@ -53,7 +62,7 @@ export function elemanPoz(el, h) {
     if (t.hayalet || t.ornek || !t.yer.length) continue;
     const k = imza(t), s = m.get(k);
     if (s) { s.adet += t.yer.length; if (!s.adlar.includes(t.ad)) s.adlar.push(t.ad); }
-    else m.set(k, { id: el.id + ':' + k, el: el.id, imalat: el.imalat || TIP[el.tip].imalat, adlar: [t.ad], rol: t.rol, cap: t.cap, sekil: t.sekil, a: t.a, b: t.b, c: t.c, adet: t.yer.length, benzer: Math.max(0, n0(el.benzer)) });
+    else m.set(k, { id: el.id + ':' + k, el: el.id, imalat: el.imalat || TIP[el.tip].imalat, adlar: [t.ad], rol: t.rol, cap: t.cap, sekil: t.sekil, a: t.a, b: t.b, c: t.c, ...(t.sekil === 'KIRIK' && { d: t.d }), adet: t.yer.length, benzer: Math.max(0, n0(el.benzer)) });
   }
   return [...m.values()].map(({ adlar, ...p }) => ({ ...p, not: el.ad + ' ' + adlar.join(' + ') }));
 }

@@ -17,7 +17,7 @@ import { belge, maddeler } from '../motor/belge.js';
 import { malzAd } from '../motor/malzeme.js';
 import { ornek } from '../motor/proje.js';
 import { adCevir } from '../motor/adlar.js';
-import { projeHesap, hesapla, acikPozlar, TIP, yeniG } from '../motor/eleman.js';
+import { projeHesap, hesapla, acikPozlar, TIP, TIP_SIRA, yeniG } from '../motor/eleman.js';
 import { isPaketi, paketCoz } from '../motor/cekirdek.js';
 import { proDeprem } from '../motor/sismik.js';
 import { tr } from '../motor/bicim.js';
@@ -57,8 +57,8 @@ function Dene({ V }) {
 }
 
 function Tablo({ V }) {
-  const l = useMemo(() => ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'dugum'].map(t => { const e = V.D.elemanlar.find(x => x.tip === t), h = e ? V.P.H.get(e.id) : hesapla({ id: 'q', tip: t, ad: 'Q', g: yeniG(t, V.D.ayar) }, V.P.ayar, V.D.elemanlar); return { t, n: h.liste.length, m: maddeler(h.liste, V.D.ayar) }; }), []);
-  return <section class="tb" id="elemanlar1"><div class="tbi"><header><h2>Dokuz eleman türü, her satırda madde numarası</h2><p>Denetim satırını açınca hesabın nasıl yapıldığı görünür. İç kuvvetleri kendi çözüm programınızdan girersiniz; kapasite tasarımı isteyen yerlerde kesme, kesit dayanımından bulunur.</p></header>
+  const l = useMemo(() => TIP_SIRA.map(t => { const e = V.D.elemanlar.find(x => x.tip === t), h = e ? V.P.H.get(e.id) : hesapla({ id: 'q', tip: t, ad: 'Q', g: yeniG(t, V.D.ayar) }, V.P.ayar, V.D.elemanlar); return { t, n: h.liste.length, m: maddeler(h.liste, V.D.ayar) }; }), []);
+  return <section class="tb" id="elemanlar1"><div class="tbi"><header><h2>On üç eleman türü, her satırda madde numarası</h2><p>Denetim satırını açınca hesabın nasıl yapıldığı görünür. İç kuvvetleri kendi çözüm programınızdan girersiniz; kapasite tasarımı isteyen yerlerde kesme, kesit dayanımından bulunur.</p></header>
     <ul class="tpl">{l.map(x => <li key={x.t}><TipSimge t={x.t} b={56} /><div><h3>{TIP[x.t].ad}</h3><p>{TIP[x.t].ne}</p></div><p class="tpm">{x.m.map(m => <span key={m}>{m}</span>)}</p><b class="tpn">{x.n}<small>denetim satırı</small></b></li>)}</ul></div></section>;
 }
 

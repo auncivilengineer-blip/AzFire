@@ -12,8 +12,12 @@ export const SEKIL = {
   ETR:   { ad: 'Etriye',         olcu: ['a', 'b'],      kisa: 'Kapalı etriye, 135° kanca' },
   CIROZ: { ad: 'Çiroz',          olcu: ['a'],           kisa: 'İki ucu 135° kancalı' },
   CEMBER:{ ad: 'Çember etriye',  olcu: ['a'],           kisa: 'Dairesel etriye (a: dış çap), 135° kanca' },
+  KIRIK: { ad: 'Kırık (merdiven)', olcu: ['a', 'b', 'c', 'd'], ist: ['a', 'c'], kisa: 'Eğik kol b, uçlarda yatay a ve c; d: eğik kolun yükselmesi' },
   OZEL:  { ad: 'Özel (hazır boy)', olcu: ['a'],         kisa: 'Boyu projeden alınmış özel şekil' }
 };
+
+// Aynı çap, şekil ve ölçü aynı pozdur. d yalnız kırık çubukta yazılır; eski kayıtlardaki kimlikler değişmesin diye öteki şekillere eklenmez
+export const imza = p => [p.cap, p.sekil, p.a, p.b, p.c, ...(p.sekil === 'KIRIK' ? [p.d] : [])].join('|');
 
 export const VARSAYILAN = {
   proje: '', santiye: '', hazirlayan: '',
@@ -45,6 +49,8 @@ export function dusum90(cap, icCap) {
   const R = icCap * cap / 2;
   return 2 * (R + cap) - Math.PI / 2 * (R + cap / 2);
 }
+// Ölçüleri çubuk ekseninde, kırılma noktasına kadar alınan kolların toplamından bir kırılmada düşülecek boy (mm). aci: dönüş açısı
+export const dusumKirik = (cap, icCap, aci) => { const R = icCap * cap / 2 + cap / 2; return 2 * R * Math.tan(aci / 2) - R * aci; };
 // 135° kancanın düz ucu yönetmeliğe göre değişir (kural.js)
 export { kancaDuz };
 export function kanca135(cap, icCap, ayar) {
@@ -65,6 +71,7 @@ export function kesimBoyu(p, ayar) {
     case 'ETR':   L = 2 * (a + b) - 3 * dE + 2 * uc; break;
     case 'CIROZ': L = a + 2 * uc; break;
     case 'CEMBER': L = Math.PI * (a - cap) + 2 * kanca135(cap, icE, ayar); break;
+    case 'KIRIK': L = a + b + c - ((a > 0) + (c > 0)) * (d && b > 0 ? dusumKirik(cap, ayar.icCapBoyuna || 6, Math.asin(Math.min(1, mm(p.d) / b))) : 0); break;
     default:      L = a;
   }
   const adim = (ayar.yuvarla || 1) * 10;
@@ -107,7 +114,8 @@ export function dogrula(p) {
   const h = [];
   if (!BIRIM[+p.cap]) h.push('Çap seçin');
   if (!SEKIL[p.sekil]) h.push('Şekil seçin');
-  else for (const o of SEKIL[p.sekil].olcu) if (!(+p[o] > 0)) h.push(o + ' ölçüsü eksik');
+  else for (const o of SEKIL[p.sekil].olcu) if (!(+p[o] > 0) && !SEKIL[p.sekil].ist?.includes(o)) h.push(o + ' ölçüsü eksik');
+  if (p.sekil === 'KIRIK' && +p.d >= +p.b && +p.b > 0) h.push('d, b’den küçük olmalı');
   if (!(+p.adet > 0)) h.push('Adet eksik');
   return h;
 }
@@ -394,7 +402,7 @@ export function sutunTani(baslik) {
 function sekilTani(v) {
   const s = sade(v);
   if (SEKIL[String(v).trim().toUpperCase()]) return String(v).trim().toUpperCase();
-  if (/cember|daire|circular|ring/.test(s)) return 'CEMBER'; if (/ciroz|cross ?tie/.test(s)) return 'CIROZ'; if (/etriye|stirrup|hoop|\btie/.test(s)) return 'ETR';
+  if (/cember|daire|circular|ring/.test(s)) return 'CEMBER'; if (/ciroz|cross ?tie/.test(s)) return 'CIROZ'; if (/^kirik|^cranked/.test(s)) return 'KIRIK'; if (/etriye|stirrup|hoop|\btie/.test(s)) return 'ETR';
   if (/^u|cift/.test(s)) return 'U'; if (/^l|gonye/.test(s)) return 'L'; if (/ozel|special|custom/.test(s)) return 'OZEL';
   return 'DUZ';
 }
@@ -437,7 +445,8 @@ export function satirdanPoz(satirlar, harita, baslik, birim) {
     const uz = ad => { const u = sb[ad] || (birim === 'sutun' ? 'cm' : birim), x = sayi(al(s, ad), u !== 'm'); return isFinite(x) ? Math.round(x * (u === 'm' ? 100 : u === 'mm' ? 0.1 : 1) * 10) / 10 : ''; }, boy = uz('boy');
     let sekil = al(s, 'sekil') ? sekilTani(al(s, 'sekil')) : 'DUZ';
     const p = { poz: String(al(s, 'poz') ?? '').trim(), imalat: String(al(s, 'imalat') ?? '').trim(), not: String(al(s, 'not') ?? '').trim(), cap, sekil, a: uz('a'), b: uz('b'), c: uz('c'), adet: Math.round(adet), benzer: Math.round(sayi(al(s, 'benzer'), true)) || 1 };
-    if (boy > 0 && (sekil === 'DUZ' || p.a === '' || SEKIL[sekil].olcu.some(o => !(p[o] > 0)))) { if (sekil !== 'DUZ') p.sekil = 'OZEL'; p.a = boy; p.b = p.c = ''; }
+    if (sekil === 'KIRIK') { const e = /\bd\s*=\s*([\d.,]+)/.exec(String(al(s, 'sekil'))); p.d = e ? sayi(e[1]) : ''; for (const k of ['a', 'c']) if (p[k] === '') p[k] = 0; }
+    if (boy > 0 && (sekil === 'DUZ' || p.a === '' || SEKIL[sekil].olcu.some(o => !(p[o] > 0) && !SEKIL[sekil].ist?.includes(o)))) { if (sekil !== 'DUZ') p.sekil = 'OZEL'; p.a = boy; p.b = p.c = ''; }
     if (dogrula(p).length) { if (['cap', 'boy', 'a', 'adet'].some(k => String(al(s, k) ?? '').trim()) || /\d/.test(p.poz)) atlanan.push({ satir: i + 1, neden: dogrula(p).join(', ') }); return; }
     poz.push(p);
   });

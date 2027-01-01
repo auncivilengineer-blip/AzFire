@@ -8,9 +8,16 @@ import { yeniG, hesapla } from './eleman.js';
 import { KOD_AYAR } from './kural.js';
 import { birlesimListe } from './birlesim.js';
 import { sehimHesap } from './sehim.js';
+import { asBul } from './tipler/plak.js';
+import { mrT, etkiler as asmolenEtki } from './tipler/asmolen.js';
+import { olcut, kiris as basitKiris } from './tipler/merdiven.js';
+import { serit as seritMr } from './aci/doseme.js';
+import { tasarim } from './serit.js';
 
 const IN = 25.4, KIP = 4.4482216, KFT = 1.3558179, PSI = 0.006894757, SP = 'https://structurepoint.org/publication/pdf/';
 const ayar = (fc, fy, suneklik = 'yuksek') => ({ agrega: 22, yonetmelik: 'aci', ...KOD_AYAR.aci, suneklik, ozelMalzeme: { fck: fc * PSI, fyk: fy * PSI } });
+const si = (fck, fyk) => ({ ...ayar(0, 0, 'normal'), ozelMalzeme: { fck, fyk } }), PPU = 'https://scholar.ppu.edu/bitstreams/c3221f93-2be1-4b88-9bb3-d64fa1a59acc/download';
+const konsol = ({ b, h, d, av, Vu, Nuc }) => { const a = ayar(5000, 60000, 'normal'), e = { id: 'x', tip: 'kkonsol', ad: 'x', benzer: 1, g: { ...yeniG('kkonsol', a), bw: b * IN / 10, h: h * IN / 10, h1: h * IN / 10, lk: 30, bk: 40, hk: 50, pp: (h - d) * IN / 10 - 1.1, c1: 22, n1: 3, Vd: Vu * KIP, Hd: Nuc * KIP, av: av * IN / 10, lp: 0, bp: 0 } }, r = hesapla(e, a, [e]); return { r, a: r.u.ozet.ara }; };
 const kes = (m, poly, cub, phi = true) => kesitHazirla({ poly: poly.map(p => p.map(v => v * IN)), cubuk: cub.map(([x, y, As]) => ({ x: x * IN, y: y * IN, As: As * IN * IN })), m, phi: phi ? phiAci(m) : undefined });
 const kare = a => dikdortgen(a, a), ray = d => d * Math.PI / 180;
 // spColumn'un α açısı x ekseninden, motorun θ açısı x doğrultusundaki momentten ölçülür
@@ -92,6 +99,49 @@ export const ORNEK_ACI = [
       const kir = (fc, fy, kes, L, D, Q, kq, ro2) => sehimHesap({ ...ayar(fc, fy, 'normal') }, { L, kq, m: kes, uc: [], ro2, etki: (g, q) => ({ M: (D * g + Q * q) * L * L / 8e6, Mu: [] }), sehimI: (EI, g, q) => 5 * (D * g + Q * q) * L ** 4 / 384 / EI }), w = KIP * 1e3 / 304.8;
       const r = kir(4000, 60000, { b: 18 * IN, h: 36 * IN, d: 32.5 * IN, As: 11.06 * IN * IN }, 600 * IN, 0.8 * w, 1.6 * w, 0.5, 0), s = kir(24 / PSI, 420 / PSI, { b: 400, h: 800, d: 720, As: 3928 }, 8000, 40, 30, 0.5, 0.00153);
       return [['Brüt Ig', 'inç⁴', r.Ic / IN ** 4, 69984], ['Çatlama momenti Mcr', 'kip-ft', r.Mcr / KFT, 153.7], ['Çatlamış Icr', 'inç⁴', r.Icr / IN ** 4, 46700], ['Etkili Ie, D + L', 'inç⁴', r.Ie / IN ** 4, 46990], ['Ani sehim, D', 'inç', r.dG / IN, 0.631], ['Ani sehim, D + L', 'inç', r.dT / IN, 1.992], ['Ani sehim, L', 'inç', r.dQ / IN, 1.361], ['İkinci kiriş, ani sehim D + L', 'mm', s.dT, 17], ['İkinci kiriş, sünmeyle artan sehim', 'mm', s.son, 28.5]];
+    }
+  },
+  {
+    id: 'aci-konsol', kod: 'aci', ad: 'Kısa konsol 14 × 12 inç, yatay çekmeyle', kaynak: 'VCmaster, ACI 318 kısa konsol örneği', url: 'http://www.vcmaster.com/documents/Templates-PDF-Files/VCmaster_US_Catalog.pdf',
+    girdi: 'f’c = 5.000 psi, fy = 60.000 psi, d = 11 inç, av = 3 inç, Vu = 88,8, Nuc = 32 kip, φ = 0,75', hesap() {
+      const { r, a } = konsol({ b: 14, h: 12, d: 11, av: 3, Vu: 88.8, Nuc: 32 }), As = r.liste.find(x => x.ad === 'Ana çekme donatısı Asc').sinir;
+      return [['Kesme üst sınırı φVn', 'kip', r.liste.find(x => x.ad === 'Kesme üst sınırı').sinir / KIP, 101.6], ['Avf', 'inç²', a.Avf / IN ** 2, 1.41], ['An', 'inç²', a.An / IN ** 2, 0.71], ['Mu', 'kip·inç', a.Mu / KFT * 12, 298.4], ['Af', 'inç²', a.Af / IN ** 2, 0.67, 'Kaynak moment kolunu 0,9d alıyor; AzFire basınç bloğundan hesaplıyor'], ['Ana çekme donatısı Asc', 'inç²', As / IN ** 2, 1.65],
+        ['Yatay etriye Ah', 'inç²', r.liste.find(x => x.ad === 'Yatay etriye Ah').sinir / IN ** 2, 0.65, 'Kaynak gereken Asc yerine konulan donatıyı (2,00 inç²) kullanıyor']];
+    }
+  },
+  {
+    id: 'aci-konsol-19', kod: 'aci', ad: 'Kısa konsol 15 × 22 inç', kaynak: 'Maplesoft, ACI 318-19 kısa konsol örneği', url: 'https://www.maplesoft.com/products/MapleFlow/civil-engineering-software/PDFs/Concrete/CorbelDesign.flow.pdf',
+    girdi: 'f’c = 5.000 psi, fy = 60.000 psi, d = 20 inç, av = 4 inç, Vu = 80, Nuc = 40 kip', hesap() {
+      const { r, a } = konsol({ b: 15, h: 22, d: 20, av: 4, Vu: 80, Nuc: 40 }), s = ad => r.liste.find(x => x.ad === ad).sinir;
+      return [['An', 'inç²', a.An / IN ** 2, 0.889], ['Avf', 'inç²', a.Avf / IN ** 2, 1.27], ['Mu', 'kip-ft', a.Mu / KFT, 33.333], ['Ana çekme donatısı Asc', 'inç²', s('Ana çekme donatısı Asc') / IN ** 2, 1.735], ['Yatay etriye Ah', 'inç²', s('Yatay etriye Ah') / IN ** 2, 0.423], ['Kesme üst sınırı φVn', 'kip', s('Kesme üst sınırı') / KIP, 180, 'Kaynak hafif betonun 800 psi sınırını kullanıyor; normal betonda sınır 480 + 0,08f’c = 880 psi']];
+    }
+  },
+  {
+    id: 'aci-merdiven', kod: 'aci', ad: 'Merdiven kolu ve sahanlığı, 3,20 m', kaynak: 'Filistin Politeknik Üniversitesi bitirme projesi, bölüm 4.10', url: PPU,
+    girdi: 'f’c = 24, fy = 420 MPa, 16,7/30 cm, plak 15 cm, d = 12,4 cm; kol 2,40 m yüklü, iki ucunda 0,40 m yüksüz; hareketli yük 2 kN/m²', hesap() {
+      const m = malzeme(si(24, 420)), o = olcut({ nb: 9, rh: 16.7, bs: 30, h: 15, hs: 15, La: 40, Lu: 40, bk: 0, kap: 3.15, q: 2 }, 'aci'), w = tasarim('aci', o.gk, o.q), b = basitKiris([[40, 280, w]], 320), A = M => asBul(As => seritMr(m, As, 1e3, 124).Mr, M);
+      return [['Kolun ölü yükü', 'kN/m²', o.gk, 9.51], ['Çarpanlı yük wu', 'kN/m²', w, 14.6], ['Mesnet tepkisi', 'kN/m', b.RA, 17.52], ['Mu, kol', 'kNm/m', b.Mm, 17.52], ['Gereken donatı, kol', 'mm²/m', A(b.Mm), 384], ['Gereken donatı, sahanlık, Mu = 36,3', 'mm²/m', A(36.3), 818]];
+    }
+  },
+  {
+    id: 'aci-balkon', kod: 'aci', ad: 'Konsol döşeme, 6 ft', kaynak: 'ACI tasarım el kitabı örneği, Tekla Tedds karşılaştırması', url: 'https://help.trimble.com/doc/tekla-tedds/2026/ver_verification_example_rc_one_way_slab_design_aci',
+    girdi: 'f’c = 5.000 psi, fy = 60.000 psi, h = 7 inç, No. 5 / 12 inç, örtü 0,75 inç', hesap() {
+      const a = ayar(5000, 60000, 'normal'), e = { id: 'x', tip: 'balkon', ad: 'x', benzer: 1, g: { ...yeniG('balkon', a), ln: 72 * IN / 10, h: 7 * IN / 10, hic: 7 * IN / 10, pp: 0.75 * IN / 10, cu: 16, su: 12 * IN / 10, P: 0, Hk: 0 } }, r = hesapla(e, a, [e]), s = re => r.liste.find(x => x.ad === re).sinir;
+      return [['Kesme dayanımı φVc', 'kip/ft', s('Kesme (etriyesiz)') * 0.3048 / KIP, 4.9], ['En az donatı', 'inç²/ft', s('Asal donatı') * 0.3048 / IN ** 2, 0.15]];
+    }
+  },
+  {
+    id: 'aci-disli', kod: 'aci', ad: 'Dolgu bloklu döşeme dişi, 12/32', kaynak: 'Filistin Politeknik Üniversitesi bitirme projesi, bölüm 4.3', url: PPU,
+    girdi: 'f’c = 24, fy = 420 MPa, aralık 52, tabla 8, d = 28,3 cm; G = 5,27, Q = 1,04 kN/m', hesap() {
+      const a = si(24, 420), m = malzeme(a), A = (M, b) => asBul(As => mrT(m, As, b, 120, 80, 283).Mr, M), e = { id: 'x', tip: 'asmolen', ad: 'x', benzer: 1, g: { ...yeniG('asmolen', a), ln: 508, bw: 12, e0: 40, h: 32, hf: 8, pp: 2.3, ce: 8, ca: 12, cu: 12, na: 2, nu: 2, g: 0, gam: 0, q: 0, et: false } }, p = { ...e.g, pp: 3.1 }, r = hesapla({ ...e, g: p }, a, [e]);
+      return [['Çarpanlı yük', 'kN/m', tasarim('aci', 5.27, 1.04), 7.98], ['Açıklık donatısı, Mu = 24,5', 'mm²', A(24.5, 520), 232.95], ['Açıklık donatısı, Mu = 6,9', 'mm²', A(6.9, 520), 64.75], ['Mesnet donatısı, Mu = 18,4', 'mm²', A(18.4, 120), 182.4], ['En az donatı', 'mm²', r.liste.find(x => x.ad === 'En az alt donatı').sinir, 113.2], ['Kesme dayanımı φ·1,1·Vc', 'kN', r.liste.find(x => x.ad === 'Kesme (etriyesiz)').sinir, 22.88, 'Kaynak ACI 318-14’ü kullanıyor; 318-19’da etriyesiz kesitin Vc’si donatı oranına bağlı ve daha küçük']];
+    }
+  },
+  {
+    id: 'aci-disli-30', kod: 'aci', ad: 'Dişli döşeme, 30 inç kalıp, moment katsayıları', kaynak: 'VCmaster, tek doğrultulu dişli döşeme örneği', url: 'http://www.vcmaster.com/documents/Templates-PDF-Files/VCmaster_US_Catalog.pdf',
+    girdi: 'f’c = 4.000 psi, fy = 60.000 psi, diş 6, aralık 36, d = 18,25 inç; net açıklık 27,5 ve 27 ft; D = 130, L = 60 psf', hesap() {
+      const a = ayar(4000, 60000), m = malzeme(a), psf = 0.04788026, k = { bw: 6 * IN / 10, e0: 30 * IN / 10, h: 19.5 * IN / 10, hf: 3.5 * IN / 10, bk: 30 * IN / 10, dol: 'yok', q: 60 * psf, g: 0 }, oz = asmolenEtki({ ...k, ln: 800, sol: 'kenar', sag: 'surekli' }, 'aci').G, kenar = asmolenEtki({ ...k, g: 130 * psf - oz, ln: 27.5 * 30.48, sol: 'kenar', sag: 'surekli' }, 'aci'), ic = asmolenEtki({ ...k, g: 130 * psf - oz, ln: 27 * 30.48, sol: 'surekli', sag: 'surekli' }, 'aci'), b = 6 * IN, A = M => asBul(As => mrT(m, As, b, b, 3.5 * IN, 18.25 * IN).Mr, M * KFT) / IN ** 2;
+      return [['Çarpanlı yük', 'kip/ft', kenar.p / KIP * 0.3048, 0.756], ['Mu, dış mesnet', 'kip-ft', kenar.mes[0] / KFT, 23.8], ['Mu, kenar açıklık', 'kip-ft', kenar.ac / KFT, 40.8], ['Mu, iç mesnet', 'kip-ft', ic.mes[0] / KFT, 50.1], ['Mu, iç açıklık', 'kip-ft', ic.ac / KFT, 34.4], ['Donatı, kenar açıklık', 'inç²', A(40.8), 0.51], ['Donatı, ilk iç mesnet', 'inç²', A(56.1), 0.72], ['Donatı, iç mesnet', 'inç²', A(50.1), 0.65], ['Donatı, iç açıklık', 'inç²', A(34.4), 0.44]];
     }
   }
 ];

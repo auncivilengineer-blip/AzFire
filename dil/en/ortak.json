@@ -38,7 +38,6 @@
   "DCH: taban dışındaki kritik bölgelerde daha az sargı istenir": "DCH: less confinement is required in critical regions away from the base",
   "yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler": "tall buildings, isolated buildings, precast and prestressed systems",
   "kazıklı temel, şev, istinat duvarı ve sıvılaşma hesabı": "pile foundations, slopes, retaining walls and liquefaction",
-  "merdiven, konsol, kısa konsol ve asmolen döşeme": "stairs, cantilevers, corbels and ribbed slabs",
   "burulma donatısı ve sehim hesabı": "torsion reinforcement and deflection calculation",
   "mevcut binaların değerlendirilmesi ve güçlendirme": "assessment and strengthening of existing buildings",
   "Taşıyıcı sistemin üç boyutlu çözümlemesi (iç kuvvetler çözüm programından girilir)": "Three-dimensional analysis of the structure (internal forces are entered from your analysis program)",

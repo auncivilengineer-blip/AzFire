@@ -1,11 +1,16 @@
 {
   "name": "azfire",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/auncivilengineer-blip/AzFire.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/auncivilengineer-blip/AzFire.git"
+  },
   "homepage": "https://github.com/auncivilengineer-blip/AzFire#readme",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "description": "Betonarme eleman denetimi (TBDY/TS 500, ACI 318, Eurocode), 3B donatı, metraj ve kesim planı",
   "scripts": {

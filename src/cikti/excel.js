@@ -1,6 +1,7 @@
 /* Excel dosyası: ara hücreler formüllüdür, çap boyu ya da adet değişince toplamlar da değişir. */
 import * as A from '../motor/cekirdek.js';
 import { birim } from '../motor/malzeme.js';
+import { tr } from '../motor/bicim.js';
 import { planOzeti } from '../motor/proje.js';
 import { proDeprem, SIMGE } from '../motor/sismik.js';
 import { kod, YONETMELIK } from '../motor/kural.js';
@@ -25,7 +26,7 @@ export async function excelKur(D, P, sonuc) {
   s.views = [{ state: 'frozen', ySplit: hb }]; const i0 = hb + 1;
   for (const p of l) {
     const h = A.pozHesap(p, ay), n = s.rowCount + 1, o = A.SEKIL[p.sekil].olcu, B = p.benzer === '' || p.benzer == null ? 1 : +p.benzer;
-    const r = cizgi(s.addRow([p.poz, p.imalat || 'Genel', p.not, A.SEKIL[p.sekil].ad, +p.cap, ...['a', 'b', 'c'].map(k => o.includes(k) ? +p[k] : null), h.L / 1000, +p.adet, B, F(`J${n}*K${n}`, h.adet), ...caps.map((c, i) => F(`IF($E${n}=${harf(13 + i)}$${hb + l.length + 2},$I${n}*$L${n},0)`, +p.cap === c ? h.L * h.adet / 1000 : 0))]));
+    const r = cizgi(s.addRow([p.poz, p.imalat || 'Genel', p.not, A.SEKIL[p.sekil].ad + (p.sekil === 'KIRIK' ? ', d = ' + tr(p.d, 1) : ''), +p.cap, ...['a', 'b', 'c'].map(k => o.includes(k) ? +p[k] : null), h.L / 1000, +p.adet, B, F(`J${n}*K${n}`, h.adet), ...caps.map((c, i) => F(`IF($E${n}=${harf(13 + i)}$${hb + l.length + 2},$I${n}*$L${n},0)`, +p.cap === c ? h.L * h.adet / 1000 : 0))]));
     r.getCell(9).numFmt = '0.00'; caps.forEach((c, i) => { r.getCell(13 + i).numFmt = '#,##0.00;-#,##0.00;'; });
   }
   const i1 = s.rowCount; let rT = 0;

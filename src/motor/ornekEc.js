@@ -9,8 +9,13 @@ import { varsayilan } from './sismik.js';
 import { KOD_AYAR } from './kural.js';
 import { yeniG, hesapla } from './eleman.js';
 import { sehimHesap } from './sehim.js';
+import { mrPlak, asBul } from './tipler/plak.js';
+import { mrT } from './tipler/asmolen.js';
+import { olcut } from './tipler/merdiven.js';
 
 const EC2 = 'https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf', EC8 = 'https://law.resource.org/pub/eu/eurocode/guidance/EC8_Seismic_Design_of_Buildings-Worked_examples.pdf', K2 = 'JRC raporu EUR 26566, Eurocode 2', K8 = 'JRC raporu EUR 25204, Eurocode 8';
+const ECP = 'https://www.theconcreteinitiative.eu/images/ECP_Documents/Eurocode2_WorkedExamples.pdf', CC = 'https://www.concretecentre.com/TCC/media/TCCMediaLibrary/Events/Online%20course/CCIP_Worked_Examples_EC2.pdf';
+const konsol = g => { const a = { yonetmelik: 'ec', ...KOD_AYAR.ec, suneklik: 'normal', beton: 'C35', celik: 'B450C' }, e = { id: 'x', tip: 'kkonsol', ad: 'x', benzer: 1, g: { ...yeniG('kkonsol', a), bw: 40, bk: 40, h1: g.h, Hd: '', ...g } }, r = hesapla(e, a, [e]); return { ...r, bul: ad => r.liste.find(x => x.ad === ad) || {} }; };
 const mal = () => malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C25', celik: 'B500C' }), al = d => Math.PI * d * d / 4;
 // Basınç bölgesi b genişliğinde, donatısı d derinliğinde tek sıra
 const egil = (b, d, As, h = d + 30) => Math.abs(mr(kesitHazirla({ poly: dikdortgen(b, h), cubuk: [{ x: 0, y: h / 2 - d, As }], m: mal() }), Math.PI / 2, 0).Mr);
@@ -87,6 +92,55 @@ export const ORNEK_EC = [
     girdi: 'C30/37, L = 5 m, d = 407 mm, As = 599,8 mm², g = 10,42, q = 6,25 kN/m, ψ2 = 0,3, φ = 1,717, εcs = 0,252 ‰', hesap() {
       const r = sehimHesap({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C' }, { L: 5000, kq: 0.3, kr: 0.125, ro2: 0, fi: 1.7167, ecs: 0.2517, uc: [], m: { b: 225, h: 450, d: 407, As: 599.8 }, etki: (g, q) => ({ M: (10.42 * g + 6.25 * q) * 25 / 8, Mu: [] }), sehimI: (EI, g, q) => 5 * (10.42 * g + 6.25 * q) * 5000 ** 4 / 384 / EI });
       return [['Hizmet momenti', 'kNm', r.M, 38.42], ['Etkili elastisite modülü Ec,eff', 'GPa', r.Ee / 1e3, 12.09], ['Çatlama momenti', 'kNm', r.Mcr, 22], ['Çatlamış kesit, I', 'cm⁴', r.Icr / 1e4, 90860], ['Dağılım katsayısı ζ', '', r.z, 0.836], ['Uzun süreli sehim', 'mm', r.dT, 10.04, 'Kaynak rötre eğriliğine 0,104 katsayısını uyguluyor; sabit eğrilikte doğrusu 1/8. AzFire çatlamamış kesitte donatıyı da sayıyor']];
+    }
+  },
+  {
+    id: 'ec2-konsol', kod: 'ec', ad: 'Kısa konsol, ac < hc/2', kaynak: 'Avrupa Beton Platformu, Eurocode 2 örneği 6.9', url: ECP,
+    girdi: 'C35/45, B450C, konsol 25 cm çıkma, 40 × 40, plaka 15 × 30 cm, FEd = 700 kN, ac = 12,5 cm', hesap() {
+      const r = konsol({ h: 40, lk: 25, hk: 40, pp: 3.3, c1: 14, n1: 8, Vd: 700, av: 12.5, lp: 15, bp: 30, ne: 5 }), a = r.u.ozet.ara;
+      return [['Basınç düğümü x1', 'mm', a.x1, 87], ['Kuvvet kolu a', 'mm', a.a, 169], ['Çekme kuvveti Ft', 'kN', a.F, 411], ['Ana çekme donatısı', 'mm²', r.bul('Ana çekme donatısı As,main').sinir, 1050], ['Kolon yüzündeki düğüm gerilmesi', 'MPa', a.n1, 7.14], ['Plaka altındaki gerilme sınırı', 'MPa', r.bul('Yük plakası altındaki düğüm').sinir * 1e3 / 45e3, 17.05],
+        ['Yatay etriye', 'mm²', r.bul('Yatay kapalı etriye As,lnk').sinir, 539, 'Kaynak CEB-FIP MC90’ın çubuk modeliyle daha çok etriye buluyor; AzFire J.3(2)’nin istediği 0,25·As,main’i kullanıyor']];
+    }
+  },
+  {
+    id: 'ec2-konsol-uzun', kod: 'ec', ad: 'Kısa konsol, ac > hc/2', kaynak: 'Avrupa Beton Platformu, Eurocode 2 örneği 6.10', url: ECP,
+    girdi: 'C35/45, B450C, konsol 32,5 cm çıkma, 40 × 30, plaka 15 × 22 cm, FEd = 500 kN, ac = 20 cm. Çubuk eğimi tan θ = 0,90; AzFire bu konsola J.3(1) nedeniyle uygunsuz der', hesap() {
+      const r = konsol({ h: 30, lk: 32.5, hk: 40, pp: 2, c1: 16, n1: 8, Vd: 500, av: 20, lp: 15, bp: 22, nv: 3, cv: 12 }), a = r.u.ozet.ara;
+      return [['Basınç düğümü x1', 'mm', a.x1, 62], ['Kuvvet kolu a', 'mm', a.a, 231], ['Çekme kuvveti Ft', 'kN', a.F, 556], ['Ana çekme donatısı', 'mm²', r.bul('Ana çekme donatısı As,main').sinir, 1421], ['Düşey etriye', 'mm²', r.bul('Düşey kapalı etriye As,lnk').sinir, 639], ['Kolon yüzündeki düğüm gerilmesi', 'MPa', a.n1, 13.37]];
+    }
+  },
+  {
+    id: 'ec2-merdiven', kod: 'ec', ad: 'Merdiven, 3,45 m', kaynak: 'The Concrete Centre, Worked Examples Cilt 1, 3.5', url: CC,
+    girdi: 'C30/37, fyk = 500 MPa, 17,5/25 cm, plak 16 cm, d = 12,9 cm, MEd = 24,2 kNm/m (İngiltere ekiyle 1,25G + 1,5Q)', hesap() {
+      const m = malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C' }), o = olcut({ nb: 10, rh: 17.5, bs: 25, h: 16, hs: 16, La: 60, Lu: 60, bk: 0, kap: 1.13, q: 4 }, 'ec'), As = asBul(x => mrPlak(m, x, 1000, 129).Mr, 24.2);
+      return [['Ölü yük gk', 'kN/m²', o.gk, 8.2], ['Açıklık', 'm', o.L / 100, 3.45], ['Gereken donatı', 'mm²/m', As, 456], ['ℓ/d', '', o.L * 10 / 129, 26.7], ['ℓ/d sınırı', '', sinirLd(m, 1, As / 129e3, 1), 32.7, 'Kaynak çizelgeden okuyor; AzFire denklem 7.16’yı gereken donatı oranıyla çözüyor']];
+    }
+  },
+  {
+    id: 'ec2-balkon', kod: 'ec', ad: 'Konsol döşeme, 1,50 m', kaynak: 'eurocodedesign.blogspot.com, örnek 03', url: 'http://eurocodedesign.blogspot.com/2011/03/cantilever-slab-design.html',
+    girdi: 'C25/30, fyk = 500 MPa, h = 17,5, d = 14,5 cm, gk = 4,375, qk = 4 kN/m²', hesap() {
+      const a = { yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C25', celik: 'B500C' }, m = malzeme(a), e = { id: 'x', tip: 'balkon', ad: 'x', benzer: 1, g: { ...yeniG('balkon', a), ln: 150, h: 17.5, hic: 17.5, pp: 2.5, cu: 10, su: 20, g: 0, q: 4, P: 0, Hk: 0 } }, M = hesapla(e, a, [e]).liste.find(x => x.ad === 'Mesnet yüzü, üst').deger, As = asBul(x => mrPlak(m, x, 1000, 145).Mr, M);
+      return [['MEd', 'kNm/m', M, 13.4], ['Gereken donatı', 'mm²/m', As, 224, 'Kaynak moment kolunu 0,95d ile sınırlıyor; AzFire basınç bloğundan hesaplıyor'], ['ℓ/d sınırı, As = 224 mm²/m', '', sinirLd(m, 0.4, 224 / 145e3, 1), 35.69]];
+    }
+  },
+  {
+    id: 'ec2-balkon-uc', kod: 'ec', ad: 'Balkon konsolu, ucunda korkuluk yükü', kaynak: 'CalcTree, konsol bağıntıları (yalnız yük etkileri)', url: 'https://www.calctree.com/resources/cantilever-beam-formulas',
+    girdi: 'ℓ = 2 m, G = 5, Q = 4 kN/m², uçta 1 kN/m; kaynakta donatı hesabı yok', hesap() {
+      const a = { yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C30', celik: 'B500C' }, e = { id: 'x', tip: 'balkon', ad: 'x', benzer: 1, g: { ...yeniG('balkon', a), ln: 200, h: 20, hic: 20, g: 0, q: 4, P: 1, Hk: 0 } }, r = hesapla(e, a, [e]), [G, Q] = r.u.ozet.E.V(0);
+      return [['Mesnet momenti', 'kNm/m', r.liste.find(x => x.ad === 'Mesnet yüzü, üst').deger, 28.2], ['Mesnet kesmesi', 'kN/m', 1.35 * G + 1.5 * Q, 26.9]];
+    }
+  },
+  {
+    id: 'ec2-disli', kod: 'ec', ad: 'Dişli döşeme kesitleri, 15/30', kaynak: 'The Concrete Centre, Worked Examples Cilt 1, 3.3', url: CC,
+    girdi: 'C35/45, fyk = 500 MPa, diş 15, aralık 90, tabla 10 cm; momentler kaynaktan', hesap() {
+      const m = malzeme({ yonetmelik: 'ec', ...KOD_AYAR.ec, beton: 'C35', celik: 'B500C' }), A = (M, d) => asBul(x => mrT(m, x, 900, 150, 100, d).Mr, M), n = 'Kaynak moment kolunu 0,95d ile sınırlıyor; AzFire basınç bloğundan hesaplıyor';
+      return [['Açıklık AB, 55,5 kNm', 'mm²', A(55.5, 257), 523, n], ['Açıklık BC, 50,3 kNm', 'mm²', A(50.3, 257), 474, n], ['Mesnet B, dolu kesit, 69,4 kNm', 'mm²', A(69.4, 245), 673], ['VRd,c, A', 'kN', vrdc(m, 159, 257, { Asl: 0.0077 * 159 * 257 }), 27.8], ['VRd,c, B', 'kN', vrdc(m, 159, 245, { Asl: 0.0103 * 159 * 245 }), 29.2]];
+    }
+  },
+  {
+    id: 'ec2-disli-jrc', kod: 'ec', ad: 'Dolgu bloklu döşeme, iki açıklık', kaynak: K2, url: EC2,
+    girdi: 'C25/30, B500C, h = 23, diş 12, aralık 50, tabla 5 cm; 1 m genişlik için', hesap() {
+      const m = mal(); return [['Açıklık donatısı, 39,2 kNm', 'mm²/m', asBul(x => mrT(m, x, 1000, 240, 50, 197).Mr, 39.2), 472], ['VRd,c, mesnet', 'kN/m', vrdc(m, 240, 190, { Asl: 2 * (2 * al(10) + 2 * al(18)) }), 40.2]];
     }
   }
 ];

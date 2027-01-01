@@ -4,6 +4,8 @@ import { alan } from '../malzeme.js';
 export const asM = (cap, s) => cap > 0 && s > 0 ? alan(cap) * 100 / s : 0; // mm²/m, s cm
 // Tek donatılı dikdörtgen kesit: As mm², b ve d mm → kNm
 export function mrPlak(m, As, b, d) { const a = As * m.fyd / (m.sb * b); return { Mr: As * m.fyd * (d - a / 2) / 1e6, a, x: a / m.k1 }; }
+/* Dayanımı M olan en az donatı, mm². mr: As → kNm; çok donatıda düşebildiği için önce ilk aşıldığı yer aranır */
+export const asBul = (mr, M) => { let b = 1; while (mr(b) < M && b < 1e5) b *= 1.05; let a = b / 1.05; for (let i = 0; i < 60; i++) { const c = (a + b) / 2; mr(c) < M ? a = c : b = c; } return (a + b) / 2; };
 export const rhoB = m => m.sb / m.fyd * m.k1 * 600 / (600 + m.fyd);
 
 /* Zımbalama: TS 500 8.3.1 dayanımı ve TBDY 7.11.8 kayma gerilmesi. c1 (x), c2 (y), d mm; N kN.

@@ -66,7 +66,6 @@
   "Çizelge 13.1: 1/{0}": "Table 13.1: 1/{0}",
   "h/ℓn = 1/{0} < 1/{1}: sehim hesabı ayrıca yapılmalı (bölme duvarı taşımayan döşemede)": "h/ℓn = 1/{0} < 1/{1}: deflection must be calculated separately (for slabs not carrying partitions)",
   "Dış kenarda kenetlenme boyu": "Anchorage length at the outer edge",
-  "Kiriş genişliği − örtü; tam ℓb (Ø{0}) = {1} mm, kanca ile": "Beam width − cover; full ℓb (Ø{0}) = {1} mm, with hook",
   "Hareketli yük kalıcı yükün 2 katını aşıyor; yaklaşık katsayılar geçerli değil": "The live load exceeds twice the permanent load; the approximate coefficients do not apply",
   "Yok": "None",
   "Birleşen elemanlar": "Members meeting here",

@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'preact/hooks';
 import { kullan, ui, elEkle, elKopya, elSil, elDegis, gDegis, git, ornekAc } from '../ui/depo.js';
-import { TIP, hesapla } from '../motor/eleman.js';
-import { SEKIL, kesimBoyu } from '../motor/cekirdek.js';
+import { TIP, TIP_SIRA, hesapla } from '../motor/eleman.js';
+import { SEKIL, kesimBoyu, imza } from '../motor/cekirdek.js';
 import { tr, ozetYazi } from '../motor/bicim.js';
 import { Ikon, Durum, DurumSim, Sayi, Secim, CapSec, Alan, Acma, Parca, Pencere, Kroki, cm, sor, bildir } from '../ui/parcalar.jsx';
 import Goruntu3B from '../ui/Goruntu3B.jsx';
@@ -16,7 +16,7 @@ import { alanlar } from '../motor/alan.js';
 import { yerAd } from '../motor/adlar.js';
 import { malzAd } from '../motor/malzeme.js';
 
-const SIRA = ['temel', 'radye', 'bagkirisi', 'kolon', 'perde', 'kperde', 'kiris', 'doseme', 'dugum'];
+const SIRA = TIP_SIRA;
 export function EkleP({ kapat }) {
   return <Pencere baslik="Eleman ekle" kapat={kapat}><div class="tipler">{SIRA.map(t => <button key={t} onClick={() => { elEkle(t); git('elemanlar'); kapat(); }}><TipSimge t={t} /><span><b>{TIP[t].ad}</b><small>{TIP[t].ne}</small></span></button>)}</div></Pencere>;
 }
@@ -50,7 +50,7 @@ function Form({ el, D }) {
   </aside>;
 }
 function Cizimler({ u, sekme, P, el }) {
-  const [r, w] = useGen(), pz = useMemo(() => { const m = new Map(P.pozlar.filter(p => p.el === el.id).map(p => [[p.cap, p.sekil, p.a, p.b, p.c].join('|'), p.poz])); return t => m.get([t.cap, t.sekil, t.a, t.b, t.c].join('|')); }, [P, el.id]);
+  const [r, w] = useGen(), pz = useMemo(() => { const m = new Map(P.pozlar.filter(p => p.el === el.id).map(p => [imza(p), p.poz])); return t => m.get(imza(t)); }, [P, el.id]);
   const [kat, setKat] = useState('alt'), k = u.kesitler, dar = w < 620, g = k.length === 1 || dar ? Math.min(w, 620) : Math.floor((w - 24 * (Math.min(3, k.length) - 1)) / Math.min(3, k.length)) - 1, genis = k.some(x => x.b > x.h * 3);
   return <div ref={r} class="czk">
     {sekme === 'kesit' && <div class={'kesitler' + (genis ? ' alt' : '')}>{k.map(x => <figure key={x.ad}><Kesit k={x} gen={genis ? w : g} yuk={genis ? 250 : 420} />{k.length > 1 && <figcaption>{x.ad}</figcaption>}</figure>)}</div>}
@@ -67,7 +67,7 @@ export default function Elemanlar() {
   const { D, P, UI } = kullan(), [ekle, setEkle] = useState(false), [kv, setKv] = useState(false), sec = D.elemanlar.find(e => e.id === UI.el) || D.elemanlar[0], lr = useRef();
   useEffect(() => { lr.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [sec?.id]);
   if (!sec) return <div class="bosluk"><h1>Henüz eleman yok</h1><p>Bir kolon, kiriş ya da temel ekleyin. Denetim, çizim ve donatı listesi ölçülerden çıkar.</p><div class="ara1"><button class="ana" onClick={() => setEkle(true)}>Eleman ekle</button><button onClick={ornekAc}>Örnek projeyi aç</button></div>{ekle && <EkleP kapat={() => setEkle(false)} />}</div>;
-  const h = P.H.get(sec.id) || hesapla(sec, P.ayar, D.elemanlar), u = h.u, plak = ['doseme', 'radye', 'temel'].includes(sec.tip), gr = SIRA.map(t => [t, D.elemanlar.filter(e => e.tip === t)]).filter(x => x[1].length);
+  const h = P.H.get(sec.id) || hesapla(sec, P.ayar, D.elemanlar), u = h.u, plak = !!u?.plan, gr = SIRA.map(t => [t, D.elemanlar.filter(e => e.tip === t)]).filter(x => x[1].length);
   const sekmeler = [['3b', '3B'], ['kesit', 'Kesit'], ...(sec.tip === 'dugum' ? [] : [['boy', 'Boykesit']]), ...(plak ? [['plan', 'Plan']] : [])], sk = sekmeler.some(s => s[0] === UI.sekme) ? UI.sekme : '3b';
   return <div class="els">
     <nav class="ell" aria-label="Elemanlar" ref={lr}><button class="ana" onClick={() => setEkle(true)}><Ikon ad="ekle" b={18} />Eleman ekle</button><button onClick={() => setKv(true)}><Ikon ad="ac" b={18} />Kuvvet tablosu al</button>

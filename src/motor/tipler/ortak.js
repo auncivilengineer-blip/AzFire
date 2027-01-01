@@ -11,8 +11,15 @@ const TEK = { boyuna: 'longitudinal', etriye: 'tie', alt: 'bottom', yatay: 'hori
 export const ad1 = s => EN && TEK[s] || s;
 // Bir takımdaki çubuk: ad, rol, çap, şekil, dıştan dışa ölçüler (cm), eksen çizgisi varyantları ve yerleri
 export const takim = (rol, ad, cap, sekil, olcu, varyant, yer, ek = {}) =>
-  ({ rol, ad: ad1(ad), cap: +cap, sekil, a: yuv(olcu[0]), b: SEKIL[sekil].olcu.length > 1 ? yuv(olcu[1]) : '', c: SEKIL[sekil].olcu.length > 2 ? yuv(olcu[2]) : '', varyant, yer, ...ek });
+  ({ rol, ad: ad1(ad), cap: +cap, sekil, a: yuv(olcu[0]), b: SEKIL[sekil].olcu.length > 1 ? yuv(olcu[1]) : '', c: SEKIL[sekil].olcu.length > 2 ? yuv(olcu[2]) : '', ...(sekil === 'KIRIK' && { d: yuv(olcu[3]) }), varyant, yer, ...ek });
 const yuv = x => Math.round(x * 10) / 10;
+/* x–z düzleminde çokgen kesitli, y boyunca uzanan beton gövde. x, z, dx, dz çevreleyen kutudur; plan ve ölçü çizgileri onu kullanır. */
+export function prizma(poly, y, dy, ek = {}) {
+  const X = poly.map(p => p[0]), Z = poly.map(p => p[1]), x = Math.min(...X), z = Math.min(...Z);
+  return { tip: 'prizma', poly, x, y, z, dx: Math.max(...X) - x, dy, dz: Math.max(...Z) - z, ...ek };
+}
+// Çokgenin alanı, cm²
+export const cokgenAlan = p => Math.abs(p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
 
 // k ara çubuktan m tanesini eşit dağılımla seçer (0..k-1)
 export function secAra(k, m) {

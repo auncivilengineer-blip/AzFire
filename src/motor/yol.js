@@ -57,6 +57,8 @@ export function cemberYolu(D, cap, ayar) {
   return p.map((q, i) => [q[0], q[1], f * 1.05 * i / (p.length - 1)]);
 }
 /* Düz, L ve U çubuklar: ölçüler dıştan dışa. u: ana doğrultu, v: gönye doğrultusu (birim vektörler), p0: ana kolun başındaki dış köşe. */
+/* Kalınlığa sığan gönye kolu; bükümün kendisinden kısa kalıyorsa çubuk düz biter */
+export const kolSig = (kol, cap, ayar) => kol >= ((+ayar.icCapBoyuna || 6) / 2 + 1) * cap / 10 ? kol : 0;
 export function gonyeliYol(p0, u, v, a, solKol, sagKol, cap, ayar) {
   const f = cap / 20, R = egri(cap, ayar.icCapBoyuna || 6), s = solKol > 0, e = sagKol > 0;
   const A = ekle(p0, u, s ? f : 0), B = ekle(p0, u, a - (e ? f : 0)), kay = q => ekle(q, v, f);
@@ -77,6 +79,9 @@ export function dagit(z0, z1, s) {
   const n = Math.max(1, Math.ceil((z1 - z0) / s - 1e-9));
   return Array.from({ length: n + 1 }, (_, i) => z0 + (z1 - z0) * i / n);
 }
+/* Kesit düzlemine dik giden çubuk boykesitte nokta görünür */
+const yayilma = (p, i) => Math.max(...p.map(n => n[i])) - Math.min(...p.map(n => n[i]));
+export const dikKesen = (p, q) => { if (yayilma(p, 1) < 3 * Math.max(yayilma(p, 0), yayilma(p, 2), 1)) return null; const m = p[p.length >> 1]; return [m[0] + q[0], m[2] + q[2]]; };
 // Ardışık bölgeler: ortak sınır bir kez sayılır
 export function bolgeDagit(bol) {
   const r = []; bol.forEach((b, i) => { if (b.son - b.bas < 1e-6) return; const d = dagit(b.bas, b.son, b.s); r.push(...(r.length ? d.slice(1) : d)); });

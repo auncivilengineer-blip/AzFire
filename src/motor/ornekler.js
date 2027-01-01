@@ -4,7 +4,10 @@ import { VARSAYILAN } from './cekirdek.js';
 import { malzeme } from './malzeme.js';
 import { TIP, yeniG, hesapla } from './eleman.js';
 import { depremHesap, varsayilanDeprem } from './deprem.js';
-import { zimba } from './tipler/plak.js';
+import { zimba, mrPlak, asBul } from './tipler/plak.js';
+import { mrT, etkiler as asmolenEtki } from './tipler/asmolen.js';
+import { olcut, kiris as basitKiris } from './tipler/merdiven.js';
+import { tasarim } from './serit.js';
 import { mrKolon } from './tipler/kolon.js';
 import { kapasite as kirisKap } from './tipler/kiris.js';
 import { depremYon } from './deprem.js';
@@ -18,7 +21,7 @@ const ayar = (beton, celik) => ({ ...VARSAYILAN, dts: '1', SDS: 1.27, zemin: 'ZC
 const el = (tip, g, id = 'x') => ({ id, tip, ad: TIP[tip].on, benzer: 1, g: { ...yeniG(tip), ...g } });
 const hes = (tip, g, a) => { const e = el(tip, g); return { g: e.g, ...hesapla(e, a, [e]) }; };
 const bul = (r, a) => r.liste.find(x => typeof a === 'string' ? x.ad === a : a.test(x.ad)) || {};
-const PROTA = 'https://cdn.protayazilim.com/documents/whitepaper/', IDE = 'https://help.idecad.com.tr/ideCAD/';
+const PROTA = 'https://cdn.protayazilim.com/documents/whitepaper/', IDE = 'https://help.idecad.com.tr/ideCAD/', CU = 'https://abs.cu.edu.tr/Dokumanlar/2015/IMZ303/241760414_ornek_problemlerle_betonarme.pdf';
 
 export const ORNEKLER = [
   {
@@ -139,6 +142,50 @@ export const ORNEKLER = [
     girdi: 'C25, 25 × 50, tabla 100,8 × 12, d = 47 cm; açıklıkta 4,62 cm², mesnetler çatlamamış; momentler tf·m', hesap() {
       const w = { b: 250, bw: 250, h: 500, d: 470, As: 804 }, r = sehimHesap(ayar('C25', 'B420C'), { kq: 0, L: 7250, m: { b: 1008, bw: 250, hf: 120, h: 500, d: 470, As: 462 }, uc: [w, w].map(x => ({ ...x, b: 1008, hf: 120 })), ro2: 0.005387, etki: (g, q) => ({ M: (3.95 * g + 1.28 * q) * TF, Mu: [0, 0] }), sehimI: EI => 1e14 / EI });
       return [['Brüt eylemsizlik momenti Ic', 'm⁴', r.Ic / 1e12, 0.004613], ['Çatlama momenti, açıklık', 'tf·m', r.Mcr / TF, 4.08], ['Çatlamış kesit Icr', 'm⁴', r.Icr / 1e12, 0.000582], ['Ortalama etkili Ief', 'm⁴', r.Ie / 1e12, 0.003554], ['Sünme çarpanı λ', '', r.lam, 1.5756]];
+    }
+  },
+  {
+    id: 'konsol-cu9', ad: 'Kısa konsol, yatay çekmeyle', kaynak: 'Çukurova Üniversitesi, Dündar ve ark., Örnek 9', url: CU,
+    girdi: 'C25, S420, 40 × 65, d = 60 cm, Vd = 710, Hd = 110 kN, av = 14 cm', hesap() {
+      const r = hes('kkonsol', { bw: 40, h: 65, h1: 35, lk: 35, bk: 40, hk: 60, pp: 4.3, c1: 14, n1: 9, Vd: 710, Hd: 110, av: 14, lp: 12, bp: 30 }, ayar('C25', 'S420')), a = r.u.ozet.ara;
+      return [['Yatay kuvvet Hd', 'kN', a.H, 142], ['As', 'mm²', a.As, 607.9], ['An', 'mm²', a.An, 389], ['Sürtünme donatısı Awf', 'mm²', a.Awf, 1389.4], ['Ana çekme donatısı Ast', 'mm²', bul(r, 'Ana çekme donatısı Ast').sinir, 1315.3], ['Yatay etriye Asv', 'mm²', bul(r, 'Yatay etriye Asv').sinir, 463], ['0,22·fcd·bw·d', 'kN', bul(r, 'Kesme üst sınırı').sinir, 897.6]];
+    }
+  },
+  {
+    id: 'konsol-cu7', ad: 'Kısa konsol, yatay kuvvet yok', kaynak: 'Çukurova Üniversitesi, Dündar ve ark., Örnek 7 ve 8', url: CU,
+    girdi: 'S420. Örnek 7: C30, 35 × 50, Vd = 700 kN, av = 12 cm. Örnek 8: C25, 40 × 70, Vd = 920 kN, av = 15 cm. Yatay kuvveti önleyen özel önlem var', hesap() {
+      const k = (beton, g) => { const r = hes('kkonsol', { bk: 40, hk: 60, c1: 14, n1: 7, onlem: true, Hd: 0, lp: 10, bp: 30, ...g }, ayar(beton, 'S420')); return { ...r.u.ozet.ara, Ast: bul(r, 'Ana çekme donatısı Ast').sinir, Vr: bul(r, 'Kesme üst sınırı').sinir }; };
+      const a = k('C30', { bw: 35, h: 50, h1: 30, lk: 30, pp: 2.8, Vd: 700, av: 12 }), b = k('C25', { bw: 40, h: 70, h1: 40, lk: 35, pp: 3.3, Vd: 920, av: 15 });
+      return [['As, Örnek 7', 'mm²', a.As, 618.6], ['Awf, Örnek 7', 'mm²', a.Awf, 1370], ['Ast, Örnek 7', 'mm²', a.Ast, 913.3], ['0,22·fcd·bw·d, Örnek 7', 'kN', a.Vr, 716], ['As, Örnek 8', 'mm²', b.As, 716.06], ['Awf, Örnek 8', 'mm²', b.Awf, 1800], ['Ast, Örnek 8', 'mm²', b.Ast, 1200], ['0,22·fcd·bw·d, Örnek 8', 'kN', b.Vr, 987.36]];
+    }
+  },
+  {
+    id: 'merdiven-doran', ad: 'Merdiven, iki ucunda sahanlık', kaynak: 'Merdiven ders notu, B. Doran, Örnek 2', url: 'https://silo.tips/download/1-perdeli-sistemler-statik-ve-betonarme-kesit-hesaplar',
+    girdi: 'C20, S420, 17,5/30 cm, plak 20 cm, ℓ = 4,95 m, genişlik 1,20 m, q = 3,5 kN/m²; kaynak kolun yükünü bütün açıklığa yayıyor', hesap() {
+      const a = ayar('C20', 'S420'), m = malzeme(a), o = olcut({ nb: 8, rh: 17.5, bs: 30, h: 20, hs: 20, La: 130, Lu: 130, bk: 25, kap: 0.864, q: 3.5 }, 'tr'), pd = tasarim('tr', o.gk, o.q), k = basitKiris([[0, o.L, pd]], o.L), Md = 1.2 * k.Mm;
+      return [['Kolun ölü yükü g', 'kN/m²', o.gk, 8.84], ['Tasarım yükü pd', 'kN/m²', pd, 17.98], ['Md, 1,20 m şerit', 'kNm', Md, 66.10], ['Vd, mesnet yüzünde', 'kN', 1.2 * k.V(o.e), 50.71], ['Gereken donatı, 1,20 m', 'mm²', asBul(As => mrPlak(m, As, 1200, 178).Mr, Md), 1113.5], ['Vcr = 0,65·fctd·b·d', 'kN', 0.65 * m.fctd * 1200 * 178 / 1e3, 152.72, 'Kaynak C20 için fctd’yi 1,1 MPa’ya yuvarlıyor; AzFire 1,04 MPa kullanıyor']];
+    }
+  },
+  {
+    id: 'merdiven-itu', ad: 'Merdiven, tek sahanlıklı, parçalı yük', kaynak: 'İTÜ, Betonarme örnek sayfaları, K. Darılmaz', url: 'https://web.itu.edu.tr/~darilmazk/file/BetonarmeKitapOrnekSayfalar.pdf',
+    girdi: 'Sahanlık 1,65 m, kol 3,10 m; ölü yük 5,25 ve 7,48 kN/m², q = 3,5 kN/m²', hesap() {
+      const s = tasarim('tr', 5.25, 3.5), k = tasarim('tr', 7.48, 3.5), b = basitKiris([[0, 165, s], [165, 475, k]], 475);
+      return [['Tasarım yükü, sahanlık', 'kN/m²', s, 12.95], ['Tasarım yükü, kol', 'kN/m²', k, 16.07], ['Mesnet tepkisi, sahanlık ucu', 'kN/m', b.RA, 33.92], ['Mesnet tepkisi, kol ucu', 'kN/m', b.RB, 37.27]];
+    }
+  },
+  {
+    id: 'balkon-ktu', ad: 'Balkon konsolu, 1,20 m', kaynak: 'KTÜ ders notu, M. Hüsem, Uygulama 5', url: 'https://muyendisler.wordpress.com/wp-content/uploads/2018/11/betonarmeii-dc3b6c59femeler.pdf',
+    girdi: 'C25, B420C, h = 13 cm, d = 11,1 cm, g = 6,57 (parapet yayılı), q = 2 kN/m²; konsol boyu kiriş eksenine kadar 1,325 m', hesap() {
+      const a = ayar('C25', 'B420C'), m = malzeme(a), r = hes('balkon', { ln: 132.5, h: 13, hic: 13, pp: 1.5, cu: 8, su: 15, g: 3.32, q: 2, P: 0, Hk: 0 }, a), Md = bul(r, 'Mesnet yüzü, üst').deger;
+      return [['Tasarım yükü pd', 'kN/m²', tasarim('tr', 6.57, 2), 12.40], ['Md', 'kNm/m', Md, 10.88], ['Gereken donatı', 'mm²/m', asBul(As => mrPlak(m, As, 1000, 111).Mr, Md), 277.5]];
+    }
+  },
+  {
+    id: 'asmolen-topcu', ad: 'Asmolen döşeme, iki açıklık', kaynak: 'Eskişehir Osmangazi Üniversitesi, A. Topçu', url: 'https://atopcu.osmanmuratkaya.com/index_dosyalar/Dersler/Betonarme2/Sunular/Betonarme_2_7.pdf',
+    girdi: 'C25, B420C, diş 10/32, aralık 50, tabla 7 cm, d = 30 cm; eksen açıklığı 6,20 m, kiriş 50 cm; g = 6,05, q = 3,5 kN/m²', hesap() {
+      const a = ayar('C25', 'B420C'), m = malzeme(a), g = { ln: 570, nd: 6, e0: 40, bw: 10, h: 32, hf: 7, bk: 50, pp: 0.5, dol: 'blok', gam: 5, g: 2.05, q: 3.5, cu: 14, ca: 14, ce: 8 }, E = asmolenEtki({ ...g, sol: 'kenar', sag: 'surekli' }, 'tr'), T = asmolenEtki({ ...g, sol: 'kenar', sag: 'kenar' }, 'tr'), A = (M, b) => asBul(As => mrT(m, As, b, 100, 70, 300).Mr, M), r = hes('asmolen', { ...g, sol: 'kenar', sag: 'surekli' }, a);
+      return [['Bir dişin yükü', 'kN/m', E.p, 7], ['Açıklık momenti', 'kNm', E.ac, 24.5], ['Orta mesnet momenti, eksende', 'kNm', E.mesE[1], 33.6], ['Dış mesnet momenti, eksende', 'kNm', E.mesE[0], 11.2], ['Orta mesnet momenti, azaltılmış', 'kNm', E.mes[1], 29.4], ['Dış mesnet momenti, azaltılmış', 'kNm', E.mes[0], 8.2], ['Tek açıklıkta moment', 'kNm', T.ac, 33.6], ['Kesme, orta mesnet yüzünde', 'kN', E.V[1], 23.5],
+        ['Açıklık donatısı', 'mm²', A(E.ac, 500), 226], ['Orta mesnet donatısı', 'mm²', A(E.mes[1], 100), 312], ['Dış mesnet donatısı', 'mm²', A(E.mes[0], 100), 78], ['Tek açıklıkta donatı', 'mm²', A(T.ac, 500), 317], ['Vcr = 0,65·fctd·bw·d', 'kN', 0.65 * m.fctd * 100 * 300 / 1e3, 23.4, 'Kaynak C25 için fctd’yi 1,2 MPa’ya yuvarlıyor; AzFire 1,17 MPa kullanıyor'], ['0,22·fcd·bw·d', 'kN', 0.22 * m.fcd * 100 * 300 / 1e3, 110], ['Gereken enine diş', '', bul(r, 'Enine diş sayısı').sinir, 1]];
     }
   }
 ];
