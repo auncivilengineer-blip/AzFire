@@ -1,6 +1,7 @@
 /* Renkler: beton grisi zemin, çırpı ipi mavisi vurgu. Kırmızı, yeşil ve sarı yalnız denetim sonucunda kullanılır. */
-:root {
-  color-scheme: light dark;
+/* Derleyici light-dark() yerine değişken koyar; kâğıt kendi açık renklerini alsın diye değişkenler orada da tanımlanır */
+:root { color-scheme: light dark; }
+:root, .kagit, .kagt, #baski {
   --zemin: light-dark(#e6e6e2, #131416);
   --panel: light-dark(#fbfbf9, #1b1d1f);
   --panel2: light-dark(#f0f0ec, #232629);
