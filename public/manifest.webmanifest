@@ -1,0 +1,1 @@
+{ "name": "AzFire betonarme atölyesi", "short_name": "AzFire", "lang": "tr", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e6e6e2", "theme_color": "#e6e6e2", "description": "Betonarme eleman denetimi, 3B donatı, metraj ve kesim planı", "icons": [{ "src": "simge.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

@@ -1,0 +1,9 @@
+node_modules/
+.tek/
+site/
+AzFire.html
+AzFire-site.zip
+*.mp4
+*.log
+.DS_Store
+Thumbs.db

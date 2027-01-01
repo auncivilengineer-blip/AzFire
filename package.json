@@ -1,0 +1,27 @@
+{
+  "name": "azfire",
+  "version": "2.1.0",
+  "private": true,
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/auncivilengineer-blip/AzFire.git" },
+  "homepage": "https://github.com/auncivilengineer-blip/AzFire#readme",
+  "engines": { "node": ">=22" },
+  "type": "module",
+  "description": "Betonarme eleman denetimi, 3B donatı, metraj ve kesim planı",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test \"test/*.test.js\"",
+    "build": "vite build && vite build --mode tek && node arac/tek.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "exceljs": "^4.4.0",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

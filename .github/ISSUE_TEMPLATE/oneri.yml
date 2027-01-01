@@ -1,0 +1,14 @@
+name: Öneri ya da program hatası
+description: Yeni özellik, görünüş ya da kullanım sorunu
+body:
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne istiyorsunuz ya da ne oldu?
+      description: Hata ise hangi sayfada, hangi adımlarla çıktığını yazın.
+    validations:
+      required: true
+  - type: input
+    id: ortam
+    attributes:
+      label: Tarayıcı ve işletim sistemi

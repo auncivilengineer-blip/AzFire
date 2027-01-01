@@ -1,0 +1,25 @@
+name: Hesap hatası
+description: Bir denetim satırı, donatı boyu ya da metraj yanlış
+labels: [hesap]
+body:
+  - type: input
+    id: madde
+    attributes:
+      label: Yönetmelik maddesi
+      placeholder: TBDY 7.3.7.5
+    validations:
+      required: true
+  - type: textarea
+    id: girdi
+    attributes:
+      label: Girilen değerler
+      description: Ölçü, donatı ve iç kuvvetler. Dosya > Dosyaya kaydet ile aldığınız .azfire.json dosyasını da ekleyebilirsiniz; içinde proje adı ve notlarınız yazar.
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: AzFire ne buluyor, doğrusu ne olmalı?
+      description: Elle hesabınızı ya da kaynağı yazın.
+    validations:
+      required: true

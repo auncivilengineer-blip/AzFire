@@ -1,0 +1,1 @@
+export const Marka = () => <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><g fill="currentColor"><circle cx="6" cy="6" r="2" /><circle cx="16" cy="6" r="2" /><circle cx="6" cy="16" r="2" /><circle cx="16" cy="16" r="2" /></g></svg>;
