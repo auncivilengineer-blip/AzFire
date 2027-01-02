@@ -126,7 +126,7 @@ export function sadelestir(tip, l) {
   return l.filter((r, i) => !l.some((q, j) => j !== i && !!q.E === !!r.E && (A ? Math.abs(q.N - r.N) < 0.06 && A.every(k => q[k] >= r[k]) && (j < i || A.some(k => q[k] > r[k])) : j < i && B.every(k => q[k] === r[k]))));
 }
 // "G+Q+Ex+0,3Ey" adında eksi işaretli yüklerin önündeki artıyı değiştirir
-function isaretli(ad, t, s) { let a = ad; t.forEach((k, i) => { if (s[i] < 0) a = a.replace(new RegExp('\\+((?:\\d+(?:[.,]\\d+)?)?' + k + ')'), '−$1'); }); return a; }
+export function isaretli(ad, t, s) { let a = ad; t.forEach((k, i) => { if (s[i] < 0) a = a.replace(new RegExp('\\+((?:\\d+(?:[.,]\\d+)?)?' + k + ')'), '−$1'); }); return a; }
 /* Penceredeki satırlardan kuvvet kayıtları */
 export function yalinSatir(tip, l) {
   const o = { el: 'e', kat: '', no: '', tur: '', E: false };

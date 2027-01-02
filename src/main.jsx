@@ -5,6 +5,7 @@ import './stil/temel.css';
 import './stil/uygulama.css';
 import './stil/tanitim.css';
 import './stil/sayfa.css';
+import './stil/bina.css';
 import './stil/baski.css';
 import { kullan, nerede, git, geriAl, yinele, ayarla, ornekAc, binaAc, yeniProje, projeAc, proje } from './ui/depo.js';
 import { EN } from './dil.js';
@@ -16,6 +17,7 @@ import { DilSec } from './ui/KodSec.jsx';
 import Tanitim from './sayfa/Tanitim.jsx';
 import Genel from './sayfa/Genel.jsx';
 import Elemanlar from './sayfa/Elemanlar.jsx';
+import Bina from './sayfa/Bina.jsx';
 import Hat from './sayfa/Hat.jsx';
 import Deprem from './sayfa/Deprem.jsx';
 import Donati from './sayfa/Donati.jsx';
@@ -27,7 +29,7 @@ import Yonetmelik from './sayfa/Yonetmelik.jsx';
 import Kilavuz from './sayfa/Kilavuz.jsx';
 import Ayarlar from './sayfa/Ayarlar.jsx';
 
-const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], hat: ['Kiriş hattı', Hat], deprem: ['Deprem', Deprem], donati: [EN ? 'Rebar' : 'Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
+const SAYFA = { genel: ['Genel', Genel], elemanlar: ['Elemanlar', Elemanlar, 'eleman'], bina: ['Bina', Bina], hat: ['Kiriş hattı', Hat], deprem: ['Deprem', Deprem], donati: [EN ? 'Rebar' : 'Donatı', Donati], metraj: ['Metraj', Metraj], kesim: ['Kesim', Kesim], stok: ['Stok', Stok], rapor: ['Rapor', Rapor], yonetmelik: ['Yönetmelik', Yonetmelik], kilavuz: ['Kılavuz', Kilavuz], ayarlar: ['Ayarlar', Ayarlar] };
 
 export const kaydet = () => ver(dosyaAd('.azfire.json'), new Blob([JSON.stringify(proje())], { type: 'application/json' }));
 export const ac = () => dosyaSec('.json', async f => { try { projeAc(yukle(await f.text())); git('genel'); bildir('Proje açıldı.'); } catch (e) { bildir(e instanceof SyntaxError ? 'Dosya okunamadı. AzFire’dan kaydedilmiş .azfire.json dosyasını seçin.' : e.message); } });
@@ -39,7 +41,7 @@ function DosyaP({ kapat, ornek }) {
     <button onClick={is(ac)}><Ikon ad="ac" /><span><b>Dosyadan aç</b><small>Eski AzFire dosyaları da okunur</small></span></button>
     <button onClick={is(async () => { if (ornek || !proje().elemanlar.length && !proje().pozlar.length || await sor('Yeni proje başlatılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Yeni proje')) { yeniProje(); git('elemanlar'); } })}><Ikon ad="dosya" /><span><b>Yeni proje</b><small>Boş başlar</small></span></button>
     <button onClick={is(async () => { if (ornek || await sor('Örnek proje açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Örneği aç')) { ornekAc(); git('genel'); } })}><Ikon ad="eleman" /><span><b>Örnek proje</b><small>On elemanlı küçük bir konut</small></span></button>
-    <button onClick={is(async () => { if (ornek || await sor('Örnek bina açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Binayı aç')) { binaAc(); git('genel'); } })}><Ikon ad="yonetmelik" /><span><b>Örnek bina</b><small>TBDY 2018 ile altı kat, radyeden çatıya; sonuçları bir tezle karşılaştırıldı</small></span></button></div></Pencere>;
+    <button onClick={is(async () => { if (ornek || await sor('Örnek bina açılsın mı?', 'Ekrandaki proje kapanır. Saklamak istiyorsanız önce dosyaya kaydedin.', 'Binayı aç')) { binaAc(); git('genel'); } })}><Ikon ad="yonetmelik" /><span><b>Örnek bina</b><small>TBDY 2018 ile altı kat; planı, üç boyutlu çözümü ve elemanlarıyla</small></span></button></div></Pencere>;
 }
 function Kabuk() {
   const { D, geri, ileri, ornek, kayitli } = kullan(), s = nerede(), [dos, setDos] = useState(false);

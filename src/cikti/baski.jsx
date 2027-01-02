@@ -21,6 +21,7 @@ import { Spektrum, Cubuklar } from '../ui/Grafik.jsx';
 import { HatCizim, AcikTablo, MesTablo } from '../ui/HatCizim.jsx';
 import { hatCoz, hatMadde, MES_TUR, DUZEN } from '../motor/hat.js';
 import { GOMULU, ver, dosyaAd } from './dosya.js';
+import { BinaBolum } from './BinaRapor.jsx';
 
 const stiller = () => [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch { return ''; } }).join('\n');
 export async function yazdir(ic, ad) {
@@ -77,7 +78,7 @@ function HatBolum({ D, hat }) {
     <div class="bol"><h3>Açıklık sonuçları</h3><AcikTablo c={c} /></div><div class="bol"><h3>Mesnet tepkileri</h3><MesTablo c={c} /><p class="soluk">{hat.mes.map((m, i) => `${i + 1}: ${kucuk(ad(MES_TUR, m.t))}${m.t === 'kolon' ? ` (alt ${m.ab}×${m.ah}, ${tr(+m.aL || 0, 2)} m${c.mes[i].ust ? `; üst ${m.ub}×${m.uh}, ${tr(+m.uL || 0, 2)} m` : ''})` : ''}`).join('; ')}</p></div>
     {c.uyari.map(u => <p key={u}>{u}</p>)}</>}</div>;
 }
-export function RaporBelge({ D, P, dep: ikiDep, sec, sonuc }) {
+export function RaporBelge({ D, P, dep: ikiDep, sec, sonuc, bina }) {
   const dep = ikiDep.x, dy = ikiDep.y, xy = f => dy ? `X: ${f(dep)}, Y: ${f(dy)}` : f(dep), el = D.elemanlar.filter(e => !sec.haric.includes(e.id)), m = P.metraj, k0 = kod(D.ayar), T = k0 === 'tr', B = belge(D.ayar), sm = SIMGE[k0];
   return <>
     <div class="kagit rp"><Ust D={D} t="Betonarme hesap raporu" />
@@ -86,6 +87,7 @@ export function RaporBelge({ D, P, dep: ikiDep, sec, sonuc }) {
       <h2>Özet</h2><table><thead><tr><th>Eleman</th><th>Tür</th><th>Kesit</th><th class="s">Adet</th><th class="s">Beton (m³)</th><th class="s">Kalıp (m²)</th><th class="s">Donatı (kg)</th><th>Denetim</th></tr></thead><tbody>{el.map(e => { const x = P.elm.find(y => y.id === e.id), h = P.H.get(e.id), n = TIP[e.tip].sayimsiz; return <tr key={e.id}><td><b>{e.ad}</b></td><td>{TIP[e.tip].ad}</td><td>{TIP[e.tip].mod.etiket(e.g)}</td><td class="s">{n ? '' : tr(+e.benzer || 0, 0)}</td><td class="s">{n ? '' : tr(x.beton, 2)}</td><td class="s">{n ? '' : tr(x.kalip, 1)}</td><td class="s">{n ? '' : tr(x.kg, 0)}</td><td><Durum d={h.sonuc.sonuc} yazi={ozetKisa(h.sonuc)} /></td></tr>; })}</tbody></table>
       {sec.metraj && m.cap.length > 0 && <div class="bol"><h2>Donatı metrajı, bütün proje</h2><table><thead><tr><th>Çap</th><th class="s">Boy (m)</th><th class="s">kg/m</th><th class="s">Ağırlık (kg)</th>{T && <th>ÇŞB pozu</th>}</tr></thead><tbody>{m.cap.map(c => <tr key={c.cap}><td>Ø{c.cap}</td><td class="s">{tr(c.metre, 1)}</td><td class="s">{tr(c.netKg / c.metre, 3)}</td><td class="s">{tr(c.netKg, 0)}</td>{T && <td>{A.pozNo(c.cap)}</td>}</tr>)}</tbody><tfoot><tr><td>Toplam</td><td /><td /><td class="s">{tr(m.netKg, 0)}</td>{T && <td />}</tr></tfoot></table></div>}
       <h2>Kapsam dışında kalanlar</h2><p>{B.dis.join('; ')}. Sonuçları proje müelliflerinin denetlemesi gerekir.</p></div>
+    {sec.bina && bina && !bina.hata?.length && <BinaBolum s={bina} D={D} Ust={Ust} Den={DenTablo} var_={sec.deprem && dep.kat ? ikiDep.liste : []} />}
     {sec.deprem && dep.kat && <div class="kagit rp"><Ust D={D} t="Deprem hesabı" />
       <dl class="gir">{[...dep.girdi, [`Hâkim periyot ${sm.T}`, xy(h => `${tr(h.Tp, 3)} s`)], [sm.S, xy(h => `${tr(h.SaR, 4)}${k0 === 'aci' ? '' : ' g'}`)], [`Taban kesmesi ${sm.V}`, xy(h => `${tr(h.Vt, 0)} kN`)]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
       <div class="bol"><h3>Tasarım spektrumu{dy && ', X yönü'}</h3><Spektrum d={dep} yuk={270} /></div><div class="bol"><h3>Kat kuvvetleri{dy && ', X yönü'}</h3><KatTablo dep={dep} sm={sm} /></div>{dy && <div class="bol"><h3>Kat kuvvetleri, Y yönü</h3><KatTablo dep={dy} sm={sm} /></div>}<h3>Denetimler</h3><DenTablo l={ikiDep.liste} /></div>}

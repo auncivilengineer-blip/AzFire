@@ -2,7 +2,7 @@
    Metinler kaynakta Türkçe yazılır; İngilizcesi dil/en/*.json sözlüğünden derlemede eklenir (arac/dil.mjs). */
 const AD = 'azfire:dil', var2 = d => d === 'tr' || d === 'en';
 const sec = () => {
-  if (typeof document === 'undefined') return globalThis.process?.env?.AZ_DIL === 'en' ? 'en' : 'tr';
+  if (typeof document === 'undefined') return globalThis.process?.env?.AZ_DIL === 'en' || globalThis.name === 'az-en' ? 'en' : 'tr'; // iş parçacığına dil adıyla verilir
   try { const q = new URLSearchParams(location.search), d = (q.get('lang') || q.get('dil') || '').slice(0, 2).toLowerCase(); if (var2(d)) { localStorage.setItem(AD, d); return d; } } catch { /* saklama kapalı olabilir */ }
   try { const d = localStorage.getItem(AD); if (var2(d)) return d; } catch { /* saklama kapalı olabilir */ }
   return /^tr\b/i.test(navigator.language || 'tr') ? 'tr' : 'en';
@@ -33,6 +33,6 @@ export const tarih = (d = new Date()) => EN ? d.toLocaleDateString('en-GB', { da
 /* Kutuda gösterilen sayı: gruplama yok, yalnız ondalık ayırıcı dile göre */
 export const ondalik = s => EN ? s : s.replace('.', ',');
 /* Yüzde işareti Türkçede önde, İngilizcede arkada */
-export const yuzde = s => EN ? s + '%' : '%' + s;
+export const yuzde = s => EN ? s + '%' : '%' + s, binde = s => EN ? s + '‰' : '‰' + s;
 /* "adet" aynı zamanda sütun adı olduğu için sözlükte değil, burada */
 export const ADET = EN ? 'pcs' : 'adet';

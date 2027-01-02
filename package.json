@@ -1,6 +1,6 @@
 {
   "name": "azfire",
-  "version": "3.6.0",
+  "version": "4.0.0",
   "private": true,
   "license": "MIT",
   "repository": {
@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "type": "module",
-  "description": "Betonarme eleman denetimi (TBDY/TS 500, ACI 318, Eurocode), 3B donatı, metraj ve kesim planı",
+  "description": "Betonarme binanın üç boyutlu çözümü, eleman denetimi (TBDY/TS 500, ACI 318, Eurocode), 3B donatı, metraj ve kesim planı",
   "scripts": {
     "dev": "vite",
     "test": "node --test \"test/*.test.js\"",

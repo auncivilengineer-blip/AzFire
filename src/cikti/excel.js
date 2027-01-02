@@ -10,8 +10,12 @@ import { TIP } from '../motor/eleman.js';
 import { karsilasMetni } from './metin.js';
 import { adHarita } from '../ui/PlanCiz.jsx';
 import { cm, bugun } from '../ui/parcalar.jsx';
+import { binaSatirlari, katTablo, tabanTablo } from '../ui/BinaSonuc.jsx';
+import { halAd, haller, durumVek, elKuvvet, KUVVET_BAS } from '../ui/binaAd.js';
+import { yerAdi } from '../motor/tasiyici/aktar.js';
 
-export async function excelKur(D, P, sonuc) {
+/* bina: üç boyutlu çözüm; varsa katlar, modlar, taban tepkileri ve çubuk kuvvetleri de yazılır */
+export async function excelKur(D, P, sonuc, bina = null) {
   const m1 = await import('exceljs'), ExcelJS = m1.default?.Workbook ? m1.default : m1;
   const w = new ExcelJS.Workbook(), ay = P.ayar, ZEM = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDE3FA' } }, ince = { style: 'thin', color: { argb: 'FFBFC3C1' } }, cer = { top: ince, left: ince, bottom: ince, right: ince };
   w.creator = 'AzFire'; const yatay = { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToHeight: 0 } }, dik = { pageSetup: { paperSize: 9, fitToPage: true, fitToHeight: 0 } };
@@ -52,7 +56,7 @@ export async function excelKur(D, P, sonuc) {
 
   s = w.addWorksheet('Denetimler', yatay); bas(s, `Yönetmelik denetimleri, ${YONETMELIK[k0].ad}`); const dh = baslik(s, ['Eleman', 'Madde', 'Denetim', 'Hesaplanan ve sınır', 'Kullanım', 'Sonuç', 'Açıklama']); s.views = [{ state: 'frozen', ySplit: dh }];
   const AD = { uygun: 'Uygun', uygunsuz: 'UYGUN DEĞİL', uyari: 'Dikkat', bilgi: 'Bilgi' }, sat = (ad, x) => { const r = cizgi(s.addRow([ad, x.madde, x.ad, karsilasMetni(x) || '', x.oran != null && isFinite(x.oran) ? x.oran : null, AD[x.durum], [x.metin, x.hesap, x.not].filter(Boolean).join(' · ')])); r.getCell(5).numFmt = '0%'; r.getCell(7).alignment = { wrapText: true, vertical: 'top' }; if (x.durum === 'uygunsuz') r.getCell(6).font = { bold: true, color: { argb: 'FFB81F17' } }; };
-  const iki = proDeprem(D), dep = iki.x; iki.liste.forEach(x => sat('Bina', x)); for (const e of D.elemanlar) { const h = P.H.get(e.id); h.hata ? s.addRow([e.ad, '', h.hata]) : h.liste.forEach(x => sat(e.ad, x)); }
+  const iki = proDeprem(D), dep = iki.x, im = x => x.madde + x.ad + x.durum + (x.deger ?? x.metin), iv = new Set(iki.liste.map(im)); iki.liste.forEach(x => sat('Bina', x)); if (bina) binaSatirlari(bina).filter(x => !iv.has(im(x))).forEach(x => sat('Bina', x)); for (const e of D.elemanlar) { const h = P.H.get(e.id); h.hata ? s.addRow([e.ad, '', h.hata]) : h.liste.forEach(x => sat(e.ad, x)); }
   s.autoFilter = { from: { row: dh, column: 1 }, to: { row: s.rowCount, column: 7 } }; gen(s, [14, 20, 34, 26, 10, 14, 70]);
 
   if (dep.kat) {
@@ -65,6 +69,25 @@ export async function excelKur(D, P, sonuc) {
     dep.kat.forEach((k, i) => { const n = s.rowCount + 1, r = cizgi(s.addRow([k.ad, k.h, F(i ? `C${n - 1}+B${n}` : `B${n}`, k.H), k.w, us ? F(`D${n}*C${n}^$C$${us}`, k.w * k.H ** dep.k) : F(`C${n}*D${n}`, k.w * k.H), F(`${rF ? `($C$${rV}-$C$${rF})` : `$C$${rV}`}*E${n}/SUM($E$${ks}:$E$${kn})${rF && i === dep.kat.length - 1 ? `+$C$${rF}` : ''}`, k.F), F(`SUM(F${n}:F${kn})`, k.V), k.oran ?? null])); r.getCell(3).numFmt = '0.00'; r.getCell(5).numFmt = r.getCell(6).numFmt = r.getCell(7).numFmt = '#,##0'; r.getCell(8).numFmt = '0.00000'; });
     }
     gen(s, [24, 10, 14, 12, 14, 12, 12, 18]);
+  }
+
+  if (bina) {
+    const d = bina.dep && !bina.dep.hata ? bina.dep : null, kl = katTablo(bina), e1 = (r, n, f) => { for (const c of n) r.getCell(c).numFmt = f; return r; }, mm = x => x == null ? null : x;
+    s = w.addWorksheet('Bina Katlar', yatay); bas(s, 'Üç boyutlu çözüm: katlar, modlar ve taban kuvvetleri');
+    baslik(s, ['Kat', 'Kot (m)', 'Ağırlık (kN)', ...(d ? ['Fx (kN)', 'Fy (kN)', 'Vx (kN)', 'Vy (kN)', `${sm.oran}, X`, `${sm.oran}, Y`, `${sm.eta}, X`, `${sm.eta}, Y`] : [])]); const k0_ = s.rowCount + 1;
+    for (const k of [...kl].reverse()) { const r = cizgi(s.addRow([k.ad, k.z, k.w, ...(d ? [mm(k.Fx), mm(k.Fy), mm(k.Vx), mm(k.Vy), mm(k.ox), mm(k.oy), mm(k.ex), mm(k.ey)] : [])])); e1(r, [2], '0.00'); e1(r, [3, 4, 5, 6, 7], '#,##0'); e1(r, [8, 9], '0.00000'); e1(r, [10, 11], '0.00'); }
+    { const n = s.rowCount, r = s.addRow(['Toplam', null, F(`SUM(C${k0_}:C${n})`, kl.reduce((t, k) => t + k.w, 0))]); r.font = { bold: true }; e1(r, [3], '#,##0'); }
+    s.addRow([]); baslik(s, ['Mod', 'T (s)', 'X kütlesi', 'Y kütlesi', 'Burulma', 'X toplamı', 'Y toplamı']); const m0 = s.rowCount + 1; let mx = 0, my = 0;
+    bina.mod.forEach((m, i) => { const n = s.rowCount + 1; mx += m.mx; my += m.my; const r = cizgi(s.addRow([i + 1, m.T, m.mx, m.my, m.mt, F(`SUM(C${m0}:C${n})`, mx), F(`SUM(D${m0}:D${n})`, my)])); e1(r, [2], '0.000'); e1(r, [3, 4, 5, 6, 7], '0.0%'); });
+    s.addRow([]); s.addRow(['Taban kuvvetleri; EX depreminde X, EY depreminde Y yönündeki kesme ve moment. N basınçta artıdır.']); const ex = !!bina.hal.Ex; baslik(s, ['Eleman', 'Yer', 'N, G (kN)', 'N, Q (kN)', ...(ex ? ['N, EX (kN)', 'V, EX (kN)', 'M, EX (kNm)', 'N, EY (kN)', 'V, EY (kN)', 'M, EY (kNm)'] : [])]);
+    for (const q of tabanTablo(bina)) e1(cizgi(s.addRow([q.ad, q.yer, mm(q.G), mm(q.Q), ...(ex ? [q.Nx, q.Vx, q.Mx, q.Ny, q.Vy, q.My].map(mm) : [])])), [3, 4, 5, 6, 7, 8, 9, 10], '#,##0.0'); gen(s, [16, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13]);
+
+    const hl = haller(bina).filter(h => h !== 'G+Q').map(h => [h, durumVek(bina, h).v]), B = bina.B;
+    for (const [tip, sayfa] of [['kolon', 'Kolon Kuvvetleri'], ['perde', 'Perde Kuvvetleri'], ['kiris', 'Kiriş Kuvvetleri']]) {
+      const l = bina.Dz[tip]; if (!l.length) continue; s = w.addWorksheet(sayfa, yatay); bas(s, `${sayfa}, katsayısız yük durumları`); const K = KUVVET_BAS[tip], bh = baslik(s, ['Eleman', 'Kat', 'Yer', 'Yük durumu', ...K.map(([a, b]) => b ? `${a}, ${b}` : a)]); s.views = [{ state: 'frozen', ySplit: bh }];
+      for (const q of l) { const e = B[tip].find(x => x.no === q.no); if (!e) continue; const yer = tip === 'kolon' ? yerAdi(B, +e.x, +e.y) : yerAdi(B, +e.x1, +e.y1, +e.x2, +e.y2); for (const [h, v] of hl) { const u = elKuvvet(bina, v, tip, q.k, e); if (u) e1(s.addRow([e.p, B.kat[q.k].ad, yer, halAd(h), ...u]), K.map((_, i) => 5 + i), '#,##0.0'); } }
+      s.addRow([tip === 'kiris' ? 'Açıklık momenti artı, mesnet momenti eksi işaretlidir.' : 'N basınçta artıdır.']); s.autoFilter = { from: { row: bh, column: 1 }, to: { row: s.rowCount - 1, column: 4 + K.length } }; gen(s, [10, 12, 14, 28, ...K.map(() => 14)]);
+    }
   }
 
   s = w.addWorksheet('Sipariş', dik); bas(s, 'Demir sipariş listesi'); baslik(s, ['Çap (mm)', 'Çubuk boyu (m)', 'Adet', 'kg/m', 'Ağırlık (ton)', 'Not']); const s0 = s.rowCount + 1;

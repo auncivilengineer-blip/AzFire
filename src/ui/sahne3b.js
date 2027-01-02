@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export const ROLLER = { boyuna: 'Boyuna', filiz: 'Filiz', ilave: 'İlave', govde: 'Gövde', etriye: 'Etriye', ciroz: 'Çiroz', yatay: 'Yatay', montaj: 'Montaj' };
-const renkOku = ad => { const s = document.createElement('span'); s.style.color = `var(${ad})`; s.style.display = 'none'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); const m = c.match(/[\d.]+/g) || [0, 0, 0]; return c.startsWith('color(srgb') ? new T.Color(+m[0], +m[1], +m[2]).convertSRGBToLinear() : new T.Color(`rgb(${m[0]},${m[1]},${m[2]})`); };
+export const renkOku = ad => { const s = document.createElement('span'); s.style.color = `var(${ad})`; s.style.display = 'none'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); const m = c.match(/[\d.]+/g) || [0, 0, 0]; return c.startsWith('color(srgb') ? new T.Color(+m[0], +m[1], +m[2]).convertSRGBToLinear() : new T.Color(`rgb(${m[0]},${m[1]},${m[2]})`); };
 
 /* Boru: noktalar arasında paralel taşınan çerçeve, uçlarda kapak */
 export function boru(P, r, n = 9) {
@@ -41,13 +41,14 @@ export class Sahne {
     this.etk = document.createElement('div'); this.etk.className = 'etk3'; kap.append(this.etk);
     this.ro = new ResizeObserver(() => this.boyut()); this.ro.observe(kap); this.boyut();
     this.io = new IntersectionObserver(e => { this.gorunur = e.at(-1).isIntersecting; if (this.gorunur) this.iste(); }); this.io.observe(kap);
-    r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); o.koptu?.(); });
+    r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); r.domElement.style.display = this.etk.style.display = 'none'; o.koptu?.(); });
   }
   boyut() { const w = this.kap.clientWidth, h = this.kap.clientHeight; if (!w || !h) return; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; if (this.kutu && !this.elle) this.yerles(); this.iste(); }
   iste() { this.kirli = true; if (!this.raf && this.gorunur !== false) this.raf = requestAnimationFrame(this.don); }
   don(t) {
     this.raf = 0; if (this.yok) return; let surer = false; if (this.k) surer = this.k.update(); if (this.adim) surer = this.adim(t) || surer;
-    if (this.kirli || surer) { this.kirli = false; this.r.render(this.s, this.cam); this.etiketYaz(); } if (surer && this.gorunur) this.raf = requestAnimationFrame(this.don);
+    if (this.kirli || surer) { this.kirli = false; this.r.render(this.s, this.cam); this.etiketYaz(); }
+    if (surer && this.gorunur && !this.raf) this.raf = requestAnimationFrame(this.don); // k.update() içinde iste() sıraya koymuş olabilir; ikinci kez koyulursa döngü her karede katlanır
   }
   temizle() { this.grup.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); }); this.grup.clear(); this.kaplar = []; }
   malzeme(rol, hayalet) {
@@ -71,10 +72,13 @@ export class Sahne {
       }
     }
     this.grup.updateMatrixWorld(true); for (const m of this.kaplar) if (!m.userData.t.hayalet) { m.geometry.computeBoundingBox(); const B = m.geometry.boundingBox, V = new T.Box3(), Q = new T.Vector3(); for (const q of m.userData.y) { V.copy(B).translate(Q.set(q[0], q[1], q[2])).applyMatrix4(m.parent.matrixWorld); kutu.union(V); } }
-    this.kutu = kutu; this.beton(this.o.beton ?? .18); const c = kutu.getCenter(new T.Vector3()), b = kutu.getSize(new T.Vector3()), R = b.length() / 2; this.R = R; this.orta = c;
-    const zAlt = Math.min(kutu.min.z, ...this.parcalar.flatMap(p => p.u.govde.filter(x => !p.komsuYok || !x.komsu).map(x => x.z + (p.yer?.[2] || 0)))); this.zemin.position.set(c.x, c.y, zAlt - .5); this.zemin.scale.set(R * 14, R * 14, 1);
-    const L = this.isik; L.position.set(c.x + R * 1.1, c.y - R * 1.5, c.z + R * 2.4); L.target.position.copy(c); const q = L.shadow.camera; q.left = q.bottom = -R * 1.9; q.right = q.top = R * 1.9; q.near = 1; q.far = R * 7; q.updateProjectionMatrix();
+    this.beton(this.o.beton ?? .18); this.cevre(kutu, Math.min(kutu.min.z, ...this.parcalar.flatMap(p => p.u.govde.filter(x => !p.komsuYok || !x.komsu).map(x => x.z + (p.yer?.[2] || 0)))));
     if (this.kesOran != null) this.kes(this.kesOran); if (sig) this.sigdir(); this.iste();
+  }
+  /* Kadraj kutusu, zemin ve gölge ışığı */
+  cevre(kutu, zAlt) {
+    this.kutu = kutu; const c = kutu.getCenter(new T.Vector3()), R = kutu.getSize(new T.Vector3()).length() / 2; this.R = R; this.orta = c; this.zemin.position.set(c.x, c.y, zAlt - .5); this.zemin.scale.set(R * 14, R * 14, 1);
+    const L = this.isik; L.position.set(c.x + R * 1.1, c.y - R * 1.5, c.z + R * 2.4); L.target.position.copy(c); const q = L.shadow.camera; q.left = q.bottom = -R * 1.9; q.right = q.top = R * 1.9; q.near = 1; q.far = R * 7; q.updateProjectionMatrix();
   }
   beton(v) { this.o.beton = v; this.grup.traverse(o => { if (o.userData.beton) { o.material.opacity = v * o.userData.beton * (o.userData.beton < 1 ? 1 : 1); o.visible = v > .005; } }); this.iste(); }
   gizle(set) { for (const m of this.kaplar) m.visible = !set.has(m.userData.t.rol); this.iste(); }

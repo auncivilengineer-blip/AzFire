@@ -7,20 +7,21 @@ import { TIP, yeniG } from './eleman.js';
 import { adCevir } from './adlar.js';
 import { YUKTUR } from './birlesim.js';
 import { HAT, YUK_TUR, MES_TUR, DUZEN, mesBos, hatKiris } from './hat.js';
+import { BINA, binaBos, denetleBina } from './tasiyici/veri.js';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
-export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), elemanlar: [], hatlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
+export const bos = (y = 'tr') => ({ v: 2, ayar: { ...kopya(VARSAYILAN), ...KOD_AYAR[y], yonetmelik: y, suneklik: ILK_SUNEKLIK[y], dts: 'oto' }, deprem: kopya(varsayilanDeprem), bina: binaBos(), elemanlar: [], hatlar: [], pozlar: [], stok: [], partiler: [], sayac: { id: 1, stok: 1, parti: 1, el: 1 } });
 
 const metin = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '';
 const sayiMi = v => v === '' || v == null ? '' : isFinite(+v) ? +v : '';
 const dizi = v => Array.isArray(v) ? v : [];
 /* Dosyadan gelen nesneyi varsayılanın biçimine zorlar: bilinmeyen alan atılır, sayı alanına yazı girmez */
-function uydur(vars, gelen) {
+function uydur(vars, gelen, n = 2000) {
   const o = {};
   for (const k in vars) {
     const v = vars[k], x = gelen ? gelen[k] : undefined;
     if (x === undefined || x === null) { o[k] = kopya(v); continue; }
-    if (Array.isArray(v)) o[k] = dizi(x).filter(y => y && typeof y === 'object').slice(0, 600).map(y => v.length ? uydur(v[0], y) : {});
+    if (Array.isArray(v)) o[k] = dizi(x).filter(y => y && typeof y === 'object').slice(0, n).map(y => v.length ? uydur(v[0], y) : {});
     else if (v && typeof v === 'object') o[k] = Object.fromEntries(Object.entries(typeof x === 'object' ? x : {}).filter(([, z]) => ['number', 'string', 'boolean'].includes(typeof z)).slice(0, 60).map(([a, z]) => [a, typeof z === 'string' ? sayiMi(z) : z]));
     else if (typeof v === 'boolean') o[k] = x === true || x === 'true';
     else if (typeof v === 'number') o[k] = sayiMi(x);
@@ -38,8 +39,8 @@ export function yukle(girdi) {
   D.ayar = uydur(t.ayar, j.ayar);
   D.ayar.yonetmelik = kod(D.ayar); const V = KOD_AYAR[D.ayar.yonetmelik];
   D.ayar.beton = secili(D.ayar.beton, Object.keys(betonlar(D.ayar)), V.beton); D.ayar.celik = secili(D.ayar.celik, Object.keys(celikler(D.ayar)), V.celik); D.ayar.suneklik = secili(D.ayar.suneklik, SUNEKLIK[D.ayar.yonetmelik].map(s => s[0]), 'yuksek');
-  if (j.deprem) D.deprem = uydur({ ...t.deprem, katlar: [{ ad: '', h: 3, w: 0, d: '', d2: '', dy: '', dy2: '' }] }, j.deprem);
-  denetleVeri(D.deprem);
+  if (j.deprem) D.deprem = uydur({ ...t.deprem, katlar: [{ ad: '', h: 3, w: 0, d: '', d2: '', dy: '', dy2: '', eb: '', ebY: '' }] }, j.deprem);
+  denetleVeri(D.deprem); if (j.bina && typeof j.bina === 'object') D.bina = denetleBina({ ...uydur(BINA, j.bina), ayar: uydur(BINA.ayar, j.bina.ayar) });
   const gor = new Set(), yeni = new Map();
   for (const e of dizi(j.elemanlar)) {
     if (!e || !Object.hasOwn(TIP, e.tip)) continue;

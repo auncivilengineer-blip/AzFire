@@ -19,6 +19,7 @@ import { zeminDirenci } from './tipler/kazikli.js';
 import { ORNEK_ACI } from './ornekAci.js';
 import { ORNEK_EC } from './ornekEc.js';
 import { ORNEK_HAT } from './ornekHat.js';
+import { ORNEK_BINA } from './ornekBina.js';
 
 const TF = 9.80665; // 1 tf, kN
 const ayar = (beton, celik) => ({ ...VARSAYILAN, dts: '1', SDS: 1.27, zemin: 'ZC', beton, celik });
@@ -233,5 +234,5 @@ export const ORNEKLER = [
     }
   }
 ];
-ORNEKLER.push(...ORNEK_ACI, ...ORNEK_EC, ...ORNEK_HAT);
-export const ornekHesap = () => ORNEKLER.map(o => ({ kod: 'tr', ...o, satir: o.hesap().map(([ad, birim, az, ref, not]) => ({ ad, birim, az, ref, not, fark: (az / ref - 1) * 100 })) }));
+ORNEKLER.push(...ORNEK_ACI, ...ORNEK_EC, ...ORNEK_HAT, ...ORNEK_BINA);
+export const ornekHesap = (l = ORNEKLER) => l.map(o => ({ kod: 'tr', ...o, satir: o.hesap().map(([ad, birim, az, ref, not]) => ({ ad, birim, az, ref, not, fark: (az / ref - 1) * 100 })) }));

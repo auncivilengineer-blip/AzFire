@@ -22,13 +22,13 @@ e.respondWith(r.mode==='navigate'?fetch(r).catch(()=>caches.match('./')):caches.
 const baslik = tek => ({ name: 'azfire-baslik', transformIndexHtml: () => tek ? [] : [{ tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: './simge.svg' }, injectTo: 'head' }, { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' }] });
 
 export default defineConfig(({ mode }) => {
-  const tek = mode === 'tek';
+  const tek = mode === 'tek', dil = () => dilEklenti(fileURLToPath(new URL('.', import.meta.url)));
   return {
     base: './',
     publicDir: tek ? false : 'public',
     define: { __TEK__: JSON.stringify(tek) },
-    plugins: [dilEklenti(fileURLToPath(new URL('.', import.meta.url))), preact(), baslik(tek), ...(tek ? [viteSingleFile({ removeViteModuleLoader: true })] : [swYaz()])],
-    worker: { format: 'iife' },
+    plugins: [dil(), preact(), baslik(tek), ...(tek ? [viteSingleFile({ removeViteModuleLoader: true })] : [swYaz()])],
+    worker: { format: 'iife', plugins: () => [dil()] },
     build: { outDir: tek ? '.tek' : 'site', emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 2000 }
   };
 });

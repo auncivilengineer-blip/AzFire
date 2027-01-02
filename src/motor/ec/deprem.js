@@ -36,7 +36,7 @@ export function hesap(d, { suneklik = 'sinirli' } = {}) {
   if (suneklik === 'normal' && aS > 0.1) L.push(uyari(S + '5.3.1', 'DCL', 'DCL yalnız düşük deprem bölgelerinde (ag·S ≤ 0,10g) önerilir; DCM ya da DCH seçin'));
   L.push(bilgi(S + '5.2.2.2', 'Davranış katsayısı', suneklik === 'normal' ? 'DCL: q ≤ 1,5 (5.3.3)' : `q ≤ q0·kw = ${tr(q0, 2)}·${tr(kw, 2)} = ${tr(qEnb, 2)}; ${DC}, αu/α1 = ${tr(au, 2)}${d.eDusey ? '' : ', düşeyde düzensiz: 0,8q0'}`));
   if (n0(d.eQ) >= 1) L.push(enCok(S + '5.2.2.2', 'Seçilen davranış katsayısı q', q, qEnb));
-  const sn = Math.min(4 * sp.TB, 2); L.push(!d.eDusey ? sart(S + '4.3.3.2.1', 'Yatay kuvvet yöntemi', false, 'Düşeyde düzensiz binada kullanılamaz; mod birleştirme gerekir') : enCok(S + '4.3.3.2.1', 'Yatay kuvvet yöntemi: T1', Tp, sn, 's', { hesap: 'min(4TC; 2,0 s), düşeyde düzenli bina' }));
+  const sn = Math.min(4 * sp.TB, 2); L.push(d.yontem === 'modal' ? bilgi(S + '4.3.3.3', 'Mod birleştirme yöntemi', 'Kuvvetler ve ötelemeler üç boyutlu mod birleştirmeden alındı; Fb yalnız karşılaştırma içindir') : !d.eDusey ? sart(S + '4.3.3.2.1', 'Yatay kuvvet yöntemi', false, 'Düşeyde düzensiz binada kullanılamaz; mod birleştirme gerekir') : enCok(S + '4.3.3.2.1', 'Yatay kuvvet yöntemi: T1', Tp, sn, 's', { hesap: 'min(4TC; 2,0 s), düşeyde düzenli bina' }));
   L.push(bilgi(S + '4.3.3.2.2', 'Hâkim periyot', `${elle ? 'Çözümlemeden girilen periyot' : 'Yaklaşık periyot Ct·H^0,75'}: T1 = ${tr(Tp, 3)} s, yaklaşık ${tr(TpA, 3)} s${HN > 40 ? '; H > 40 m, yaklaşık formül geçersiz' : ''}`));
   L.push(bilgi(S + '4.3.3.2.2', 'Taban kesmesi', `Fb = Sd(T1)·m·λ = ${tr(Sd(Tp), 4)}g·${tr(W, 0)}/g·${tr(la, 2)} = ${tr(Vt, 0)} kN`));
   const sD = ({ gevrek: 0.005, sunek: 0.0075, ayrik: 0.01 })[d.eDolgu] || 0.005; let ot = null;

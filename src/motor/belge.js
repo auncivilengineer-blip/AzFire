@@ -2,7 +2,10 @@
 import { kod } from './kural.js';
 
 const ORTAK_DIS = ['yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler', 'duvarsız şev, temel, radye ve kazıkta oturma, sıvılaşma; kazıklarda zeminin eğmesi (kinematik etkileşim)', 'dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme', 'yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri', 'temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği', 'mevcut binaların değerlendirilmesi ve güçlendirme'];
-const COZUM = 'Taşıyıcı sistemin üç boyutlu çözümlemesi (iç kuvvetler çözüm programından girilir; yalnız düşey yük altındaki sürekli kirişler Kiriş hattı sayfasında çözülür)';
+/* Üç boyutlu çözümün kapsamı dışında kalanlar: rapor, Bina ve Yönetmelik sayfaları */
+const SINIR = ['kirişsiz döşemeli ve eğik elemanlı binalar', 'rijit diyafram sayılamayan döşemeler', 'hareketli yükün elverişsiz dağılımı (dama yüklemesi) ve yapım aşamaları', 'zemin-yapı etkileşimi, doğrusal olmayan hesap'];
+export const BINA_SINIR = { tr: ['rijit bodrumlu binada iki aşamalı hesap (TBDY 4.7.5)', ...SINIR, 'düşey deprem için ayrı hesap (TBDY 4.4.3.1)'], aci: [...SINIR, 'düşey deprem için ayrı hesap (ASCE 7 11.9)'], ec: [...SINIR, 'düşey deprem için ayrı hesap (EN 1998-1 4.3.3.5.2)'] };
+const COZUM = k => `üç boyutlu bina çözümünde ${BINA_SINIR[k].join(', ')}`;
 const BELGE = {
   tr: {
     dayanak: [
@@ -11,7 +14,7 @@ const BELGE = {
       ['AFAD', 'Türkiye Deprem Tehlike Haritası', 'SS ve S1 değerlerinin resmî kaynağı.', 'Değerleri siz girersiniz, program haritaya bağlanmaz.', 'https://tdth.afad.gov.tr', 'Haritayı aç'],
       ['ÇŞB', 'Birim fiyat pozları 15.160.1003 ve 15.160.1004', 'Ø8–Ø12 ve Ø14–Ø28 nervürlü çelik.', 'Metrajdaki ağırlık gruplaması buna göredir; fiyatı siz girersiniz.', '', '']
     ],
-    dis: [COZUM, 'A2, A3, B1 ve B3 türü düzensizliklerin denetimi (burulma ve yumuşak kat denetlenir)', 'perdede burulma momenti', ...ORTAK_DIS],
+    dis: [COZUM('tr'), 'bina planı çizilmemişse A2, A3, B1 ve B3 türü düzensizlikler', 'perdede burulma momenti', ...ORTAK_DIS],
     on: ['TBDY ', 'TS 500 '], sekme: [['tbdy', 'TBDY', 'TBDY'], ['ts', 'TS 500', 'TS']],
     giris: 'Yürürlükteki metinler esas alındı. Taslak hâlindeki uygulama esasları Resmî Gazete’de yayımlanmadığı için kullanılmadı.',
     rapor: 'Türkiye Bina Deprem Yönetmeliği (TBDY 2018, Resmî Gazete 18.03.2018, 30364 mükerrer) ve TS 500 (Şubat 2000).',
@@ -26,7 +29,7 @@ const BELGE = {
       ['IBC 2018', 'Uluslararası Yapı Yönetmeliği', 'ASCE 7-16 ile birlikte kullanılan baskı.', 'İstinat duvarında güvenlik katsayıları (1807.2), kazıkta taşıma gücü ve yerleşim (1810).', 'https://codes.iccsafe.org/content/IBC2018P6', 'Metni aç'],
       ['ASTM A615, A706', 'Nervürlü donatı çelikleri', 'Grade 420, 500 ve 550 tanımlı.', 'Metrik çubuk çapları (Ø8–Ø32) kullanılır; inç çaplar yoktur.', '', '']
     ],
-    dis: [COZUM, 'burulma ve yumuşak kat dışındaki planda ve düşeyde düzensizlikler; burulma büyütmesi Ax kat ötelemelerinden hesaplanır', 'perdede burulma momenti, düzlem dışı moment, çapraz donatılı bağ kirişleri ve düşey perde parçaları (18.10.8)', 'kat ölçeğinde ikinci mertebe (6.6.4.6): kolon büyütmesi tek kolonla yapılır', 'deprem çerçevesine katılmayan elemanların kuralları (18.14), döşeme diyaframı (18.12)', 'temelin kaldırma kuvveti için üst donatısı ve kolon uçlarındaki Ω0’lı aktarma (18.13.2.4, 18.13.2.5), süreksiz perde altındaki kolonlar (18.7.5.6), düğüm ve çapraz donatılı kirişte azaltılmış φ’nin diğer elemanlara etkisi (21.2.4.3)', 'ön germe, hafif beton, inç çubuklar ve ABD birimleri', ...ORTAK_DIS],
+    dis: [COZUM('aci'), 'kütle, düşey geometri ve zayıf kat düzensizlikleri (ASCE 7 Tablo 12.3-2)', 'perdede burulma momenti, düzlem dışı moment, çapraz donatılı bağ kirişleri ve düşey perde parçaları (18.10.8)', 'kat ölçeğinde ikinci mertebe (6.6.4.6): kolon büyütmesi tek kolonla yapılır', 'deprem çerçevesine katılmayan elemanların kuralları (18.14), döşeme diyaframı (18.12)', 'temelin kaldırma kuvveti için üst donatısı ve kolon uçlarındaki Ω0’lı aktarma (18.13.2.4, 18.13.2.5), süreksiz perde altındaki kolonlar (18.7.5.6), düğüm ve çapraz donatılı kirişte azaltılmış φ’nin diğer elemanlara etkisi (21.2.4.3)', 'ön germe, hafif beton, inç çubuklar ve ABD birimleri', ...ORTAK_DIS],
     on: ['ACI 318 ', 'ASCE 7 ', 'IBC '], sekme: [['aci', 'ACI 318', 'ACI'], ['asce', 'ASCE 7', 'ASCE'], ['ibc', 'IBC', 'IBC']],
     giris: 'ACI 318-19 ve ASCE 7-16 esas alındı. Yerel yönetmeliğinizin (IBC, SBC ve benzeri) değiştirdiği maddeleri siz denetleyin.',
     rapor: 'ACI 318-19 (SI karşılıklarıyla) ve ASCE/SEI 7-16; istinat duvarı ve kazıkta IBC 2018.',
@@ -41,7 +44,7 @@ const BELGE = {
       ['EN 1997-1, EN 1998-5', 'Eurocode 7 ve 8: zemin ve temeller', 'EN 1997-1:2004 + A1:2013 ve EN 1998-5:2004.', 'İstinat duvarında ve kazıkta taşıma gücü, kayma, devrilme ve depremli toprak itkisi; DA1 ve DA2.', 'https://eurocodes.jrc.ec.europa.eu', 'Eurocode sayfası'],
       ['Ülke ekleri', 'Ulusal olarak belirlenen değerler', 'Programda standardın önerdiği değerler kullanılır.', 'Ülkenizin eki başka değer veriyorsa sonucu siz düzeltin; γc ve αcc Ayarlardan değişir.', '', '']
     ],
-    dis: [COZUM, 'ülke eklerindeki değerler (önerilen değerler kullanılır)', 'planda ve düşeyde düzenlilik koşullarının ayrıntılı denetimi', 'ikinci kuşak Eurocode (EN 1992-1-1:2023, EN 1998-1-1:2024)', 'perdede burulma momenti, çapraz donatılı bağ kirişleri, büyük hafif donatılı perdeler', 'yangın dayanımı', 'kiriş ekseninin kolon eksenine kaçıklığı (EN 1998-1 5.4.1.2.1), perdede düzlem içi ve düzlem dışı eğilmenin birlikte etkisi', 'kenar ve köşe kolonda zımbalama momentinin yönü (EN 1992-1-1 6.4.3(4)); β bütün moment için hesaplanır', ...ORTAK_DIS],
+    dis: [COZUM('ec'), 'ülke eklerindeki değerler (önerilen değerler kullanılır)', 'düşeyde düzenlilik koşullarının ayrıntılı denetimi (EN 1998-1 4.2.3.3)', 'ikinci kuşak Eurocode (EN 1992-1-1:2023, EN 1998-1-1:2024)', 'perdede burulma momenti, çapraz donatılı bağ kirişleri, büyük hafif donatılı perdeler', 'yangın dayanımı', 'kiriş ekseninin kolon eksenine kaçıklığı (EN 1998-1 5.4.1.2.1), perdede düzlem içi ve düzlem dışı eğilmenin birlikte etkisi', 'kenar ve köşe kolonda zımbalama momentinin yönü (EN 1992-1-1 6.4.3(4)); β bütün moment için hesaplanır', ...ORTAK_DIS],
     on: ['EN 1992-1-1 ', 'EN 1997-1 ', 'EN 1998-1 ', 'EN 1998-5 '], sekme: [['ec2', 'EN 1992', 'EN 1992'], ['ec7', 'EN 1997', 'EN 1997'], ['ec8', 'EN 1998', 'EN 1998']],
     giris: 'Birinci kuşak Eurocode’lar ve önerilen değerler esas alındı. Ülke ekindeki farkları siz uygulayın.',
     rapor: 'EN 1992-1-1:2004 + A1:2014 ve EN 1998-1:2004 + A1:2013, önerilen değerlerle; istinat duvarı ve kazıkta EN 1997-1 ve EN 1998-5.',

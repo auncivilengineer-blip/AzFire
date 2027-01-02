@@ -74,7 +74,7 @@ export function pozEkle(liste) { degistir(D => { let n = D.sayac.id; const y = l
 export const pozDegis = (id, k, v) => degistir(D => ({ ...D, pozlar: D.pozlar.map(p => p.id === id ? { ...p, [k]: v } : p) }), 'p' + id + k);
 
 /* Sayfa adresi: #elemanlar gibi */
-export const SAYFALAR = ['tanitim', 'genel', 'elemanlar', 'hat', 'deprem', 'donati', 'metraj', 'kesim', 'stok', 'rapor', 'yonetmelik', 'kilavuz', 'ayarlar'];
+export const SAYFALAR = ['tanitim', 'genel', 'elemanlar', 'bina', 'hat', 'deprem', 'donati', 'metraj', 'kesim', 'stok', 'rapor', 'yonetmelik', 'kilavuz', 'ayarlar'];
 let sayfa = (() => { const h = location.hash.slice(1); return SAYFALAR.includes(h) ? h : UI.acildi ? 'genel' : 'tanitim'; })();
 export const git = s => { if (s === sayfa) return; sayfa = s; if (s !== 'tanitim') { UI.acildi = true; yaz(UIAD, UI); } try { history.pushState(null, '', '#' + s); } catch { location.hash = s; } haber(); scrollTo(0, 0); };
 addEventListener('popstate', () => { const h = location.hash.slice(1); if (SAYFALAR.includes(h) && h !== sayfa) { sayfa = h; haber(); } });

@@ -518,7 +518,7 @@
   "Sayfa bölümleri": "Page sections",
   "Deneyin": "Try it",
   "Kolonu girin; denetimi, donatısı ve kesim planı çıksın.": "Enter a column; get its checks, rebar and cutting plan.",
-  "AzFire betonarme elemanı seçtiğiniz yönetmeliğe göre denetler, donatısını üç boyutlu kurar, metrajını ve en az fireli kesim planını çıkarır.": "AzFire checks reinforced concrete members to the design code you choose, builds their rebar in 3D, and produces the quantities and a low-waste cutting plan.",
+  "AzFire betonarme binayı üç boyutlu çözer, elemanlarını seçtiğiniz yönetmeliğe göre denetler, donatısını kurar, metrajını ve en az fireli kesim planını çıkarır.": "AzFire analyzes the concrete building in 3D, checks its members to the design code you choose, builds their rebar, and produces the quantities and a low-waste cutting plan.",
   "Tarayıcıda çalışır, üyelik istemez. Projeniz bu cihazda kalır.": "Runs in the browser, no sign-up. Your project stays on this device.",
   "Rapor hesabı da gösterir": "The report shows the calculation too",
   "Her eleman için girilen değerler, kesit, boykesit, dayanım eğrisi ve denetim satırları A4 sayfaya dizilir. Yazdırın ya da PDF kaydedin.": "For each member the input values, section, elevation, capacity curve and check lines are laid out on A4. Print it or save it as PDF.",

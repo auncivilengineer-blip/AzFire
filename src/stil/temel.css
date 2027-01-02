@@ -101,7 +101,7 @@ dialog::backdrop { background: light-dark(#17191b80, #000a); }
 .alan > .et { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; } .alan .br { color: var(--soluk); font-weight: 450; }
 .alan .ip { color: var(--soluk); font-weight: 430; font-size: 13px; line-height: 1.35; }
 .acma { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; font-weight: 500; cursor: pointer; line-height: 1.35; padding: 3px 0; } .acma small { display: block; color: var(--soluk); font-weight: 430; }
-.ikili { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .ikili > .tam { grid-column: 1 / -1; } .ikili > * { margin-bottom: 9px; }
+.ikili { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .ikili > .tam { grid-column: 1 / -1; } .ikili > * { margin-bottom: 9px; } @media (max-width: 560px) { .ikili > .alan:has(> .parca) { grid-column: 1 / -1; } }
 .ikili > .alan { grid-row: span 3; grid-template-rows: subgrid; row-gap: 3px; } .ikili > .alan > .et { align-self: end; }
 .parca { display: inline-flex; border: 1px solid var(--cizgi2); border-radius: var(--k); background: var(--panel); overflow: hidden; }
 .parca button { border: 0; border-radius: 0; min-height: 34px; padding: 0 13px; background: none; font-weight: 530; } .parca button + button { border-left: 1px solid var(--cizgi); }

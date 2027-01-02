@@ -12,6 +12,7 @@ export const ONER_TIP = new Set(['kolon', 'kiris', 'perde', 'kperde', 'doseme', 
 
 const say = (a, b, s = 1) => { const r = []; for (let x = a; x <= b + 1e-9; x += s) r.push(Math.round(x * 100) / 100); return r; };
 const carp = (...l) => l.reduce((r, s) => r.flatMap(x => s.map(y => [...x, y])), [[]]);
+const yakin = v => [-1, 0, 1, 2].map(x => n0(v) + x).filter(x => x >= 0);
 /* Kümeler: k alan adları, s(g) denenecek değer takımları */
 function kumeler(tip, g0, o) {
   const cap = (a, b) => { const l = o.cap.filter(c => c >= a && c <= b); return l.length ? l : ONER_CAP.filter(c => c >= a && c <= b); }, ar = (a, b) => say(Math.ceil(a / o.adim - 1e-9) * o.adim, b, o.adim);
@@ -30,7 +31,9 @@ function kumeler(tip, g0, o) {
       { k: ['na', 'ca', 'nia', 'cia'], s: g => carp(say(2, en), cb).flatMap(([n, c]) => [[n, c, 0, g.cia], ...carp(say(1, Math.min(5, en)), alt(c)).map(([m, d]) => [n, c, m, d])]) },
       { k: ['nu', 'cu', 'nis', 'nid', 'ci'], s: g => carp(say(2, Math.min(5, en)), cb).flatMap(([n, c]) => [[n, c, 0, 0, g.ci], ...carp(say(0, Math.min(6, en)), say(0, Math.min(6, en)), alt(c)).filter(x => x[0] || x[1]).map(x => [n, c, ...x])]) },
       { k: ['ce', 'kol', 'sc'], s: () => carp(cap(8, 14), ['2', '3', '4'], ar(5, 25)) }, { k: ['so'], s: () => carp(ar(5, 30)) },
-      { k: ['ng', 'cg'], s: g => [[0, g.cg], ...carp(say(2, 12, 2), cap(10, 18))] }] };
+      { k: ['ng', 'cg'], s: g => [[0, g.cg], ...carp(say(2, 12, 2), cap(10, 18))] },
+      // Mesnette alt donatı üsttekinin yarısından az olamaz: ikisi ayrı ayrı denenince artırılamayan çubuklar birlikte denenir
+      { k: ['na', 'nia', 'nis', 'nid'], s: g => carp(yakin(g.na).filter(x => x > 1 && x <= en), [...new Set([0, n0(g.nia)])], yakin(g.nis), yakin(g.nid)) }] };
   }
   if (tip === 'perde' || tip === 'kperde') {
     const cu = cap(12, 32);
