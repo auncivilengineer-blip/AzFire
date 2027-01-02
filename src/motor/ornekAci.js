@@ -14,6 +14,7 @@ import { olcut, kiris as basitKiris } from './tipler/merdiven.js';
 import { serit as seritMr, vcPlak } from './aci/doseme.js';
 import { tasarim } from './serit.js';
 import { agirliklar, duvarDenge, govdeEtki, onEtki, arkaEtki, kAktif, depremAcisi } from './zemin.js';
+import { seritYuk } from './oturma.js';
 import { pasif } from './tipler/istinat.js';
 import { kazikYer, kazikYuk, yanKazik, disPay, kazikCevre } from './kazik.js';
 import { vcZimba } from './aci/temel.js';
@@ -165,6 +166,20 @@ export const ORNEK_ACI = [
       const w = { Hs: 2.5, tu: 0.2, ta: 0.2, h: 0.25, on: 0.65, arka: 1, yuz: 'on', gc: 24.5, gz: 18, beta: 0, q: 4, dk: 0.2, dg: 0.2, dx: 1.65, Df: 0, gb: 18 }, a = agirliklar(w), th = depremAcisi(0.2), K = kAktif(30, { del: 30 }), Kt = kAktif(30, { del: 30, th }), s = { ...w, q: 5 }, d = duvarDenge(s, agirliklar(s), { phi: 30, del: 0 }, { H: 1.5, Q: 1.5 }), e = duvarDenge(w, a, { phi: 30, del: 0 }, { E: 1, kh: 0.2 });
       return [['Ka, δ = φ', '', K, 0.3], ['Deprem açısı θ', '°', th, 11.31], ['KAE, δ = φ', '', Kt, 0.471], ['KAE, δ = 0', '', e.Kt, 0.473], ['Dolgunun deprem itkisi', 'kN/m', Kt * 9 * 2.95 ** 2, 36.89], ['Ek yükün deprem itkisi', 'kN/m', Kt * 4 * 2.95, 5.558], ['Toplam ağırlık', 'kN/m', a.W, 69.806], ['Gövde dibi momenti, statik', 'kNm/m', govdeEtki(s, d, 2.5).M, 30.938],
         ['Gövde dibi momenti, deprem', 'kNm/m', govdeEtki(w, e, 2.5).M, 31.028, 'Kaynak bütün itkiyi yüksekliğin üçte birinde alıyor; AzFire depremden gelen parçayı yarı yüksekliğe koyar (TBDY 16.12.2.8, EN 1998-5)']];
+    }
+  },
+  {
+    id: 'aci-istinat-su', kod: 'aci', ad: 'Konsol istinat duvarı, arkasında üç su düzeyi', kaynak: 'Rischio, Water table in geotechnical design', url: 'https://rischio.io/blog/water-table-in-geotechnical-design/',
+    girdi: 'Gövde 4,40 m × 40 cm, temel 3,80 × 0,60 m; φ′ = 32°, γ = 19, suya doygun 20 kN/m³, tanδ = 0,625; su yok, 2,50 m ve 5,00 m', hesap() {
+      const f = (ad, ha, k) => { const w = { Hs: 4.4, tu: 0.4, ta: 0.4, h: 0.6, on: 0.6, arka: 2.8, yuz: 'on', gc: 24, gz: 19, beta: 0, q: 0, Df: 0, gb: 19, su: ha ? { ha, ho: 0, gd: 20 } : null }, d = duvarDenge(w, agirliklar(w), { phi: 32, del: 0 }, {}), v = [['Yatay kuvvet', 'kN/m', d.V], ['Kaldırma', 'kN/m', d.U], ['Düşey kuvvet', 'kN/m', d.N], ['Tutan moment', 'kNm/m', d.MR], ['Deviren moment', 'kNm/m', d.MO], ['Kayma güvenliği', '', d.N * 0.6249 / d.V], ['Dışmerkezlik', 'm', d.e]]; return v.map(([b, i, x], j) => [`${b}, ${ad}`, i, x, k[j]]).filter(s => s[3] != null); };
+      return [...f('su yok', 0, [72.97, null, 331.04, 699.55, 121.62, 2.835, 0.154]), ...f('su 2,50 m', 2.5, [95.17, 46.6, 289.76, 712.32, 258.17, 1.903, 0.333]), ...f('su 5,00 m', 5, [161.76, 93.2, 250.17, 729.12, 505.7, 0.966, 1.007])];
+    }
+  },
+  {
+    id: 'aci-serit-yuk', kod: 'aci', ad: 'Şerit yükün altında düşey gerilme', kaynak: 'FHWA-NHI-06-088, Örnek 2-2 (Rischio’nun kapalı çözümüyle)', url: 'https://rischio.io/docs/examples/fhwa-nhi-06-088-2-2/',
+    girdi: 'Genişlik 5 ft, yük 1000 psf; temelin ortasının altında 5, 10, 15 ve 20 ft derinlik', hesap() {
+      const s = z => seritYuk(1000, 0, 5, 2.5, z), n = 'Kaynak bu değeri abaktan okuyor; kapalı çözüm de AzFire’ın bulduğu değeri verir';
+      return [['5 ft derinlikte', 'psf', s(5), 550], ['10 ft derinlikte', 'psf', s(10), 306], ['15 ft derinlikte', 'psf', s(15), 208], ['20 ft derinlikte', 'psf', s(20), 158], ['10 ft derinlikte, abaktan', 'psf', s(10), 320, n], ['15 ft derinlikte, abaktan', 'psf', s(15), 200, n]];
     }
   },
   {

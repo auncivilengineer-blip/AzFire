@@ -14,6 +14,7 @@ import { tr, ozetKisa, ozetYazi } from '../motor/bicim.js';
 import { Durum, DurumSim, Kroki, cm, ton, bugun } from '../ui/parcalar.jsx';
 import { CapBolum, Cubuk, adHarita, parcaMetni, artanMetni, stokM } from '../ui/PlanCiz.jsx';
 import { Kesit, Boykesit, Plan } from '../ui/Cizim.jsx';
+import { ZeminKesit } from '../ui/ZeminCizim.jsx';
 import { planTakim } from '../motor/yol.js';
 import { Kapasite, karsilas } from '../ui/Denetim.jsx';
 import { Spektrum, Cubuklar } from '../ui/Grafik.jsx';
@@ -53,11 +54,12 @@ export function ElBolum({ D, P, e, sec }) {
   const h = P.H.get(e.id), T = TIP[e.tip], u = h.u, l = P.pozlar.filter(p => p.el === e.id), x = P.elm.find(y => y.id === e.id), grp = alanlar(e, T.mod, D.ayar, D.elemanlar), al = grp.flatMap(([, f]) => f), yk = al.filter(f => f.t === 'yuk' && (e.g[f.k] || []).length), pozBul = t => l.find(p => A.imza(p) === A.imza(t))?.poz;
   return <div class="kagit rp"><Ust D={D} t={`${e.ad}, ${kucuk(T.ad)}`} ek={T.sayimsiz ? '' : `${tr(+e.benzer || 0, 0)} adet`} />
     <div class="ara0"><p>{T.mod.etiket(e.g)}, {malzAd(D.ayar)}, süneklik düzeyi: {sunekAd(D.ayar)}{!T.sayimsiz && x.beton > 0 && `. Biri ${tr(u.beton, 2)} m³ beton, ${tr(x.kg / (+e.benzer || 1), 1)} kg donatı.`}</p><Durum d={h.sonuc.sonuc} rozet yazi={ozetYazi(h.sonuc)} /></div>
-    {sec.girdi && <><h3>Girilen değerler</h3><div class="gir gr">{grp.map(([g, l]) => [g, l.filter(f => f.t !== 'yuk')]).filter(x => x[1].length).map(([g, l]) => <section key={g}><h4>{g}</h4><dl>{l.map(f => <div key={f.k}><dt>{f.ad}</dt><dd>{girdiMetni(f, e.g)}</dd></div>)}</dl></section>)}</div>{yk.map(f => <div class="bol" key={f.k}><h3>{f.ad}</h3><table><thead><tr>{f.sutun.map(([k, ad, b]) => <th key={k} class={k === 'ad' ? '' : 's'}>{ad}{b && ` (${b})`}</th>)}</tr></thead><tbody>{e.g[f.k].map((r, i) => <tr key={i}>{f.sutun.map(([k, , , s]) => <td key={k} class={k === 'ad' ? '' : 's'}>{k === 'ad' ? r[k] : k === 'E' ? (r[k] ? 'Evet' : 'Hayır') : s === 'cap' ? 'Ø' + r[k] : s ? (s.find(y => String(y[0]) === String(r[k])) || [])[1] : tr(+r[k], 2)}</td>)}</tr>)}</tbody></table></div>)}</>}
+    {sec.girdi && <><h3>Girilen değerler</h3><div class="gir gr">{grp.map(([g, l]) => [g, l.filter(f => f.t !== 'yuk')]).filter(x => x[1].length).map(([g, l]) => <section key={g}><h4>{g}</h4><dl>{l.map(f => <div key={f.k}><dt>{f.ad}</dt><dd>{girdiMetni(f, e.g)}</dd></div>)}</dl></section>)}</div>{yk.map(f => <div class="bol" key={f.k}><h3>{f.ad}</h3><table><thead><tr>{f.sutun.map(([k, ad, b]) => <th key={k} class={k === 'ad' ? '' : 's'}>{ad}{b && ` (${b})`}</th>)}</tr></thead><tbody>{e.g[f.k].map((r, i) => <tr key={i}>{f.sutun.map(([k, , , s]) => <td key={k} class={k === 'ad' ? '' : 's'}>{k === 'ad' ? r[k] : k === 'E' ? (r[k] ? 'Evet' : 'Hayır') : s === 'cap' ? 'Ø' + r[k] : s ? (s.find(y => String(y[0]) === String(r[k])) || [])[1] : r[k] === '' || r[k] == null ? '–' : tr(+r[k], 2)}</td>)}</tr>)}</tbody></table></div>)}</>}
     {h.hata ? <p>{h.hata}</p> : <>
       {sec.cizim && <div class="bol"><h3>Kesit</h3><div class="kesitler">{u.kesitler.map(k => <figure key={k.ad}><Kesit k={k} gen={k.b > k.h * 3 ? 640 : u.kesitler.length > 1 ? 210 : 330} yuk={k.b > k.h * 3 ? 170 : 250} />{u.kesitler.length > 1 && <figcaption>{k.ad}</figcaption>}</figure>)}</div></div>}
       {sec.cizim && e.tip !== 'dugum' && <div class="bol"><h3>Boykesit</h3><Boykesit u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={u.eksen === 'z' ? 400 : 260} /></div>}
       {sec.cizim && u.plan && ['alt', 'ust'].filter(k => planTakim(u, k).length).map(k => <div class="bol" key={k}><h3>{k === 'alt' ? 'Alt' : 'Üst'} donatı planı</h3><Plan u={u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(u.plan.Lx, u.plan.Ly) > 1000 ? 540 : 350} kat={k} /></div>)}
+      {sec.cizim && u.zk && <div class="bol"><h3>Zemin kesiti, toptan göçme ve oturma</h3><ZeminKesit z={u.zk} gen={660} enY={330} /></div>}
       {sec.cizim && (u.yuzler || []).map(y => <div class="bol" key={y.ad}><h3>{y.ad}</h3><Plan u={y.u} ayar={P.ayar} poz={pozBul} gen={660} enY={Math.max(y.u.plan.Lx, y.u.plan.Ly) > 1000 ? 540 : 350} kat="ust" /></div>)}
       {sec.kapasite && <div class="bol"><Kapasite el={e} h={h} ayar={D.ayar} yuk={250} rapor /></div>}
       {sec.denetim && <><h3>Denetimler</h3><DenTablo l={h.liste} /></>}

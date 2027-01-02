@@ -6,6 +6,7 @@ import { tr, ozetYazi } from '../motor/bicim.js';
 import { Ikon, Durum, DurumSim, Sayi, Secim, CapSec, Alan, Acma, Parca, Pencere, Kroki, cm, sor, bildir } from '../ui/parcalar.jsx';
 import Goruntu3B from '../ui/Goruntu3B.jsx';
 import { Kesit, Boykesit, Plan, useGen } from '../ui/Cizim.jsx';
+import { ZeminKesit } from '../ui/ZeminCizim.jsx';
 import { planTakim } from '../motor/yol.js';
 import { DenetimListe, Kapasite } from '../ui/Denetim.jsx';
 import { TipSimge } from '../ui/TipSimge.jsx';
@@ -33,7 +34,7 @@ function YukTablo({ el, f, kapat }) {
 function Yuk({ el, f }) {
   const [ac, setAc] = useState(false), l = el.g[f.k] || [], s = f.sutun.filter(c => c[0] !== 'ad' && c[0] !== 'E' && !c[3]).slice(0, 3);
   return <div class="tam yk"><div class="ara0"><span class="yka">{f.ad}</span><button class="yalin" onClick={() => setAc(true)}>Düzenle</button></div>
-    {l.length ? <table><thead><tr><th>{f.sutun[0][1]}</th>{s.map(c => <th class="s" key={c[0]}>{c[1].split(' ').slice(0, 2).join(' ')}</th>)}</tr></thead><tbody>{l.slice(0, 6).map((r, i) => <tr key={i}><td>{r.ad}</td>{s.map(c => <td class="s" key={c[0]}>{r[c[0]] === '' ? '–' : tr(+r[c[0]], 0)}</td>)}</tr>)}</tbody></table> : <p class="soluk">Satır yok.</p>}
+    {l.length ? <table><thead><tr><th>{f.sutun[0][1]}</th>{s.map(c => <th class="s" key={c[0]}>{c[1].split(' ').slice(0, 2).join(' ')}</th>)}</tr></thead><tbody>{l.slice(0, 6).map((r, i) => <tr key={i}><td>{r.ad}</td>{s.map(c => <td class="s" key={c[0]}>{r[c[0]] === '' || r[c[0]] == null ? '–' : tr(+r[c[0]], Math.abs(+r[c[0]]) < 100 ? 1 : 0)}</td>)}</tr>)}</tbody></table> : <p class="soluk">Satır yok.</p>}
     {ac && <YukTablo el={el} f={f} kapat={() => setAc(false)} />}</div>;
 }
 function Girdi({ el, f }) {
@@ -58,6 +59,7 @@ function Cizimler({ u, sekme, P, el }) {
   return <div ref={r} class="czk">
     {sekme === 'kesit' && <div class={'kesitler' + (genis ? ' alt' : '')}>{k.map(x => <figure key={x.ad}><Kesit k={x} gen={genis ? w : g} yuk={genis ? 250 : 420} />{k.length > 1 && <figcaption>{x.ad}</figcaption>}</figure>)}</div>}
     {sekme === 'boy' && <Boykesit u={u} ayar={P.ayar} poz={pz} gen={w} enY={u.eksen === 'z' ? 620 : 420} />}
+    {sekme === 'zemin' && u.zk && <ZeminKesit z={u.zk} gen={w} />}
     {sekme === 'plan' && <><div class="ara1"><Parca ad="Donatı katı" v={kat} l={[['alt', 'Alt donatı'], ['ust', 'Üst donatı'], ...yz.map((y, i) => [i, y.kisa])]} onV={setKat} /></div>{yz[kat] ? <Plan u={yz[kat].u} ayar={P.ayar} poz={pz} gen={w} kat="ust" /> : planTakim(u, kat).length ? <Plan u={u} ayar={P.ayar} poz={pz} gen={w} kat={kat} /> : <p class="soluk">Bu elemanda {kat === 'alt' ? 'alt' : 'üst'} donatı yok.</p>}</>}
   </div>;
 }
@@ -71,7 +73,7 @@ export default function Elemanlar() {
   useEffect(() => { lr.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [sec?.id]);
   if (!sec) return <div class="bosluk"><h1>Henüz eleman yok</h1><p>Bir kolon, kiriş ya da temel ekleyin. Denetim, çizim ve donatı listesi ölçülerden çıkar.</p><div class="ara1"><button class="ana" onClick={() => setEkle(true)}>Eleman ekle</button><button onClick={ornekAc}>Örnek projeyi aç</button></div>{ekle && <EkleP kapat={() => setEkle(false)} />}</div>;
   const h = P.H.get(sec.id) || hesapla(sec, P.ayar, D.elemanlar), u = h.u, plak = !!u?.plan, gr = SIRA.map(t => [t, D.elemanlar.filter(e => e.tip === t)]).filter(x => x[1].length);
-  const sekmeler = [['3b', '3B'], ['kesit', 'Kesit'], ...(sec.tip === 'dugum' ? [] : [['boy', 'Boykesit']]), ...(plak ? [['plan', 'Plan']] : [])], sk = sekmeler.some(s => s[0] === UI.sekme) ? UI.sekme : '3b';
+  const sekmeler = [['3b', '3B'], ['kesit', 'Kesit'], ...(sec.tip === 'dugum' ? [] : [['boy', 'Boykesit']]), ...(plak ? [['plan', 'Plan']] : []), ...(u?.zk ? [['zemin', 'Zemin']] : [])], sk = sekmeler.some(s => s[0] === UI.sekme) ? UI.sekme : '3b';
   return <div class="els">
     <nav class="ell" aria-label="Elemanlar" ref={lr}><button class="ana" onClick={() => setEkle(true)}><Ikon ad="ekle" b={18} />Eleman ekle</button><button onClick={() => setKv(true)}><Ikon ad="ac" b={18} />Kuvvet tablosu al</button>
       {gr.map(([t, l]) => <div key={t}><h3>{TIP[t].ad}</h3>{l.map(e => { const x = P.H.get(e.id); return <button key={e.id} class="elb" aria-current={e.id === sec.id} onClick={() => ui({ el: e.id })}><span class={'durum ' + x.sonuc.sonuc}><DurumSim d={x.sonuc.sonuc} /></span><span><b>{e.ad}</b><small>{TIP[t].mod.etiket(e.g)}</small></span>{!TIP[t].sayimsiz && e.benzer !== 1 && <em>×{tr(+e.benzer || 0, 0)}</em>}</button>; })}</div>)}</nav>

@@ -18,7 +18,7 @@ const ALAN = {
     bagkirisi: { zemin: null }, dugum: { Vkol: { ad: 'Kolon kesmesi Vcol' } },
     kkonsol: { Vd: { ad: 'Düşey yük Vu' }, Hd: { ad: 'Yatay çekme Nuc', ip: 'Yük katsayılı. Boşsa 16.2.2.3’teki en küçük değer alınır' }, onlem: null },
     kazikli: { Qks: { ip: 'Tek kazık, son değer' }, Qku: { ip: 'Tek kazık, son değer' }, qb: { ip: 'Son değer, kazık ucunda' }, Qty: { ad: 'Tek kazığın izin verilen yatay yükü', ip: 'Hizmet yüküyle; grup etkisi işlenmiş olmalı' }, yukler: { ekSutun: [TUR], ip: 'Zemin hizmet yüküyle (D+L, D+0,7E), beton yük katsayılı birleşimle denetlenir: her satırın neyi denetleyeceğini Denetim sütunundan seçin' } },
-    istinat: { ...ORY, qt: { ad: 'İzin verilen zemin basıncı qa', ip: 'Hizmet yüküyle karşılaştırılır (IBC 1806.1)' }, tan: { ip: 'Zemin raporundan ya da IBC Tablo 1806.2’den' }, fb: { ip: 'Öndeki zeminin pasif itkisi için' } }
+    istinat: { ...ORY, qt: { ad: 'İzin verilen zemin basıncı qa', ip: 'Hizmet yüküyle karşılaştırılır (IBC 1806.1)' }, tan: { ip: 'Zemin raporundan ya da IBC Tablo 1806.2’den' }, fb: { ip: 'Öndeki zeminin pasif itkisi ve toptan göçme için' }, cb: { ip: 'Toptan göçmede kullanılır; bilinmiyorsa 0 yazın' }, FSg: { yer: '1,5', ip: 'Statik durum için. IBC sayı vermez; uygulamada çoğu kez 1,5 aranır' } }
   },
   ec: {
     kolon: { Ndm: { ad: 'NEd, depremli en büyük' }, Rm: null, VDb: { ad: 'Kesme üst sınırı, b yönü', ip: 'Kiriş mafsallarıyla sınırlanan kapasite kesmesi (5.4.2.3); boşsa kolonun kendi MRc’si' }, VDh: { ad: 'Kesme üst sınırı, h yönü' } },

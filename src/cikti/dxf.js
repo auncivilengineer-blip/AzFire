@@ -6,13 +6,15 @@ import { TIP } from '../motor/eleman.js';
 import { etriyeYolu, cirozYolu, cemberYolu } from '../motor/yol.js';
 import { tr } from '../motor/bicim.js';
 import { dikKesen, planTakim } from '../motor/yol.js';
+import { zeminCizim } from '../motor/zeminciz.js';
+import { karsilasMetni } from './metin.js';
 
 // Katman adı, renk (ACI), çizgi türü
-const KAT_EN = { BETON: 'CONCRETE', BETON_KOMSU: 'CONCRETE_ADJ', DON_BOYUNA: 'REBAR_LONG', DON_FILIZ: 'REBAR_DOWEL', DON_ILAVE: 'REBAR_EXTRA', DON_GOVDE: 'REBAR_SIDE', DON_ETRIYE: 'REBAR_TIE', DON_CIROZ: 'REBAR_CROSSTIE', DON_YATAY: 'REBAR_HORIZ', DON_MONTAJ: 'REBAR_HANGER', DON_KOMSU: 'REBAR_ADJ', DON_PLAN_HEPSI: 'REBAR_PLAN_ALL', YAZI: 'TEXT', OLCU: 'DIM', CIZELGE: 'TABLE', BASLIK: 'TITLE' };
+const KAT_EN = { BETON: 'CONCRETE', BETON_KOMSU: 'CONCRETE_ADJ', DON_BOYUNA: 'REBAR_LONG', DON_FILIZ: 'REBAR_DOWEL', DON_ILAVE: 'REBAR_EXTRA', DON_GOVDE: 'REBAR_SIDE', DON_ETRIYE: 'REBAR_TIE', DON_CIROZ: 'REBAR_CROSSTIE', DON_YATAY: 'REBAR_HORIZ', DON_MONTAJ: 'REBAR_HANGER', DON_KOMSU: 'REBAR_ADJ', DON_PLAN_HEPSI: 'REBAR_PLAN_ALL', ZEMIN: 'GROUND', SU: 'WATER', KAYMA: 'SLIP_CIRCLE', YAZI: 'TEXT', OLCU: 'DIM', CIZELGE: 'TABLE', BASLIK: 'TITLE' };
 export const KATMAN = {
   beton: ['BETON', 7], komsu: ['BETON_KOMSU', 8], boyuna: ['DON_BOYUNA', 1], filiz: ['DON_FILIZ', 6], ilave: ['DON_ILAVE', 30], govde: ['DON_GOVDE', 200],
   etriye: ['DON_ETRIYE', 3], ciroz: ['DON_CIROZ', 4], yatay: ['DON_YATAY', 5], montaj: ['DON_MONTAJ', 9], hayalet: ['DON_KOMSU', 8, 'DASHED'],
-  hepsi: ['DON_PLAN_HEPSI', 8], yazi: ['YAZI', 7], olcu: ['OLCU', 2], cizelge: ['CIZELGE', 9], baslik: ['BASLIK', 7]
+  hepsi: ['DON_PLAN_HEPSI', 8], zemin: ['ZEMIN', 8], su: ['SU', 5], kayma: ['KAYMA', 1], yazi: ['YAZI', 7], olcu: ['OLCU', 2], cizelge: ['CIZELGE', 9], baslik: ['BASLIK', 7]
 };
 if (EN) for (const k in KATMAN) KATMAN[k][0] = KAT_EN[KATMAN[k][0]];
 const s2 = x => (Math.round(x * 1000) / 1000).toString();
@@ -140,6 +142,18 @@ function plan(c, u, et, kat, ad) {
   c.yazi(ad || (kat === 'alt' ? 'Alt donatı planı' : 'Üst donatı planı'), G[0], ust + 8, 7, 'baslik'); c.o = o;
 }
 
+/* Zemin kesiti: tabakalar, su düzeyi, toptan göçme daireleri, oturma */
+function zeminKesit(c, z) {
+  const q = zeminCizim(z), m = l => l.map(p => [p[0] * 100, p[1] * 100]), [x0, z0, x1, z1] = q.kutu.map(v => v * 100), H = 14;
+  c.yol(m(q.on), 'zemin'); c.yol(m(q.arka), 'zemin'); c.yol([[x0, q.on[0][1] * 100], [x0, z0], [x1, z0], [x1, q.arka.at(-1)[1] * 100]], 'zemin'); c.yol(m(q.duvar), 'beton', { kapali: true });
+  for (const t of q.tab) { if (t.l) c.yol(m(t.l), 'zemin'); c.yazi(t.ad, x1 - 12, t.orta * 100 - H / 2, H, 'yazi', 2); }
+  for (const l of q.su) { const s = m(l), on = q.su.length > 1 && l === q.su[0], x = on ? s[0][0] + (s[1][0] - s[0][0]) * .3 : x1 - .08 * (x1 - x0), y = (on ? s[0] : s.at(-1))[1]; c.yol(s, 'su'); c.yol([[x - 9, y + 15], [x + 9, y + 15], [x, y]], 'su', { kapali: true }); }
+  for (const d of q.D) { const l = m(d.l), k = d.k === 'dep'; if (!k) c.yol(l, 'kayma'); else for (let i = 0; i + 1 < l.length; i += 2) c.cizgi(...l[i], ...l[i + 1], 'kayma'); }
+  if (q.ot) q.ot.forEach(([x, mm], i) => { c.yol([[x * 100, -5], [x * 100, -30]], 'olcu'); c.yol([[x * 100 - 5, -22], [x * 100, -30], [x * 100 + 5, -22]], 'olcu'); c.yazi(`${tr(mm, 0)} mm`, x * 100 + (i ? 8 : -8), -32, H, 'olcu', i ? 0 : 2); });
+  let y = z0 - 24; for (const d of q.D) { const t = d.k === 'sta' ? 'Statik durumda en elverişsiz daire' : 'Depremde en elverişsiz daire (kesik çizgi)'; c.yazi(`${t}: ${karsilasMetni({ deger: d.F, sinir: d.lim, yon: d.F < d.lim ? '<' : '>=' })}`, x0, y, H); y -= 22; }
+  if (q.ot) c.yazi('Oklar: ön ve arka uçta oturma', x0, y, H); c.yazi('Zemin kesiti, toptan göçme ve oturma', x0, z1 + 14, H, 'baslik');
+}
+
 /* Tablo: [baslik, en az genişlik, hiza]; satırda hücre yazı ya da çizen işlev. Sütun, en uzun yazısına göre genişler. (0,0) sol üst köşe */
 function tablo(c, ad, sut, sat, sh = 13, h = 6) {
   sut = sut.map(([b, w, hz], i) => [b, Math.max(w, ...[b, ...sat.map(r => r[i])].map(v => typeof v === 'function' ? 0 : Math.ceil(gen(v, h)) + 7)), hz]);
@@ -163,7 +177,7 @@ function eleman(c, P, el, h) {
   // Alt kenarlar y = 0'da; önce ölçmek için boş çizime, sonra yerine çizilir
   const olc = f => { const d = new Cizim(); d.ayar = c.ayar; f(d); return d.s.length ? [d.x0, d.y0, d.x1, d.y1] : null; }, par = [];
   let B; const boy = d => { B = boykesit(d, u); const e = d.o; d.o = u.eksen === 'z' ? [e[0] + B.w + 8 - B.ox, e[1]] : e; acilim(d, u, et, B); d.o = e; };
-  par.push(boy); if (u.plan) for (const k of ['alt', 'ust']) par.push(d => plan(d, u, et, k)); for (const y of u.yuzler || []) par.push(d => plan(d, y.u, et, 'ust', y.ad)); for (const k of u.kesitler) par.push(d => kesit(d, k, c.ayar)); par.push(d => pozTablo(d, P, el, u));
+  par.push(boy); if (u.plan) for (const k of ['alt', 'ust']) par.push(d => plan(d, u, et, k)); for (const y of u.yuzler || []) par.push(d => plan(d, y.u, et, 'ust', y.ad)); for (const k of u.kesitler) par.push(d => kesit(d, k, c.ayar)); if (u.zk) par.push(d => zeminKesit(d, u.zk)); par.push(d => pozTablo(d, P, el, u));
   let x = 0, en = 0; for (const f of par) { const b = olc(f); if (!b) continue; c.o = [o[0] + x - b[0], o[1] - 30 - b[3]]; f(c); x += b[2] - b[0] + 45; en = Math.max(en, b[3] - b[1]); }
   c.o = o; c.yazi(`${el.ad}  ${T.ad}, ${T.mod.etiket(el.g)}`, 0, 0, 12, 'baslik'); c.yazi(`${P.ayar.beton} / ${P.ayar.celik}, ${n} adet, net örtü ${tr(+el.g.pp || 0, 1)} cm`, 0, -13, 7); return en + 30;
 }

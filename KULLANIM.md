@@ -156,8 +156,21 @@ Zemin bilgisini zemin raporundan siz girersiniz. Yeni elemanda gelen değerler y
 
 | Eleman | Nasıl hesaplanır | Dikkat |
 |---|---|---|
-| İstinat duvarı | Konsol duvar, 1 metrelik şerit olarak çözülür. Toprak itkisini, ek yükü ve depremli itkiyi program bulur; devrilme, kayma, taşıma gücü, gövde ve ampatman donatısı denetlenir. Devrilme, kayma ya da taşıma gücü tutmuyorsa yeterli olacak arka ampatman boyu yazılır | Duvar arkasında su basıncı hesaba girmez: drenaj yapılacağı kabul edilir |
+| İstinat duvarı | Konsol duvar, 1 metrelik şerit olarak çözülür. Toprak itkisini, ek yükü ve depremli itkiyi program bulur; devrilme, kayma, taşıma gücü, gövde ve ampatman donatısı denetlenir. Devrilme, kayma ya da taşıma gücü tutmuyorsa yeterli olacak arka ampatman boyu yazılır | Arkada su birikebilecekse, zemin altında kil ya da birden çok tabaka varsa aşağıdaki üç hesabın bilgilerini de girin |
 | Kazıklı temel | Kolon yükleri rijit başlıkla kazıklara dağıtılır. Tek kazığın ve grubun zemin dayanımı, başlığın eğilmesi, kesmesi ve zımbalaması, kazık gövdesi denetlenir. Boy yetmiyorsa gereken kazık boyu yazılır | Oturan zemin tabakasında sürtünmeyi eksi girin. Üçgen dizilişli üç kazık girilemez |
+
+İstinat duvarında üç hesap daha yapılır. Sonuçlar denetim listesinde, çizim **Zemin** görünüşünde, raporda ve DXF'tedir.
+
+| Hesap | Ne yapılır | Siz ne girersiniz |
+|---|---|---|
+| Su basıncı | Arkadaki ve öndeki suyun itkisi, tabandaki kaldırma ve depremde suyun etkisi bütün denetimlere girer. Aynı duvar suyun çekildiği durumda da çözülür | **Arkada drenaj var** anahtarını kapatın; arkadaki en yüksek, öndeki en düşük su düzeyini ve dolgunun doygun birim ağırlığını yazın |
+| Toptan göçme | Duvarı, dolguyu ve zemini birlikte kesen en elverişsiz daire Bishop yöntemiyle aranır; statik ve depremli güvenlik verilir. Kilde cu yazılırsa kısa süreli durum ayrıca çözülür | Temel zemininin φ′, c′ ve birim ağırlığı; varsa tabakalar, yeraltı suyu ve öndeki şev |
+| Oturma | Temel basıncı ve arkadaki yeni dolgunun ağırlığı altında ön ve arka ucun oturması, buradan duvarın dönmesi bulunur | Sıkışma modülü Es ya da kilde Cc/(1+e₀); biliniyorsa sağlam tabakanın derinliği |
+
+- Sınırlar: TBDY 16.13.11 toptan göçmede en az 1,10 ister. Eurocode 7'de dayanımlar bölündükten sonra 1,00 aranır (DA2'de 1,35 · 1,1). IBC sayı vermez; program uygulamadaki 1,5 ve depremde 1,1 değerlerini alır. TBDY ve ACI seçiliyken statik sınırı **İstenen toptan göçme güvenliği** alanından büyütebilirsiniz.
+- Oturma sınırı 50 mm gelir (EN 1997-1 Ek H, ayrık temelli yapı). Öteki yönetmelikler sayı vermez; değeri siz değiştirirsiniz.
+- Yalnız dairesel yüzey aranır. Eğimli ince zayıf tabaka, kaya çatlağı, zemine basınçlı gelen su, sızma kuvveti ve oturmanın zamanla gelişimi hesaplanmaz.
+- Önceki sürümle kaydedilmiş duvarda Es boş gelir ve oturma için "Veri eksik" yazar.
 
 ### Bütün bina girerken
 
@@ -184,6 +197,7 @@ DXF dosyasını AutoCAD ve DXF açan öteki CAD programları okur. Çizim gerçe
 | `DON_ETRIYE`, `DON_CIROZ`, `DON_YATAY` | Etriye, çiroz, perde yatay donatısı |
 | `DON_KOMSU` | Komşu elemandan gelen çubuk, kesikli |
 | `DON_PLAN_HEPSI` | Plandaki bütün çubuklar; kapatınca yalnız poz yazılı çubuklar kalır |
+| `ZEMIN`, `SU`, `KAYMA` | İstinat duvarında zemin tabakaları, su düzeyi, toptan göçmenin en elverişsiz daireleri |
 | `OLCU`, `YAZI`, `BASLIK`, `CIZELGE` | Ölçü çizgileri, yazılar, donatı çizelgesi |
 
 İngilizcede katman adları da İngilizcedir (`CONCRETE`, `REBAR_LONG`, `REBAR_TIE` gibi). Ölçüler çizgi ve yazı olarak konur, AutoCAD ölçü nesnesi değildir. DXF okunmaz, yalnız yazılır.
@@ -218,13 +232,13 @@ Aşağıdaki madde numaraları TBDY ve TS 500 içindir. ACI ve Eurocode'da aynı
 
 ## Doğrulama
 
-Program, internette yayımlanmış 76 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
+Program, internette yayımlanmış 83 örnekle karşılaştırıldı. Karşılaştırma **Yönetmelik** sayfasındaki **Doğrulama** bölümünde her açılışta yeniden hesaplanır; satırlar kaynak değerini, AzFire değerini ve farkı gösterir. Yöntem farkı olan satırlarda nedeni yazar.
 
 | Yönetmelik | Örnek | Sonuç | Kaynakla aynı | En büyük fark | Nedeni yazılı fark |
 |---|---|---|---|---|---|
-| TBDY 2018, TS 500 | 29 | 175 | 154 | %2,0 | 21 |
-| ACI 318-19 | 22 | 161 | 145 | %1,9 | 16 |
-| Eurocode 2, 7 ve 8 | 25 | 159 | 139 | %1,7 | 20 |
+| TBDY 2018, TS 500 | 31 | 190 | 167 | %2,0 | 23 |
+| ACI 318-19 | 24 | 187 | 169 | %1,9 | 18 |
+| Eurocode 2, 7 ve 8 | 28 | 173 | 146 | %1,9 | 27 |
 
 ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı, burulma, sehim ve deprem yükü içindir; kesitler kaynaktaki donatıyla doğrudan hesap motoruna verildi. Düğüm, radye ve bağ kirişi için yayımlanmış örnek bulunmadı; bunlar programın fonksiyonlarını kullanmayan ayrı bir kesit çözümü ve elle yazılmış formüllerle sınanır (`test/aci.test.js`, `test/eurocode.test.js`). Yük birleşimlerinin katsayıları yönetmelik metninden alındı; yayımlanmış örnekle yalnız bir düşey yük birleşimi (ACI, 1,2D + 1,6L) karşılaştırılabildi. Kaynağı belli bir çözümlü örnek göndermek isterseniz [CONTRIBUTING.md](CONTRIBUTING.md) yolu anlatır.
 
@@ -264,10 +278,15 @@ ACI ve Eurocode örneklerinin çoğu kesit dayanımı, kesme, zımbalama, sargı
 | ACI 318: iki istinat duvarı | StructurePoint; [Yeni Zelanda MBIE, Modül 6](https://www.building.govt.nz/assets/Uploads/building-code-compliance/b-stability/b1-structure/geotechnical-guidelines/module6.pdf) |
 | ACI 318: iki kazık başlığı | StructurePoint (ACI 318-14); [R. R. Setiadi](https://ryanrakhmats.wordpress.com/wp-content/uploads/2021/07/simplified-pile-caps-design-with-strut-and-tie.pdf) |
 | Eurocode 7: istinat duvarı, çakma kazık | [Avrupa Komisyonu JRC raporu EUR 26227](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC85029/lbna26227enn.pdf) |
+| TBDY: istinat duvarında su ve deprem | [Sta4-CAD raporu](https://www.sta4.net/pict/yazici/istinat.pdf) |
+| IBC: istinat duvarında üç su düzeyi; şerit yük altında gerilme | [Rischio](https://rischio.io/blog/water-table-in-geotechnical-design/); [FHWA-NHI-06-088, Örnek 2-2](https://rischio.io/docs/examples/fhwa-nhi-06-088-2-2/) |
+| Eurocode 7: istinat duvarında su ve kaldırma | [CADS örnek raporu](https://cads.co.uk/wp-content/uploads/2018/11/Reinforced-concrete-cantilever-retaining-wall-report-Calculations.pdf) |
+| Toptan göçme: ACADS 1(a), 1(c), 1(d); Arai ve Tagyo | [GeoStudio doğrulama kılavuzu](https://files.seequent.com/PDFs/Geostudio-Slope%20Stability%20Verification%20Manual-Oct2022.pdf) |
+| Oturma: kil tabakası | [P.Eng. Technical Exam Guide](https://pengtechnicalexam.ca/guides/effective-stress-and-consolidation) |
 | Eurocode 2: istinat duvarı donatısı | [LEMARG Engineering](https://mycivillinks.com/wp-content/uploads/2022/10/Structural-Design-of-Cantilever-Retaining-Wall-to-Eurocode-1.pdf) |
 | Eurocode 2: iki ve dört kazıklı başlık | [The Concrete Centre](https://www.concretecentre.com/TCC/media/TCCMediaLibrary/PDF%20attachments/Lecture-4-Analysis-cg-12-Oct-2017.pdf), Avrupa Beton Platformu |
 
-İstinat duvarı ve kazıkta yayımlanmış örneği bulunamayan yerler: TS 500 ve ACI 318-19 kazık başlığı, TBDY istinat duvarının donatısı, ASCE 7 ve EN 1998-5 ile depremli konsol duvar. Bunlar bağımsız denge hesaplarıyla sınanır (`test/zemin.test.js`).
+İstinat duvarı ve kazıkta yayımlanmış örneği bulunamayan yerler: TS 500 ve ACI 318-19 kazık başlığı, TBDY istinat duvarının donatısı, ASCE 7 ve EN 1998-5 ile depremli konsol duvar. Toptan göçme ve oturma örnekleri duvarsız şev ve tabaka içindir; duvarla birlikte çözülmüş örnek bulunamadı. Bunlar bağımsız denge hesaplarıyla sınanır (`test/zemin.test.js`, `test/zemin-su.test.js`).
 
 ACI ve Eurocode'da bilinmesi gereken farklar:
 
@@ -307,8 +326,8 @@ Kaynakta temel yoktur. Radyenin ölçüsü, zemin değerleri (ks = 30.000 kN/m³
 - Eurocode ülke ekleri; ACI'de 18.12 (diyafram), 18.14 (deprem çerçevesine katılmayan elemanlar) ve 18.10.8 (düşey perde parçaları).
 - ABD birimleri ve inç çubuklar.
 - Yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler.
-- Şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı, kazıkta zeminin eğmesi (kinematik etkileşim).
-- İstinat duvarının tepe ötelenmesi; Eurocode 7'de tasarım yaklaşımı DA3.
+- Duvarsız şev, sıvılaşma, tekil temel, radye ve kazıklı temelde oturma, kazıkta zeminin eğmesi (kinematik etkileşim).
+- İstinat duvarında gövdenin eğilmesinden gelen tepe ötelenmesi; Eurocode 7'de tasarım yaklaşımı DA3.
 - Dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme.
 - Temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği; radye ve bağ kirişinde sehim.
 - Mevcut binaların değerlendirilmesi ve güçlendirme.

@@ -1,7 +1,7 @@
 /* Yönetmeliğe göre değişen metinler: dayanak belgeler, kapsam dışı kalanlar, sayfa ve çıktı başlıkları */
 import { kod } from './kural.js';
 
-const ORTAK_DIS = ['yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler', 'şev ve toptan göçme, oturma, sıvılaşma, duvar arkasında su basıncı; kazıklarda zeminin eğmesi (kinematik etkileşim)', 'dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme', 'yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri', 'temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği', 'mevcut binaların değerlendirilmesi ve güçlendirme'];
+const ORTAK_DIS = ['yüksek binalar, yalıtımlı binalar, önüretimli ve öngermeli sistemler', 'duvarsız şev, temel, radye ve kazıkta oturma, sıvılaşma; kazıklarda zeminin eğmesi (kinematik etkileşim)', 'dönel ve konsol basamaklı merdiven, iki doğrultuda dişli (kaset) döşeme', 'yük birleşimlerinde hareketli yük azaltması, toprak ve sıcaklık yükleri', 'temel, radye, kazık başlığı, bağ kirişi, kolon ve perdede çatlak genişliği', 'mevcut binaların değerlendirilmesi ve güçlendirme'];
 const COZUM = 'Taşıyıcı sistemin üç boyutlu çözümlemesi (iç kuvvetler çözüm programından girilir; yalnız düşey yük altındaki sürekli kirişler Kiriş hattı sayfasında çözülür)';
 const BELGE = {
   tr: {

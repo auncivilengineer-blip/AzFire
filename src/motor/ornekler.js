@@ -13,7 +13,8 @@ import { kapasite as kirisKap } from './tipler/kiris.js';
 import { depremYon } from './deprem.js';
 import { binaVeri } from './bina.js';
 import { sehimHesap } from './sehim.js';
-import { agirliklar, duvarDenge, kAktif, kPasif, depremAcisi } from './zemin.js';
+import { GW, agirliklar, duvarDenge, kAktif, kPasif, depremAcisi, suDeprem } from './zemin.js';
+import { enKritik } from './kayma.js';
 import { zeminDirenci } from './tipler/kazikli.js';
 import { ORNEK_ACI } from './ornekAci.js';
 import { ORNEK_EC } from './ornekEc.js';
@@ -199,6 +200,22 @@ export const ORNEKLER = [
       return [['Ka', '', K, 0.374], ['Statik itki Pa', 'kN/m', Pa, 172.46], ['Duvar ve topuk üstü dolgu ağırlığı', 'kN/m', a.W, 442.56], ['Deprem açısı θ, kv yukarı', '°', th[0], 6.01], ['Deprem açısı θ, kv aşağı', '°', th[1], 5.44], ['Toplam K, kv yukarı', '', Kt[0], 0.462], ['Toplam K, kv aşağı', '', Kt[1], 0.452], ['Kp, kv yukarı', '', kPasif(30, { th: th[0] }), 2.81], ['Kp, kv aşağı', '', kPasif(30, { th: th[1] }), 2.83],
         ['Deviren moment, kv yukarı', 'kNm/m', u.MO, 684.3, n], ['Tutan moment, kv yukarı', 'kNm/m', u.MR, 1110.2], ['Yatay kuvvet, kv yukarı', 'kN/m', u.V, 252.1, n], ['Düşey kuvvet, kv yukarı', 'kN/m', u.N, 456.6], ['Kayma direnci, kv yukarı', 'kN/m', u.N * 0.6 / 1.1, 249.1],
         ['Deviren moment, kv aşağı', 'kNm/m', d.MO, 681.6, n], ['Tutan moment, kv aşağı', 'kNm/m', d.MR, 1211.6], ['Yatay kuvvet, kv aşağı', 'kN/m', d.V, 251.4], ['Düşey kuvvet, kv aşağı', 'kN/m', d.N, 500.4], ['Kayma direnci, kv aşağı', 'kN/m', d.N * 0.6 / 1.1, 272.9]];
+    }
+  },
+  {
+    id: 'istinat-sta4', ad: 'İstinat duvarında deprem ve su etkisi', kaynak: 'Sta4-CAD, TBDY istinat duvarı raporu', url: 'https://www.sta4.net/pict/yazici/istinat.pdf',
+    girdi: 'kh = 0,12, kv = −0,08; φ = 30°, β = 10°, duvar arkası düşeyden 0,53° yatık; δ = 20° (suyun üstünde), 10° (su altında); γd/(γd − γsu) = 1900/900; su 1,40 m', hesap() {
+      const kv = -0.08, g = 1.9 * GW, w = { Hs: 1, tu: 0.25, ta: 0.25, h: 0.4, on: 0.5, arka: 1, yuz: 'on', gc: 25, gz: g, beta: 0, q: 0, Df: 0, gb: g, su: { ha: 1.4, ho: 0, gd: g } }, d = duvarDenge(w, agirliklar(w), { phi: 30, del: 10 }, { E: 1, kh: 0.12, kv }), th = depremAcisi(0.12, kv), K = (del, t) => kAktif(30, { psi: 89.4695, beta: 10, del, th: t }), s = suDeprem(0.12, 1.4);
+      return [['Deprem açısı θ, suyun üstünde', '°', th, 6.3402], ['Deprem açısı θ, su altında', '°', d.th, 13.201], ['Ka, suyun üstünde', '', K(20), 0.34463], ['Ka, su altında', '', K(10), 0.35385], ['(1 − kv)·K, suyun üstünde', '', (1 - kv) * K(20, th), 0.48772], ['(1 − kv)·K, su altında', '', (1 - kv) * K(10, d.th), 0.67079], ['Su itkisi', 'kN/m', d.Pw, 9.6105], ['Depremde suyun ek itkisi', 'kN/m', s.V, 1.3455],
+        ['Ek su itkisinin yeri, tabandan', 'm', s.M / s.V, 0.84, 'Kaynak kuvveti tabandan 0,6h yukarıya koyuyor; AzFire Denk. 16.20’deki √(h·z) dağılımının ağırlık merkezini (0,4h) kullanır']];
+    }
+  },
+  {
+    id: 'sev-acads', ad: 'Toptan göçme, dairesel kayma yüzeyi', kaynak: 'ACADS şev problemleri 1(a), 1(c), 1(d); GeoStudio doğrulama kılavuzu', url: 'https://files.seequent.com/PDFs/Geostudio-Slope%20Stability%20Verification%20Manual-Oct2022.pdf',
+    girdi: '10 m yüksek, 1:2 eğimli şev. Tek zemin: c = 3 kPa, φ = 19,6°, γ = 20; üç tabaka: c = 0 / 5,3 / 7,2 kPa, φ = 38 / 23 / 20°, γ = 19,5 kN/m³; depremde kh = 0,15', hesap() {
+      const o = { dip: 20, a: [20.5, 32], b: [45, 69] }, ust = [[20, 25], [30, 25], [50, 35], [70, 35]], g = 19.5, tek = { ...o, kat: [{ ust, g: 20, fi: 19.6, c: 3 }] }, uc = { ...o, kat: [{ ust, g, fi: 38, c: 0 }, { ust: [[30, 25], [40, 27], [50, 29], [54, 31], [70, 31]], g, fi: 23, c: 5.3 }, { ust: [[20, 25], [30, 25], [40, 27], [52, 24], [70, 24]], g, fi: 20, c: 7.2 }] };
+      const a = enKritik(tek).F, c = enKritik(uc).F, d = enKritik(uc, { kh: 0.15 }).F;
+      return [['Tek zemin, hakem değeri', '', a, 1], ['Tek zemin, GeoStudio Bishop', '', a, 0.963, 'İki program en elverişsiz daireyi farklı yerde buluyor; AzFire’ın sonucu hakem değeri (1,00) ile GeoStudio arasında'], ['Üç tabaka, hakem değeri', '', c, 1.39], ['Üç tabaka, GeoStudio Bishop', '', c, 1.414], ['Üç tabaka ve deprem, hakem değeri', '', d, 1], ['Üç tabaka ve deprem, GeoStudio Bishop', '', d, 1.02]];
     }
   },
   {

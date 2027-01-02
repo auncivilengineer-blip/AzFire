@@ -13,6 +13,8 @@ import { mrPlak, asBul } from './tipler/plak.js';
 import { mrT } from './tipler/asmolen.js';
 import { olcut } from './tipler/merdiven.js';
 import { agirliklar, duvarDenge, govdeEtki, onEtki, arkaEtki, kAktif, tanB, tasimaKats, tasimaGucu } from './zemin.js';
+import { oturma } from './oturma.js';
+import { enKritik } from './kayma.js';
 import { kazikYer, kazikYuk, kafes } from './kazik.js';
 import { zeminDirenci } from './tipler/kazikli.js';
 
@@ -163,6 +165,28 @@ export const ORNEK_EC = [
       const n = 'Kaynak moment kolunu 0,95d ile sınırlıyor; AzFire basınç bloğundan hesaplıyor';
       return [['Ka, DA1-1', '', K1, 0.236], ['Ka, DA1-2', '', K2, 0.3], ['Yatay kuvvet, DA1-1', 'kN/m', r1.V, 98.2], ['Yatay kuvvet, DA1-2', 'kN/m', r2.V, 97], ['Düşey kuvvet, DA1-1', 'kN/m', r1.N, 325.6], ['Bileşkenin ön uca uzaklığı, DA1-1', 'm', r1.x, 1.28], ['Bileşkenin ön uca uzaklığı, DA1-2', 'm', r2.x, 1.081], ['Gövde momenti', 'kNm/m', govdeEtki(w, r2, 5.1).M, 162], ['Gövde kesmesi', 'kN/m', govdeEtki(w, r1, 5.1).V, 85.8], ['Ön ampatman momenti', 'kNm/m', onEtki(w, r1).M, 59.9], ['Arka ampatman momenti', 'kNm/m', arkaEtki(w, a, r2).M, 108.7],
         ['Gövde donatısı', 'mm²/m', As(162, 242), 1691], ['Ön ampatman donatısı', 'mm²/m', As(59.9, 317), 457, n], ['Arka ampatman donatısı', 'mm²/m', As(108.7, 342), 769, n]];
+    }
+  },
+  {
+    id: 'ec-istinat-su', kod: 'ec', ad: 'Konsol istinat duvarı, arkasında su ve tabanda kaldırma, DA1', kaynak: 'CADS Retaining Wall Designer, örnek rapor (BS EN 1997-1)', url: 'https://cads.co.uk/wp-content/uploads/2018/11/Reinforced-concrete-cantilever-retaining-wall-report-Calculations.pdf',
+    girdi: 'Gövde 2,70 m, 30/50 cm (arkası eğik), temel 3,20 × 0,30 m; φ′ = 30°, δ = β = 10°, γ = 18, suya doygun 20 kN/m³, su tabandan 1,50 m, ek yük 10 kPa', hesap() {
+      const w = { Hs: 2.7, tu: 0.3, ta: 0.5, h: 0.3, on: 0.7, arka: 2, yuz: 'arka', gc: 25, gz: 18, beta: 10, q: 10, Df: 0.5, gb: 18, ona: true, su: { ha: 1.5, ho: 0, gd: 20 } }, a = agirliklar(w), c = Math.cos(Math.PI / 18), r = duvarDenge(w, a, { phi: 30, del: 10 }, {}), y = duvarDenge(w, a, { phi: 30, del: 10 }, { H: 1.35, Q: 1.5 }), g = govdeEtki(w, y, 2.7), K2 = kAktif(tanB(30, 1.25), { beta: 10, del: tanB(10, 1.25) });
+      const n = 'Kaynak Ka’yı EN 1997-1 Ek C’den, şevin yüksekliğini topuğun üstünden alıyor; AzFire Coulomb bağıntısını ve gövdenin tepesinden başlayan şevi kullanır', m = 'Kaynak gövdeye de topuğun ucundaki 3,05 m yüksekliği uyguluyor; AzFire gövdenin arkasındaki 2,70 m dolguyu alır';
+      return [['Ka, DA1-1', '', r.K, 0.344], ['Ka, DA1-2', '', K2, 0.424, n], ['Tabanda kaldırma', 'kN/m', r.U, 24], ['Toprak ve su itkisi, yatay', 'kN/m', r.ps * c + r.Pw, 42.491, n], ['Ek yükün itkisi, yatay', 'kN/m', r.pq * c, 11.365, n], ['Gövde kesmesi, DA1-1', 'kN/m', g.V, 60.986, m], ['Gövde momenti, DA1-1', 'kNm/m', g.M, 65.579, m]];
+    }
+  },
+  {
+    id: 'ec-oturma-kil', kod: 'ec', ad: 'Kil tabakasının oturması, geniş dolgu altında', kaynak: 'P.Eng. Technical Exam Guide, Effective Stress and Consolidation, Soru 3', url: 'https://pengtechnicalexam.ca/guides/effective-stress-and-consolidation',
+    girdi: 'Dolgu 2,4 m × 20,5 kN/m³; üstte 3 m kum, altında 9 m kil: Cc = 0,48, e0 = 1,10, γ = 17,8 kN/m³; su 1,2 m derinde', hesap() {
+      const s = zk => 1e3 * oturma({ B: 1, yuk: [[-500, 501, 2.4 * 20.5]], L: [{ t: 9, g: 17.8, cr: 0.48 / 2.1 }], s0: 17.8 * 1.2 + (19.6 - 9.81) * 1.8, su: 0, zk }).ort;
+      return [['Üstteki 3 m kil', 'mm', s(3), 201.2], ['Ortadaki 3 m kil', 'mm', s(6) - s(3), 150.3], ['Alttaki 3 m kil', 'mm', s(9) - s(6), 120.2], ['Toplam oturma, üç dilimle', 'mm', s(9), 472], ['Toplam oturma, tek dilimle', 'mm', s(9), 451, 'Kaynak bu değerde bütün tabakayı ortasındaki gerilmeyle hesaplıyor; AzFire ince dilimlere böler, kaynağın üç dilimli sonucu da buna yaklaşır']];
+    }
+  },
+  {
+    id: 'ec-sev-arai', kod: 'ec', ad: 'Toptan göçme, 20 m yüksek kil şev', kaynak: 'Arai ve Tagyo (1985); GeoStudio doğrulama kılavuzu', url: 'https://files.seequent.com/PDFs/Geostudio-Slope%20Stability%20Verification%20Manual-Oct2022.pdf',
+    girdi: 'Yükseklik 20 m, eğim 1:1,5; c = 41,65 kPa, φ = 15°, γ = 18,82 kN/m³; su yok, kısmi katsayı yok', hesap() {
+      const F = enKritik({ kat: [{ ust: [[0, 15], [18, 15], [48, 35], [66, 35]], g: 18.82, fi: 15, c: 41.65 }], dip: 0, a: [0.5, 22], b: [40, 65.5] }).F;
+      return [['Güvenlik sayısı, GeoStudio Bishop', '', F, 1.417], ['Güvenlik sayısı, Arai ve Tagyo', '', F, 1.451, 'Arai ve Tagyo kendi arama yöntemini kullanıyor; GeoStudio aynı şevde Bishop ile 1,417 buluyor']];
     }
   },
   {
